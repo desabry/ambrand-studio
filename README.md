@@ -19,6 +19,18 @@ Website for Ambrand Studio, a branding and design studio. **Let's Make WOW.**
 - **Contact form:** saves to the Supabase `messages` table (shown in the dashboard). If Supabase is unavailable it falls back to `POST /api/contact` on the Express server.
 - **Hidden dashboard entry:** triple-click the footer logo, or press `Ctrl+Shift+A`.
 
+## Animations (GSAP)
+
+GSAP is installed (`npm install gsap`, v3.15). The static pages can load it from the Express server:
+
+```html
+<script src="/vendor/gsap/gsap.min.js"></script>
+<script src="/vendor/gsap/ScrollTrigger.min.js"></script>
+```
+
+If the site is hosted without the Express server, use the pinned CDN instead:
+`https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js`.
+
 ## Server (`server.js`)
 
 Serves only `css/`, `js/`, `images/` and the public pages. `/services`, `/contact` and `/clients` redirect to the matching section of the home page. Unknown URLs get the 404 page.

@@ -19,6 +19,8 @@ const staticOpts = { maxAge: process.env.NODE_ENV === 'production' ? '7d' : 0 };
 app.use('/css', express.static(path.join(ROOT, 'css'), staticOpts));
 app.use('/js', express.static(path.join(ROOT, 'js'), staticOpts));
 app.use('/images', express.static(path.join(ROOT, 'images'), staticOpts));
+// GSAP (installed with npm) for the static pages: <script src="/vendor/gsap/gsap.min.js"></script>
+app.use('/vendor/gsap', express.static(path.join(ROOT, 'node_modules', 'gsap', 'dist'), staticOpts));
 
 // Public pages: clean URL and .html URL both work
 const pages = {
