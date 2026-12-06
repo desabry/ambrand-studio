@@ -12,7 +12,7 @@ Website for Ambrand Studio, a branding and design studio. **Let's Make WOW.**
 
 ## Public website
 
-- **Design system:** everything lives in `css/site.css` (dark theme, brand red `#E8103A`, Outfit + Inter, Tajawal for Arabic).
+- **Design system:** everything lives in `css/site.css` (dark theme, brand red `#DA1F26`, Outfit + Inter, Tajawal for Arabic).
 - **Behaviour:** `js/site.js` (header, mobile menu, animations, contact form, language switch).
 - **English / Arabic:** every translatable element has a `data-i18n` key. The text for both languages is in `js/i18n.js`. The visitor's choice is remembered.
 - **Portfolio:** built-in projects are in `js/projects.js`. If Supabase is reachable and the `projects` table has published projects, those are shown instead. Project pages use `work-details.html?id=<project id>`.

@@ -111,7 +111,7 @@ function showFileUploadModal() {
             </form>
             <div id="uploadProgress" style="display: none; margin-top: 20px;">
                 <div style="background: rgba(255,255,255,0.1); border-radius: 8px; height: 8px; overflow: hidden;">
-                    <div id="progressBar" style="background: #e31937; height: 100%; width: 0%; transition: width 0.3s ease;"></div>
+                    <div id="progressBar" style="background: #DA1F26; height: 100%; width: 0%; transition: width 0.3s ease;"></div>
                 </div>
                 <p style="color: #a0a0a0; margin-top: 10px; text-align: center;">Uploading... <span id="progressPercent">0%</span></p>
             </div>

@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
   page: { padding: 40, fontFamily: "Helvetica", fontSize: 10, color: "#1f2937" },
   header: { flexDirection: "row", justifyContent: "space-between", marginBottom: 40 },
   logo: { width: 120, height: "auto" },
-  brandColor: { color: "#e31937" },
+  brandColor: { color: "#DA1F26" },
   title: { fontSize: 24, fontWeight: "bold", marginBottom: 4 },
   metadata: { color: "#6b7280", fontSize: 10 },
   section: { marginBottom: 20 },
@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
   summaryRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 4 },
   totalRow: { borderTop: 1, borderTopColor: "#e5e7eb", marginTop: 5, paddingTop: 10, flexDirection: "row", justifyContent: "space-between" },
   totalLabel: { fontSize: 14, fontWeight: "bold" },
-  totalValue: { fontSize: 16, fontWeight: "bold", color: "#e31937" },
+  totalValue: { fontSize: 16, fontWeight: "bold", color: "#DA1F26" },
   footer: { position: "absolute", bottom: 40, left: 40, right: 40, borderTop: 1, borderTopColor: "#f3f4f6", paddingTop: 20, textAlign: "center", color: "#9ca3af", fontSize: 8 },
 });
 

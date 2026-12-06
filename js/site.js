@@ -140,7 +140,7 @@
                 width: true,
                 weight: true,
                 italic: true,
-                textColor: '#F5F3F0',
+                textColor: '#F1F1F2',
                 minFontSize: 48,
                 minWidth: 40,
                 maxWidth: 110,
