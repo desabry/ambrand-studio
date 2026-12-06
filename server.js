@@ -1,145 +1,89 @@
 const express = require('express');
 const path = require('path');
 const cors = require('cors');
-const bodyParser = require('body-parser');
 const validator = require('validator');
 require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const ROOT = __dirname;
 
-// Middleware
+app.disable('x-powered-by');
 app.use(cors());
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname)));
+app.use(express.json({ limit: '50kb' }));
+app.use(express.urlencoded({ extended: true, limit: '50kb' }));
 
-// Serve static files
-app.use(express.static(path.join(__dirname, 'public')));
+// Only expose public asset folders. Serving the whole project root used to
+// leak server.js, package.json, SQL schemas, the PHP backend and Site.7z.
+const staticOpts = { maxAge: process.env.NODE_ENV === 'production' ? '7d' : 0 };
+app.use('/css', express.static(path.join(ROOT, 'css'), staticOpts));
+app.use('/js', express.static(path.join(ROOT, 'js'), staticOpts));
+app.use('/images', express.static(path.join(ROOT, 'images'), staticOpts));
 
+// Public pages: clean URL and .html URL both work
+const pages = {
+    '/': 'index.html',
+    '/works': 'works.html',
+    '/work-details': 'work-details.html',
+    '/about': 'about.html',
+    '/community': 'community.html',
+    '/logo-gallery': 'logo-gallery.html',
+    '/auth': 'auth.html',
+    '/dashboard': 'dashboard.html'
+};
 
-// Routes
-// Home page
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'index.html'));
+Object.entries(pages).forEach(([route, file]) => {
+    const send = (req, res) => res.sendFile(path.join(ROOT, file));
+    app.get(route, send);
+    if (route !== '/') app.get(`/${file}`, send);
+});
+app.get('/index.html', (req, res) => res.sendFile(path.join(ROOT, 'index.html')));
+
+// Sections that live on the home page (these pages never existed as files)
+const sectionRedirects = { services: 'services', contact: 'contact', clients: 'clients' };
+Object.entries(sectionRedirects).forEach(([name, anchor]) => {
+    app.get([`/${name}`, `/${name}.html`], (req, res) => res.redirect(301, `/#${anchor}`));
 });
 
-// Services page
-app.get('/services', (req, res) => {
-    res.sendFile(path.join(__dirname, 'services.html'));
-});
-
-// Works page
-app.get('/works', (req, res) => {
-    res.sendFile(path.join(__dirname, 'works.html'));
-});
-
-// Community page
-app.get('/community', (req, res) => {
-    res.sendFile(path.join(__dirname, 'community.html'));
-});
-
-// Logo Gallery page
-app.get('/logo-gallery', (req, res) => {
-    res.sendFile(path.join(__dirname, 'logo-gallery.html'));
-});
-
-// Clients page
-app.get('/clients', (req, res) => {
-    res.sendFile(path.join(__dirname, 'clients.html'));
-});
-
-// About page
-app.get('/about', (req, res) => {
-    res.sendFile(path.join(__dirname, 'about.html'));
-});
-
-// Admin Dashboard
-app.get('/dashboard', (req, res) => {
-    res.sendFile(path.join(__dirname, 'dashboard.html'));
-});
-
-// Auth page
-app.get('/auth', (req, res) => {
-    res.sendFile(path.join(__dirname, 'auth.html'));
-});
-
-// Work Details page
-app.get('/work-details', (req, res) => {
-    res.sendFile(path.join(__dirname, 'work-details.html'));
-});
-
-// Contact page
-app.get('/contact', (req, res) => {
-    res.sendFile(path.join(__dirname, 'contact.html'));
-});
-
-// API endpoint for contact form submission
+// Contact form
 app.post('/api/contact', (req, res) => {
-    const { name, email, phone, service, message } = req.body;
+    const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+    const name = clean(req.body.name, 120);
+    const email = clean(req.body.email, 200);
+    const phone = clean(req.body.phone, 40);
+    const subject = clean(req.body.subject || req.body.service, 200);
+    const message = clean(req.body.message, 5000);
 
     if (!name || !email || !message) {
-        return res.status(400).json({ error: 'Missing required fields' });
+        return res.status(400).json({ success: false, error: 'Missing required fields' });
     }
-
     if (!validator.isEmail(email)) {
-        return res.status(400).json({ error: 'Invalid email format' });
+        return res.status(400).json({ success: false, error: 'Invalid email format' });
     }
 
-    // كمل البروسيس الطبيعي
-    // Here you would typically:
-    // 1. Save to database
-    // 2. Send email notification
-    // 3. Send confirmation email to user
-
-    console.log('New Contact Form Submission:', {
-        name,
-        email,
-        phone,
-        service,
-        message,
-        timestamp: new Date()
-    });
-
-    return res.status(200).json({ message: 'Success' });
+    // TODO: persist to a database and/or send an email notification
+    console.log('New contact form submission:', { name, email, phone, subject, message, timestamp: new Date() });
+    return res.status(200).json({ success: true, message: 'Success' });
 });
 
-// API endpoint for newsletter subscription
+// Newsletter
 app.post('/api/newsletter', (req, res) => {
-    const { email } = req.body;
-
+    const email = typeof req.body.email === 'string' ? req.body.email.trim() : '';
     if (!email) {
-        return res.status(400).json({
-            success: false,
-            message: 'البريد الإلكتروني مطلوب'
-        });
+        return res.status(400).json({ success: false, message: 'Email is required' });
     }
-
     if (!validator.isEmail(email)) {
-        return res.status(400).json({
-            success: false,
-            message: 'البريد الإلكتروني غير صالح'
-        });
+        return res.status(400).json({ success: false, message: 'Invalid email address' });
     }
-
-    console.log('New Newsletter Subscription:', {
-        email,
-        timestamp: new Date()
-    });
-
-    res.json({
-        success: true,
-        message: 'تم اشتراكك بنجاح في نشرتنا البريدية'
-    });
+    console.log('New newsletter subscription:', { email, timestamp: new Date() });
+    return res.json({ success: true, message: 'Subscribed successfully' });
 });
 
-// 404 handler
+// 404
 app.use((req, res) => {
-    res.status(404).sendFile(path.join(__dirname, 'index.html'));
+    res.status(404).sendFile(path.join(ROOT, '404.html'));
 });
 
-// Start server
 app.listen(PORT, () => {
-    console.log(`🚀 Ambrand Studio server is running on http://localhost:${PORT}`);
-    console.log(`📧 Ready to accept contact form submissions`);
+    console.log(`Ambrand Studio server is running on http://localhost:${PORT}`);
 });

@@ -1,229 +1,178 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en" dir="ltr" class="no-js">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Community - Ambrand Studio</title>
-    <link rel="icon" type="image/png" href="images/icon.png">
-    <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Community — Ambrand Studio</title>
+    <meta name="description" content="Join the Ambrand Studio creative community.">
+    <meta name="theme-color" content="#0A0A0B">
+    <meta property="og:title" content="Community — Ambrand Studio">
+    <meta property="og:description" content="Join the Ambrand Studio creative community.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="images/brand/mark-512.png">
+    <link rel="icon" type="image/png" href="images/brand/favicon-64.png">
+    <link rel="apple-touch-icon" href="images/brand/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap">
+    <link rel="stylesheet" href="css/site.css">
+    <script>document.documentElement.classList.remove('no-js');try{if(localStorage.getItem('ambrand-lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
 </head>
+<body>
+    <a class="skip-link" href="#main"><span data-i18n="nav.skip">Skip to content</span></a>
 
-<body dir="ltr">
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <a href="index.html"><img src="images/navbar-logo.png" alt="Ambrand Studio Logo" class="nav-logo"></a>
-            </div>
-            <button class="menu-toggle" id="menuToggle">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            <ul class="nav-menu" id="navMenu">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="services.html">Services</a></li>
-                <li><a href="works.html">Works</a></li>
-                <li><a href="community.html" class="active">Community</a></li>
-                <li><a href="logo-gallery.html">Logo Gallery</a></li>
-                <li><a href="clients.html">Clients</a></li>
-                <li><a href="about.html">About</a></li>
-                <li><a href="contact.html">Contact</a></li>
-            </ul>
-        </div>
-    </nav>
-
-    <!-- Page Header -->
-    <section class="page-header">
-        <div class="container">
-            <h1>مجتمعنا الإبداعي</h1>
-            <p>انضم إلينا وكن جزءاً من الحركة الإبداعية</p>
-        </div>
-    </section>
-
-    <!-- Community Stats -->
-    <section class="community-stats">
-        <div class="container">
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-number">+500</div>
-                    <div class="stat-label">مشروع منجز</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number">+200</div>
-                    <div class="stat-label">عميل سعيد</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number">+50</div>
-                    <div class="stat-label">فريق احترافي</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number">15+</div>
-                    <div class="stat-label">سنة خبرة</div>
-                </div>
+    <header class="site-header" id="siteHeader">
+        <div class="container header-inner">
+            <a href="index.html" class="brand" aria-label="Ambrand Studio home">
+                <img src="images/brand/logo-white.png" alt="Ambrand Studio" width="378" height="103">
+            </a>
+            <nav class="main-nav" aria-label="Main">
+                <a href="index.html"><span data-i18n="nav.home">Home</span></a>
+                <a href="index.html#services"><span data-i18n="nav.services">Services</span></a>
+                <a href="works.html"><span data-i18n="nav.work">Work</span></a>
+                <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
+                <a href="about.html"><span data-i18n="nav.about">About</span></a>
+                <a href="community.html" class="is-active" aria-current="page"><span data-i18n="nav.community">Community</span></a>
+            </nav>
+            <div class="header-actions">
+                <button class="lang-toggle" type="button" data-lang-toggle aria-label="Switch language">
+                    <span data-lang-label="ar">ع</span><span data-lang-label="en" hidden>EN</span>
+                </button>
+                <a href="index.html#contact" class="btn btn--sm"><span data-i18n="nav.cta">Start a project</span></a>
+                <button class="menu-toggle" type="button" id="menuToggle" aria-controls="mobileMenu" aria-expanded="false" aria-label="Menu"><span></span></button>
             </div>
         </div>
-    </section>
+    </header>
 
-    <!-- Community Section -->
-    <section class="community-content">
-        <div class="container">
-            <h2 class="section-title">لماذا تنضم إلى مجتمعنا؟</h2>
-            <div class="community-grid">
-                <div class="community-card">
-                    <div class="card-icon">
-                        <i class="fas fa-users"></i>
-                    </div>
-                    <h3>شبكة احترافية</h3>
-                    <p>التواصل مع مصممين وعاملين في المجال ومشاركة الخبرات والأفكار</p>
-                </div>
+    <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+        <nav aria-label="Mobile">
+            <a href="index.html"><small>01</small><span data-i18n="nav.home">Home</span></a>
+            <a href="index.html#services"><small>02</small><span data-i18n="nav.services">Services</span></a>
+            <a href="works.html"><small>03</small><span data-i18n="nav.work">Work</span></a>
+            <a href="logo-gallery.html"><small>04</small><span data-i18n="nav.logos">Logo Gallery</span></a>
+            <a href="about.html"><small>05</small><span data-i18n="nav.about">About</span></a>
+            <a href="community.html" class="is-active"><small>06</small><span data-i18n="nav.community">Community</span></a>
+            <a href="index.html#contact"><small>07</small><span data-i18n="nav.contact">Contact</span></a>
+        </nav>
+        <div class="mobile-meta">
+            <a href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a>
+            <a href="tel:+201202123666" dir="ltr">+20 120 2123 666</a>
+        </div>
+    </div>
 
-                <div class="community-card">
-                    <div class="card-icon">
-                        <i class="fas fa-graduation-cap"></i>
-                    </div>
-                    <h3>فرص تعليمية</h3>
-                    <p>ورش عمل وندوات تدريبية مستمرة لتطوير مهاراتك في التصميم</p>
-                </div>
+    <main id="main">
 
-                <div class="community-card">
-                    <div class="card-icon">
-                        <i class="fas fa-lightbulb"></i>
-                    </div>
-                    <h3>إلهام مستمر</h3>
-                    <p>مشاركة الأفكار الإبداعية والاستفادة من أحدث الاتجاهات في التصميم</p>
-                </div>
-
-                <div class="community-card">
-                    <div class="card-icon">
-                        <i class="fas fa-briefcase"></i>
-                    </div>
-                    <h3>فرص عمل</h3>
-                    <p>فرص للتعاون في مشاريع متنوعة والعمل مع أفضل الموهوبين</p>
-                </div>
-
-                <div class="community-card">
-                    <div class="card-icon">
-                        <i class="fas fa-trophy"></i>
-                    </div>
-                    <h3>تقدير المواهب</h3>
-                    <p>عرض أعمالك والحصول على تقدير من المجتمع والمتخصصين</p>
-                </div>
-
-                <div class="community-card">
-                    <div class="card-icon">
-                        <i class="fas fa-rocket"></i>
-                    </div>
-                    <h3>نمو مستمر</h3>
-                    <p>تطوير مهاراتك وبناء سمعتك المهنية في عالم التصميم</p>
+        <section class="page-hero">
+            <div class="container">
+                <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html"><span data-i18n="nav.home">Home</span></a><span aria-hidden="true">/</span><span><span data-i18n="nav.community">Community</span></span></nav>
+                <h1 class="reveal"><span data-i18n="cp.title">Our creative community</span></h1>
+                <p class="reveal" style="--d:.1s"><span data-i18n="cp.lead">Join us and be part of the creative movement.</span></p>
+            </div>
+        </section>
+        <section class="section" style="padding-top:0">
+            <div class="container">
+                <div class="stats" style="margin-top:0">
+                    <div class="stat reveal"><div class="stat-value"><span data-count="500">500</span><span class="plus">+</span></div><div class="stat-label"><span data-i18n="stat.1">Projects delivered</span></div></div>
+                    <div class="stat reveal" style="--d:.08s"><div class="stat-value"><span data-count="200">200</span><span class="plus">+</span></div><div class="stat-label"><span data-i18n="stat.2">Happy clients</span></div></div>
+                    <div class="stat reveal" style="--d:.16s"><div class="stat-value"><span data-count="50">50</span><span class="plus">+</span></div><div class="stat-label"><span data-i18n="stat.3">Creative specialists</span></div></div>
+                    <div class="stat reveal" style="--d:.24s"><div class="stat-value"><span data-count="15">15</span><span class="plus">+</span></div><div class="stat-label"><span data-i18n="stat.4">Years of experience</span></div></div>
                 </div>
             </div>
-        </div>
-    </section>
-
-    <!-- Recent Community Posts -->
-    <section class="community-posts">
-        <div class="container">
-            <h2 class="section-title">أحدث مشاركات المجتمع</h2>
-            <div class="posts-grid">
-                <div class="post-card">
-                    <div class="post-image">
-                        <img src="images/post-1.jpg" alt="منشور 1">
-                    </div>
-                    <div class="post-content">
-                        <span class="post-category">Design Trends</span>
-                        <h3>أحدث اتجاهات التصميم في 2026</h3>
-                        <p>تعرف على أحدث الاتجاهات والأنماط في عالم التصميم الحديث...</p>
-                        <div class="post-meta">
-                            <span class="author">بواسطة: Ahmed Studio</span>
-                            <span class="date">5 مارس 2026</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="post-card">
-                    <div class="post-image">
-                        <img src="images/post-2.jpg" alt="منشور 2">
-                    </div>
-                    <div class="post-content">
-                        <span class="post-category">Tutorial</span>
-                        <h3>كيفية إنشاء هوية بصرية قوية</h3>
-                        <p>خطوات عملية لبناء هوية بصرية احترافية تعكس قيم عملك...</p>
-                        <div class="post-meta">
-                            <span class="author">بواسطة: Creative Team</span>
-                            <span class="date">3 مارس 2026</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="post-card">
-                    <div class="post-image">
-                        <img src="images/post-3.jpg" alt="منشور 3">
-                    </div>
-                    <div class="post-content">
-                        <span class="post-category">Case Study</span>
-                        <h3>دراسة حالة: تحول ديناميكي للعلامة التجارية</h3>
-                        <p>كيف ساعدنا شركة محلية على تحويل هويتها البصرية...</p>
-                        <div class="post-meta">
-                            <span class="author">بواسطة: Success Stories</span>
-                            <span class="date">1 مارس 2026</span>
-                        </div>
-                    </div>
+        </section>
+        <section class="section section--surface">
+            <div class="container">
+                <div class="section-head"><span class="eyebrow"><span data-i18n="cp.why.e">Benefits</span></span><h2 class="section-title reveal"><span data-i18n="cp.why">Why join our community?</span></h2></div>
+                <div class="card-grid">
+                <article class="feature reveal" style="--d:0.00s"><span class="f-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><h3><span data-i18n="cm.1">Professional network</span></h3><p><span data-i18n="cm.1p">Connect with designers and industry professionals and share ideas and experience.</span></p></article>
+                <article class="feature reveal" style="--d:0.08s"><span class="f-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><h3><span data-i18n="cm.2">Learning opportunities</span></h3><p><span data-i18n="cm.2p">Ongoing workshops and seminars to sharpen your design skills.</span></p></article>
+                <article class="feature reveal" style="--d:0.16s"><span class="f-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.74V17h8v-2.26A7 7 0 0 0 12 2z"/></svg></span><h3><span data-i18n="cm.3">Constant inspiration</span></h3><p><span data-i18n="cm.3p">Share creative ideas and keep up with the latest design trends.</span></p></article>
+                <article class="feature reveal" style="--d:0.00s"><span class="f-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span><h3><span data-i18n="cm.4">Work opportunities</span></h3><p><span data-i18n="cm.4p">Collaborate on diverse projects with talented people.</span></p></article>
+                <article class="feature reveal" style="--d:0.08s"><span class="f-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="7"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg></span><h3><span data-i18n="cm.5">Recognition</span></h3><p><span data-i18n="cm.5p">Show your work and get recognition from the community.</span></p></article>
+                <article class="feature reveal" style="--d:0.16s"><span class="f-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg></span><h3><span data-i18n="cm.6">Continuous growth</span></h3><p><span data-i18n="cm.6p">Develop your skills and build your professional reputation.</span></p></article>
                 </div>
             </div>
-        </div>
-    </section>
-
-    <!-- CTA Section -->
-    <section class="cta-section">
-        <div class="container">
-            <h2>هل أنت مستعد للانضمام إلينا؟</h2>
-            <p>كن جزءاً من مجتمع إبداعي متنامي يؤمن بقوة الفن والتصميم</p>
-            <a href="contact.html" class="btn btn-primary">تواصل معنا الآن</a>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-section">
-                    <h4>Ambrand Studio</h4>
-                    <p>نحن متخصصون في تصميم الهويات البصرية والعلامات التجارية المميزة</p>
+        </section>
+        <section class="section">
+            <div class="container">
+                <div class="section-head"><span class="eyebrow"><span data-i18n="cp.posts.e">Journal</span></span><h2 class="section-title reveal"><span data-i18n="cp.posts">Latest from the community</span></h2></div>
+                <div class="posts">
+                <article class="post reveal" style="--d:0.00s">
+                    <div class="post-cover c1"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg><span class="post-tag"><span data-i18n="po.1t">Design Trends</span></span></div>
+                    <div class="post-body"><h3><span data-i18n="po.1">The latest design trends of 2026</span></h3><p><span data-i18n="po.1p">A look at the newest styles and directions shaping modern design.</span></p></div>
+                    <div class="post-meta"><span>Ahmed Studio</span><span><span data-i18n="po.date1">March 5, 2026</span></span></div>
+                </article>
+                <article class="post reveal" style="--d:0.08s">
+                    <div class="post-cover c2"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span class="post-tag"><span data-i18n="po.2t">Tutorial</span></span></div>
+                    <div class="post-body"><h3><span data-i18n="po.2">How to build a strong visual identity</span></h3><p><span data-i18n="po.2p">Practical steps to build a professional identity that reflects your values.</span></p></div>
+                    <div class="post-meta"><span>Creative Team</span><span><span data-i18n="po.date2">March 3, 2026</span></span></div>
+                </article>
+                <article class="post reveal" style="--d:0.16s">
+                    <div class="post-cover c3"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg><span class="post-tag"><span data-i18n="po.3t">Case Study</span></span></div>
+                    <div class="post-body"><h3><span data-i18n="po.3">Case study: a dynamic brand transformation</span></h3><p><span data-i18n="po.3p">How we helped a local company transform its visual identity.</span></p></div>
+                    <div class="post-meta"><span>Success Stories</span><span><span data-i18n="po.date3">March 1, 2026</span></span></div>
+                </article>
                 </div>
-                <div class="footer-section">
-                    <h4>الروابط السريعة</h4>
+            </div>
+        </section>
+
+        <section class="section section--tight cta-band">
+            <div class="container cta-inner">
+                <div class="reveal">
+                    <h2><span data-i18n="cp.cta.title">Ready to join us?</span></h2>
+                    <p><span data-i18n="cp.cta.text">Be part of a growing creative community that believes in the power of art and design.</span></p>
+                </div>
+                <a href="index.html#contact" class="btn btn--light reveal" style="--d:.1s"><span data-i18n="cp.cta.btn">Get in touch</span> <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <img src="images/brand/logo-white.png" alt="Ambrand Studio" width="378" height="103" id="footerLogo" draggable="false">
+                    <p><span data-i18n="ft.tag">A branding and design studio helping ambitious businesses build identities people remember.</span></p>
+                    <div class="socials">
+                    <a class="social" href="#" aria-label="Instagram"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></a>
+                    <a class="social" href="#" aria-label="Behance"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h5.5a3 3 0 0 1 0 6H3zM3 12h6a3 3 0 0 1 0 6H3zM15 6.5h5"/><path d="M14 14.5h7a3.5 3.5 0 1 0-1 2.5"/></svg></a>
+                    <a class="social" href="#" aria-label="LinkedIn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+                    <a class="social" href="#" aria-label="Facebook"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+                </div>
+                </div>
+                <div class="footer-col">
+                    <h4><span data-i18n="ft.studio">Studio</span></h4>
                     <ul>
-                        <li><a href="index.html">الرئيسية</a></li>
-                        <li><a href="services.html">الخدمات</a></li>
-                        <li><a href="works.html">الأعمال</a></li>
-                        <li><a href="about.html">عننا</a></li>
+                        <li><a href="about.html"><span data-i18n="nav.about">About</span></a></li>
+                        <li><a href="index.html#services"><span data-i18n="nav.services">Services</span></a></li>
+                        <li><a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a></li>
                     </ul>
                 </div>
-                <div class="footer-section">
-                    <h4>تابعنا</h4>
-                    <div class="social-links">
-                        <a href="#"><i class="fab fa-facebook"></i></a>
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-linkedin"></i></a>
-                    </div>
+                <div class="footer-col">
+                    <h4><span data-i18n="ft.explore">Explore</span></h4>
+                    <ul>
+                        <li><a href="works.html"><span data-i18n="nav.work">Work</span></a></li>
+                        <li><a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a></li>
+                        <li><a href="community.html"><span data-i18n="nav.community">Community</span></a></li>
+                    </ul>
                 </div>
-                <div class="footer-section">
-                    <h4>التواصل</h4>
-                    <p>البريد: info@ambrand.studio</p>
-                    <p>الهاتف: +966 XX XXX XXXX</p>
+                <div class="footer-col">
+                    <h4><span data-i18n="ft.contact">Get in touch</span></h4>
+                    <ul>
+                        <li><a href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a></li>
+                        <li><a href="tel:+201202123666" class="ltr">+20 120 2123 666</a></li>
+                    </ul>
                 </div>
             </div>
+            <div class="footer-word" aria-hidden="true">ambrand</div>
             <div class="footer-bottom">
-                <p>&copy; 2026 Ambrand Studio. جميع الحقوق محفوظة.</p>
+                <p>&copy; <span data-year>2026</span> Ambrand Studio. <span data-i18n="ft.rights">All rights reserved.</span></p>
+                <a href="#main" class="to-top" data-to-top><span data-i18n="ft.top">Back to top</span> <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
         </div>
     </footer>
 
-    <script src="js/script.js"></script>
-</body>
 
+    <script src="js/i18n.js"></script>
+    <script src="js/site.js"></script>
+</body>
 </html>

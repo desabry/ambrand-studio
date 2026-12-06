@@ -80,6 +80,7 @@ async function signOut() {
  * Get the current session and user profile
  */
 async function getCurrentUser() {
+    if (!supabaseClient) return null;
     try {
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (!session) return null;

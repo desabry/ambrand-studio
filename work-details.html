@@ -1,181 +1,145 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en" dir="ltr" class="no-js">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Project Details - Ambrand Studio</title>
-    <link rel="icon" type="image/png" href="images/icon.png">
-    <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Project — Ambrand Studio</title>
+    <meta name="description" content="A project by Ambrand Studio.">
+    <meta name="theme-color" content="#0A0A0B">
+    <meta property="og:title" content="Project — Ambrand Studio">
+    <meta property="og:description" content="A project by Ambrand Studio.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="images/brand/mark-512.png">
+    <link rel="icon" type="image/png" href="images/brand/favicon-64.png">
+    <link rel="apple-touch-icon" href="images/brand/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap">
+    <link rel="stylesheet" href="css/site.css">
+    <script>document.documentElement.classList.remove('no-js');try{if(localStorage.getItem('ambrand-lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
 </head>
+<body>
+    <a class="skip-link" href="#main"><span data-i18n="nav.skip">Skip to content</span></a>
 
-<body dir="ltr" class="project-details-page">
-    <!-- Scroll Progress Bar -->
-    <div class="scroll-progress-bar"></div>
-    <!-- Floating Scroll‑to‑Top Button -->
-    <button id="scrollToTop" class="scroll-top" aria-label="Scroll to top">
-        <i class="fas fa-angle-up"></i>
-    </button>
-
-    <!-- Navigation -->
-    <nav class="navbar navbar-details">
-        <div class="container">
-            <div class="nav-brand">
-                <a href="index.html" class="brand-link">
-                    <h1>Ambrand Studio</h1>
-                </a>
-            </div>
-            <button class="menu-toggle" id="menuToggle" aria-label="Toggle Navigation" title="Toggle Menu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            <ul class="nav-menu" id="navMenu">
-                <li><a href="index.html#home" class="nav-link">Home</a></li>
-                <li><a href="index.html#services" class="nav-link">Services</a></li>
-                <li><a href="index.html#works" class="nav-link active">Works</a></li>
-                <li><a href="index.html#about" class="nav-link">About</a></li>
-                <li><a href="index.html#contact" class="nav-link">Contact</a></li>
-            </ul>
-        </div>
-    </nav>
-
-    <!-- Project Hero Section -->
-    <section class="project-hero">
-        <div class="container">
-            <div class="project-header animate fade-in-up">
-                <div class="project-meta">
-                    <span class="project-category">Brand Development</span>
-                    <span class="project-year">2026</span>
-                </div>
-                <h1 class="project-title">Qahwa Coffee Roasters</h1>
+    <header class="site-header" id="siteHeader">
+        <div class="container header-inner">
+            <a href="index.html" class="brand" aria-label="Ambrand Studio home">
+                <img src="images/brand/logo-white.png" alt="Ambrand Studio" width="378" height="103">
+            </a>
+            <nav class="main-nav" aria-label="Main">
+                <a href="index.html"><span data-i18n="nav.home">Home</span></a>
+                <a href="index.html#services"><span data-i18n="nav.services">Services</span></a>
+                <a href="works.html" class="is-active" aria-current="page"><span data-i18n="nav.work">Work</span></a>
+                <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
+                <a href="about.html"><span data-i18n="nav.about">About</span></a>
+                <a href="community.html"><span data-i18n="nav.community">Community</span></a>
+            </nav>
+            <div class="header-actions">
+                <button class="lang-toggle" type="button" data-lang-toggle aria-label="Switch language">
+                    <span data-lang-label="ar">ع</span><span data-lang-label="en" hidden>EN</span>
+                </button>
+                <a href="index.html#contact" class="btn btn--sm"><span data-i18n="nav.cta">Start a project</span></a>
+                <button class="menu-toggle" type="button" id="menuToggle" aria-controls="mobileMenu" aria-expanded="false" aria-label="Menu"><span></span></button>
             </div>
         </div>
-        <div class="project-hero-image animate zoom-in delay-200">
-            <img src="https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&q=80&w=1920&h=1080"
-                alt="Qahwa Coffee Roasters Hero Image">
+    </header>
+
+    <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+        <nav aria-label="Mobile">
+            <a href="index.html"><small>01</small><span data-i18n="nav.home">Home</span></a>
+            <a href="index.html#services"><small>02</small><span data-i18n="nav.services">Services</span></a>
+            <a href="works.html" class="is-active"><small>03</small><span data-i18n="nav.work">Work</span></a>
+            <a href="logo-gallery.html"><small>04</small><span data-i18n="nav.logos">Logo Gallery</span></a>
+            <a href="about.html"><small>05</small><span data-i18n="nav.about">About</span></a>
+            <a href="community.html"><small>06</small><span data-i18n="nav.community">Community</span></a>
+            <a href="index.html#contact"><small>07</small><span data-i18n="nav.contact">Contact</span></a>
+        </nav>
+        <div class="mobile-meta">
+            <a href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a>
+            <a href="tel:+201202123666" dir="ltr">+20 120 2123 666</a>
         </div>
-    </section>
+    </div>
 
-    <!-- Project Info Details -->
-    <section class="project-info-section">
-        <div class="container">
-            <div class="project-info-grid">
-                <div class="project-brief animate slide-in-left">
-                    <h2>The Challenge</h2>
-                    <p>Qahwa needed a brand identity that bridged the gap between traditional Arabic coffee heritage and
-                        modern, third-wave coffee culture. They required a complete structural overhaul of their visual
-                        presence to appeal to a younger demographic while maintaining their core historic values.</p>
-
-                    <h2 class="mt-4">The Solution</h2>
-                    <p>We developed a comprehensive brand strategy that utilized a minimalist approach with deep, rich
-                        earth tones. By blending classic calligraphy elements with clean, sans-serif typography, we
-                        created packaging and digital touchpoints that feel both timeless and contemporary.</p>
-                </div>
-                <div class="project-stats animate slide-in-right">
-                    <div class="stat-item">
-                        <h4>Client</h4>
-                        <p>Qahwa Artisanal Coffee</p>
-                    </div>
-                    <div class="stat-item">
-                        <h4>Services</h4>
-                        <p>Brand Strategy, Visual Identity, Packaging Design, UI/UX Design</p>
-                    </div>
-                    <div class="stat-item">
-                        <h4>Timeline</h4>
-                        <p>3 Months</p>
-                    </div>
-                    <div class="stat-item">
-                        <h4>Live Site</h4>
-                        <p><a href="#" target="_blank">View Website <i class="fas fa-arrow-right"></i></a></p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Project Gallery -->
-    <section class="project-gallery-section">
-        <div class="container">
-            <!-- Full width image -->
-            <div class="gallery-row full-width animate fade-in-up">
-                <img src="https://images.unsplash.com/photo-1620063207038-f9b1c7dc5bb1?auto=format&fit=crop&q=80&w=1400&h=800"
-                    alt="Qahwa Packaging Close up">
-            </div>
-
-            <!-- Two column grid -->
-            <div class="gallery-row split">
-                <div class="gallery-col animate slide-in-left">
-                    <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&q=80&w=800&h=1000"
-                        alt="Qahwa Cup Design">
-                </div>
-                <div class="gallery-col animate slide-in-right">
-                    <img src="https://images.unsplash.com/photo-1559525839-b184a4d698c7?auto=format&fit=crop&q=80&w=800&h=1000"
-                        alt="Qahwa Coffee Beans packaging">
-                </div>
-            </div>
-
-            <!-- Video/Large image placeholder -->
-            <div class="gallery-row full-width animate fade-in-up">
-                <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&q=80&w=1400&h=800"
-                    alt="Qahwa Brand Environment">
-            </div>
-        </div>
-    </section>
-
-    <!-- Next Project CTA -->
-    <section class="next-project-cta">
-        <a href="#" class="next-project-link">
+    <main id="main">
+        <section class="project-hero">
             <div class="container">
-                <div class="next-label">Next Project</div>
-                <h2 class="next-title">Tech Solutions Identity <i class="fas fa-arrow-right"></i></h2>
+                <nav class="breadcrumb" aria-label="Breadcrumb"><a href="works.html"><span data-i18n="pd.back">All work</span></a><span aria-hidden="true">/</span><span data-p="category"></span></nav>
+                <h1 data-p="title">&nbsp;</h1>
+                <div class="project-tags" data-p="tags"></div>
+                <div class="project-cover"><img data-p="cover" alt="" width="1920" height="960"></div>
             </div>
-            <div class="hover-bg next-project-bg">
-            </div>
-        </a>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-section">
-                    <h4>Ambrand Studio</h4>
-                    <p>We specialize in visual identity design and distinctive branding for businesses of all sizes.</p>
+        </section>
+        <section class="section">
+            <div class="container project-body">
+                <div class="project-text">
+                    <div class="reveal"><h2><span data-i18n="pd.challenge">The challenge</span></h2><p data-p="challenge"></p></div>
+                    <div class="reveal"><h2><span data-i18n="pd.solution">The solution</span></h2><p data-p="solution"></p></div>
                 </div>
-                <div class="footer-section">
-                    <h4>Quick Links</h4>
+                <dl class="project-facts">
+                    <div class="fact"><dt><span data-i18n="pd.client">Client</span></dt><dd data-p="client"></dd></div>
+                    <div class="fact"><dt><span data-i18n="pd.category">Category</span></dt><dd data-p="category"></dd></div>
+                    <div class="fact"><dt><span data-i18n="pd.services">Services</span></dt><dd data-p="services"></dd></div>
+                    <div class="fact"><dt><span data-i18n="pd.year">Year</span></dt><dd data-p="year"></dd></div>
+                </dl>
+            </div>
+        </section>
+        <section class="section" style="padding-top:0">
+            <div class="container project-gallery" data-p="gallery"></div>
+        </section>
+        <a class="next-project" href="works.html" data-p="next">
+            <small><span data-i18n="pd.next">Next project</span></small>
+            <h2 data-p="nextTitle">&nbsp;</h2>
+        </a>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <img src="images/brand/logo-white.png" alt="Ambrand Studio" width="378" height="103" id="footerLogo" draggable="false">
+                    <p><span data-i18n="ft.tag">A branding and design studio helping ambitious businesses build identities people remember.</span></p>
+                    <div class="socials">
+                    <a class="social" href="#" aria-label="Instagram"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></a>
+                    <a class="social" href="#" aria-label="Behance"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h5.5a3 3 0 0 1 0 6H3zM3 12h6a3 3 0 0 1 0 6H3zM15 6.5h5"/><path d="M14 14.5h7a3.5 3.5 0 1 0-1 2.5"/></svg></a>
+                    <a class="social" href="#" aria-label="LinkedIn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+                    <a class="social" href="#" aria-label="Facebook"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+                </div>
+                </div>
+                <div class="footer-col">
+                    <h4><span data-i18n="ft.studio">Studio</span></h4>
                     <ul>
-                        <li><a href="index.html#home">Home</a></li>
-                        <li><a href="index.html#services">Services</a></li>
-                        <li><a href="index.html#works">Works</a></li>
-                        <li><a href="index.html#about">About</a></li>
-                        <li><a href="index.html#contact">Contact</a></li>
+                        <li><a href="about.html"><span data-i18n="nav.about">About</span></a></li>
+                        <li><a href="index.html#services"><span data-i18n="nav.services">Services</span></a></li>
+                        <li><a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a></li>
                     </ul>
                 </div>
-                <div class="footer-section">
-                    <h4>Follow Us</h4>
-                    <div class="social-links">
-                        <a href="#" title="Facebook"><i class="fab fa-facebook"></i></a>
-                        <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
-                        <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
-                        <a href="#" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
-                    </div>
+                <div class="footer-col">
+                    <h4><span data-i18n="ft.explore">Explore</span></h4>
+                    <ul>
+                        <li><a href="works.html"><span data-i18n="nav.work">Work</span></a></li>
+                        <li><a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a></li>
+                        <li><a href="community.html"><span data-i18n="nav.community">Community</span></a></li>
+                    </ul>
                 </div>
-                <div class="footer-section">
-                    <h4>Contact</h4>
-                    <p>Email: info@ambrand.studio</p>
-                    <p>Phone: +1 (555) 123-4567</p>
+                <div class="footer-col">
+                    <h4><span data-i18n="ft.contact">Get in touch</span></h4>
+                    <ul>
+                        <li><a href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a></li>
+                        <li><a href="tel:+201202123666" class="ltr">+20 120 2123 666</a></li>
+                    </ul>
                 </div>
             </div>
+            <div class="footer-word" aria-hidden="true">ambrand</div>
             <div class="footer-bottom">
-                <p>&copy; 2026 Ambrand Studio. All rights reserved.</p>
+                <p>&copy; <span data-year>2026</span> Ambrand Studio. <span data-i18n="ft.rights">All rights reserved.</span></p>
+                <a href="#main" class="to-top" data-to-top><span data-i18n="ft.top">Back to top</span> <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
         </div>
     </footer>
 
-    <script src="js/script.js"></script>
-</body>
 
+    <script src="js/projects.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/site.js"></script>
+</body>
 </html>

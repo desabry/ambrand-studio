@@ -59,7 +59,11 @@ class TextPressure {
       strokeColor: options.strokeColor || '#FF0000',
       className: options.className || '',
       
-      minFontSize: options.minFontSize || 24
+      minFontSize: options.minFontSize || 24,
+      minWidth: options.minWidth !== undefined ? options.minWidth : 5,
+      maxWidth: options.maxWidth !== undefined ? options.maxWidth : 200,
+      minWeight: options.minWeight !== undefined ? options.minWeight : 100,
+      maxWeight: options.maxWeight !== undefined ? options.maxWeight : 900
     };
     
     this.chars = this.config.text.split('');
@@ -116,13 +120,13 @@ class TextPressure {
     // Create style element
     const styleElement = document.createElement('style');
     styleElement.textContent = `
-      @font-face {
+ ${this.config.fontUrl ? `@font-face {
         font-family: '${this.config.fontFamily}';
         src: url('${this.config.fontUrl}');
         font-style: normal;
-      }
+      }` : ''}
       
-      .flex {
+      .text-pressure-title.flex {
         display: flex;
         justify-content: space-between;
       }
@@ -149,7 +153,7 @@ class TextPressure {
     this.containerRef.appendChild(styleElement);
     
     // Create title element
-    this.titleRef = document.createElement('h1');
+    this.titleRef = document.createElement('div');
     
     const dynamicClassName = [this.config.className, this.config.flex ? 'flex' : '', this.config.stroke ? 'stroke' : ''].filter(Boolean).join(' ');
     this.titleRef.className = `text-pressure-title ${dynamicClassName}`;
@@ -236,8 +240,8 @@ class TextPressure {
           
           const d = dist(this.mouseRef, charCenter);
           
-          const wdth = this.config.width ? Math.floor(getAttr(d, maxDist, 5, 200)) : 100;
-          const wght = this.config.weight ? Math.floor(getAttr(d, maxDist, 100, 900)) : 400;
+          const wdth = this.config.width ? Math.floor(getAttr(d, maxDist, this.config.minWidth, this.config.maxWidth)) : 100;
+          const wght = this.config.weight ? Math.floor(getAttr(d, maxDist, this.config.minWeight, this.config.maxWeight)) : 400;
           const italVal = this.config.italic ? getAttr(d, maxDist, 0, 1).toFixed(2) : 0;
           const alphaVal = this.config.alpha ? getAttr(d, maxDist, 0, 1).toFixed(2) : 1;
           

@@ -1,463 +1,150 @@
 <!DOCTYPE html>
-
-<html lang="en">
-
-
-
+<html lang="en" dir="ltr" class="no-js">
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Works - Ambrand Studio</title>
-
-    <link rel="icon" type="image/png" href="images/icon.png">
-
-    <link rel="stylesheet" href="css/styles.css">
-
-    <link rel="stylesheet" href="css/project-gallery.css">
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
+    <title>Our Work — Ambrand Studio</title>
+    <meta name="description" content="Branding, logo, packaging, motion, web and 3D projects by Ambrand Studio.">
+    <meta name="theme-color" content="#0A0A0B">
+    <meta property="og:title" content="Our Work — Ambrand Studio">
+    <meta property="og:description" content="Branding, logo, packaging, motion, web and 3D projects by Ambrand Studio.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="images/brand/mark-512.png">
+    <link rel="icon" type="image/png" href="images/brand/favicon-64.png">
+    <link rel="apple-touch-icon" href="images/brand/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap">
+    <link rel="stylesheet" href="css/site.css">
+    <script>document.documentElement.classList.remove('no-js');try{if(localStorage.getItem('ambrand-lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
 </head>
+<body>
+    <a class="skip-link" href="#main"><span data-i18n="nav.skip">Skip to content</span></a>
 
-
-
-<body dir="ltr">
-
-    <!-- Navigation -->
-
-    <nav class="navbar">
-
-        <div class="container">
-
-            <div class="nav-brand">
-
-                <a href="index.html"><img src="images/navbar-logo.png" alt="Ambrand Studio Logo" class="nav-logo"></a>
-
+    <header class="site-header" id="siteHeader">
+        <div class="container header-inner">
+            <a href="index.html" class="brand" aria-label="Ambrand Studio home">
+                <img src="images/brand/logo-white.png" alt="Ambrand Studio" width="378" height="103">
+            </a>
+            <nav class="main-nav" aria-label="Main">
+                <a href="index.html"><span data-i18n="nav.home">Home</span></a>
+                <a href="index.html#services"><span data-i18n="nav.services">Services</span></a>
+                <a href="works.html" class="is-active" aria-current="page"><span data-i18n="nav.work">Work</span></a>
+                <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
+                <a href="about.html"><span data-i18n="nav.about">About</span></a>
+                <a href="community.html"><span data-i18n="nav.community">Community</span></a>
+            </nav>
+            <div class="header-actions">
+                <button class="lang-toggle" type="button" data-lang-toggle aria-label="Switch language">
+                    <span data-lang-label="ar">ع</span><span data-lang-label="en" hidden>EN</span>
+                </button>
+                <a href="index.html#contact" class="btn btn--sm"><span data-i18n="nav.cta">Start a project</span></a>
+                <button class="menu-toggle" type="button" id="menuToggle" aria-controls="mobileMenu" aria-expanded="false" aria-label="Menu"><span></span></button>
             </div>
-
-            <button class="menu-toggle" id="menuToggle">
-
-                <span></span>
-
-                <span></span>
-
-                <span></span>
-
-            </button>
-
-            <ul class="nav-menu" id="navMenu">
-
-                <li><a href="index.html">Home</a></li>
-
-                <li><a href="services.html">Services</a></li>
-
-                <li><a href="works.html" class="active">Works</a></li>
-
-                <li><a href="community.html">Community</a></li>
-
-                <li><a href="logo-gallery.html">Logo Gallery</a></li>
-
-                <li><a href="clients.html">Clients</a></li>
-
-                <li><a href="about.html">About</a></li>
-
-                <li><a href="contact.html">Contact</a></li>
-
-            </ul>
-
         </div>
+    </header>
 
-    </nav>
-
-
-
-    <!-- Page Header -->
-
-    <section class="page-header">
-
-        <div class="container">
-
-            <h1>Our Portfolio</h1>
-
-            <p>Professional and diverse projects from our various services</p>
-
+    <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+        <nav aria-label="Mobile">
+            <a href="index.html"><small>01</small><span data-i18n="nav.home">Home</span></a>
+            <a href="index.html#services"><small>02</small><span data-i18n="nav.services">Services</span></a>
+            <a href="works.html" class="is-active"><small>03</small><span data-i18n="nav.work">Work</span></a>
+            <a href="logo-gallery.html"><small>04</small><span data-i18n="nav.logos">Logo Gallery</span></a>
+            <a href="about.html"><small>05</small><span data-i18n="nav.about">About</span></a>
+            <a href="community.html"><small>06</small><span data-i18n="nav.community">Community</span></a>
+            <a href="index.html#contact"><small>07</small><span data-i18n="nav.contact">Contact</span></a>
+        </nav>
+        <div class="mobile-meta">
+            <a href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a>
+            <a href="tel:+201202123666" dir="ltr">+20 120 2123 666</a>
         </div>
+    </div>
 
-    </section>
+    <main id="main">
 
-
-
-    <!-- Filter Section -->
-
-    <section class="works-filter-section">
-
-        <div class="container">
-
-            <div class="filter-buttons">
-
-                <button class="filter-btn active" data-filter="all">All</button>
-
-                <button class="filter-btn" data-filter="brand">Brand Development</button>
-
-                <button class="filter-btn" data-filter="logo">Logo Design</button>
-
-                <button class="filter-btn" data-filter="packaging">Packaging Design</button>
-
-                <button class="filter-btn" data-filter="motion">Motion Graphics</button>
-
-                <button class="filter-btn" data-filter="website">Website Design</button>
-
-                <button class="filter-btn" data-filter="3d">3D Design</button>
-
+        <section class="page-hero">
+            <div class="container">
+                <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html"><span data-i18n="nav.home">Home</span></a><span aria-hidden="true">/</span><span><span data-i18n="nav.work">Work</span></span></nav>
+                <h1 class="reveal"><span data-i18n="wp.title">Our work</span></h1>
+                <p class="reveal" style="--d:.1s"><span data-i18n="wp.lead">Professional, diverse projects across every service we offer.</span></p>
             </div>
-
-        </div>
-
-    </section>
-
-
-
-    <!-- Works Gallery -->
-
-    <section class="works-gallery">
-
-        <div class="container">
-
-            <div class="gallery-grid" id="galleryGrid">
-
-                <!-- Work Item 1 -->
-
-                <div class="gallery-item" data-category="brand">
-
-                    <div class="gallery-image">
-
-                        <img src="https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&q=80&w=800&h=600" alt="Qahwa Coffee Brand">
-
-                        <div class="gallery-overlay">
-
-                            <h3>Qahwa Coffee Brand Development</h3>
-
-                            <span class="category-badge">Brand Development</span>
-
-                            <a href="work-details.html" class="view-btn">View Details</a>
-
-                        </div>
-
-                    </div>
-
+        </section>
+        <section class="section" style="padding-top:0">
+            <div class="container">
+                <div class="filters" role="group" aria-label="Filter projects">
+                <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true"><span data-i18n="cat.all">All</span></button>
+                <button type="button" class="filter-btn" data-filter="branding" aria-pressed="false"><span data-i18n="cat.branding">Brand Development</span></button>
+                <button type="button" class="filter-btn" data-filter="logo" aria-pressed="false"><span data-i18n="cat.logo">Logo Design</span></button>
+                <button type="button" class="filter-btn" data-filter="packaging" aria-pressed="false"><span data-i18n="cat.packaging">Packaging</span></button>
+                <button type="button" class="filter-btn" data-filter="motion" aria-pressed="false"><span data-i18n="cat.motion">Motion Graphics</span></button>
+                <button type="button" class="filter-btn" data-filter="website" aria-pressed="false"><span data-i18n="cat.website">Website Design</span></button>
+                <button type="button" class="filter-btn" data-filter="3d" aria-pressed="false"><span data-i18n="cat.3d">3D Design</span></button>
                 </div>
-
-
-
-                <!-- Work Item 2 -->
-
-                <div class="gallery-item" data-category="logo">
-
-                    <div class="gallery-image">
-
-                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=800&h=600" alt="Tech Solutions Logo">
-
-                        <div class="gallery-overlay">
-
-                            <h3>Tech Solutions Digital Identity</h3>
-
-                            <span class="category-badge">Logo Design</span>
-
-                            <a href="work-details.html" class="view-btn">View Details</a>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-
-                <!-- Work Item 3 -->
-
-                <div class="gallery-item" data-category="packaging">
-
-                    <div class="gallery-image">
-
-                        <img src="https://images.unsplash.com/photo-1610647181306-4c3522b402e5?auto=format&fit=crop&q=80&w=800&h=600" alt="Organic Beauty Packaging">
-
-                        <div class="gallery-overlay">
-
-                            <h3>Organic Beauty Packaging Design</h3>
-
-                            <span class="category-badge">Packaging Design</span>
-
-                            <a href="work-details.html" class="view-btn">View Details</a>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-
-                <!-- Work Item 4 -->
-
-                <div class="gallery-item" data-category="motion">
-
-                    <div class="gallery-image">
-
-                        <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&q=80&w=800&h=600" alt="Fitness Pro Video">
-
-                        <div class="gallery-overlay">
-
-                            <h3>Fitness Pro Promotional Video</h3>
-
-                            <span class="category-badge">Motion Graphics</span>
-
-                            <a href="work-details.html" class="view-btn">View Details</a>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-
-                <!-- Work Item 5 -->
-
-                <div class="gallery-item" data-category="website">
-
-                    <div class="gallery-image">
-
-                        <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=800&h=600" alt="Luxury Hotels Website">
-
-                        <div class="gallery-overlay">
-
-                            <h3>Luxury Hotels E-Commerce Website</h3>
-
-                            <span class="category-badge">Website Design</span>
-
-                            <a href="work-details.html" class="view-btn">View Details</a>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-
-                <!-- Work Item 6 -->
-
-                <div class="gallery-item" data-category="3d">
-
-                    <div class="gallery-image">
-
-                        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&q=80&w=800&h=600" alt="3D Product Modeling">
-
-                        <div class="gallery-overlay">
-
-                            <h3>3D Product Modeling</h3>
-
-                            <span class="category-badge">3D Design</span>
-
-                            <a href="work-details.html" class="view-btn">View Details</a>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-
-                <!-- Work Item 7 -->
-
-                <div class="gallery-item" data-category="brand">
-
-                    <div class="gallery-image">
-
-                        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=800&h=600" alt="Essentials Brand Strategy">
-
-                        <div class="gallery-overlay">
-
-                            <h3>Essentials Brand Strategy</h3>
-
-                            <span class="category-badge">Brand Development</span>
-
-                            <a href="work-details.html" class="view-btn">View Details</a>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-
-                <!-- Work Item 8 -->
-
-                <div class="gallery-item" data-category="logo">
-
-                    <div class="gallery-image">
-
-                        <img src="https://images.unsplash.com/photo-1497366216548-375240708a2f?auto=format&fit=crop&q=80&w=800&h=600" alt="Start-Up Hub Logo">
-
-                        <div class="gallery-overlay">
-
-                            <h3>Start-Up Hub Logo Design</h3>
-
-                            <span class="category-badge">Logo Design</span>
-
-                            <a href="work-details.html" class="view-btn">View Details</a>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-
-                <!-- Work Item 9 -->
-
-                <div class="gallery-item" data-category="packaging">
-
-                    <div class="gallery-image">
-
-                        <img src="https://images.unsplash.com/photo-1598440099904-e4875c8c8bdf?auto=format&fit=crop&q=80&w=800&h=600" alt="Premium Fragrance Packaging">
-
-                        <div class="gallery-overlay">
-
-                            <h3>Premium Fragrance Packaging</h3>
-
-                            <span class="category-badge">Packaging Design</span>
-
-                            <a href="work-details.html" class="view-btn">View Details</a>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
+                <div class="work-grid work-grid--3" id="projectGrid"></div>
             </div>
+        </section>
 
-
-
-            <!-- View All Button -->
-
-            <div class="view-all-section">
-
-                <p>These are some of our latest projects. <a href="#" class="load-more-btn">Load More</a></p>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-
-    <!-- CTA Section -->
-
-    <section class="cta-section">
-
-        <div class="container">
-
-            <h2>Liked Our Work?</h2>
-
-            <p>Let's create something amazing for your brand</p>
-
-            <a href="contact.html" class="btn btn-primary">Start Now</a>
-
-        </div>
-
-    </section>
-
-
-
-    <!-- Footer -->
-
-    <footer class="footer">
-
-        <div class="container">
-
-            <div class="footer-content">
-
-                <div class="footer-section">
-
-                    <h4>Ambrand Studio</h4>
-
-                    <p>We specialize in distinctive visual identity and brand design</p>
-
+        <section class="section section--tight cta-band">
+            <div class="container cta-inner">
+                <div class="reveal">
+                    <h2><span data-i18n="wp.cta.title">Liked our work?</span></h2>
+                    <p><span data-i18n="wp.cta.text">Let's create something amazing for your brand.</span></p>
                 </div>
+                <a href="index.html#contact" class="btn btn--light reveal" style="--d:.1s"><span data-i18n="wp.cta.btn">Start now</span> <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </div>
+        </section>
+    </main>
 
-                <div class="footer-section">
-
-                    <h4>Quick Links</h4>
-
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <img src="images/brand/logo-white.png" alt="Ambrand Studio" width="378" height="103" id="footerLogo" draggable="false">
+                    <p><span data-i18n="ft.tag">A branding and design studio helping ambitious businesses build identities people remember.</span></p>
+                    <div class="socials">
+                    <a class="social" href="#" aria-label="Instagram"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></a>
+                    <a class="social" href="#" aria-label="Behance"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h5.5a3 3 0 0 1 0 6H3zM3 12h6a3 3 0 0 1 0 6H3zM15 6.5h5"/><path d="M14 14.5h7a3.5 3.5 0 1 0-1 2.5"/></svg></a>
+                    <a class="social" href="#" aria-label="LinkedIn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+                    <a class="social" href="#" aria-label="Facebook"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+                </div>
+                </div>
+                <div class="footer-col">
+                    <h4><span data-i18n="ft.studio">Studio</span></h4>
                     <ul>
-
-                        <li><a href="index.html">Home</a></li>
-
-                        <li><a href="services.html">Services</a></li>
-
-                        <li><a href="works.html">Works</a></li>
-
-                        <li><a href="about.html">About</a></li>
-
+                        <li><a href="about.html"><span data-i18n="nav.about">About</span></a></li>
+                        <li><a href="index.html#services"><span data-i18n="nav.services">Services</span></a></li>
+                        <li><a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a></li>
                     </ul>
-
                 </div>
-
-                <div class="footer-section">
-
-                    <h4>Follow Us</h4>
-
-                    <div class="social-links">
-
-                        <a href="#"><i class="fab fa-facebook"></i></a>
-
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-
-                        <a href="#"><i class="fab fa-linkedin"></i></a>
-
-                    </div>
-
+                <div class="footer-col">
+                    <h4><span data-i18n="ft.explore">Explore</span></h4>
+                    <ul>
+                        <li><a href="works.html"><span data-i18n="nav.work">Work</span></a></li>
+                        <li><a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a></li>
+                        <li><a href="community.html"><span data-i18n="nav.community">Community</span></a></li>
+                    </ul>
                 </div>
-
-                <div class="footer-section">
-
-                    <h4>Contact</h4>
-
-                    <p>Email: info@ambrand.studio</p>
-
-                    <p>Phone: +966 XX XXX XXXX</p>
-
+                <div class="footer-col">
+                    <h4><span data-i18n="ft.contact">Get in touch</span></h4>
+                    <ul>
+                        <li><a href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a></li>
+                        <li><a href="tel:+201202123666" class="ltr">+20 120 2123 666</a></li>
+                    </ul>
                 </div>
-
             </div>
-
+            <div class="footer-word" aria-hidden="true">ambrand</div>
             <div class="footer-bottom">
-
-                <p>&copy; 2026 Ambrand Studio. All rights reserved.</p>
-
+                <p>&copy; <span data-year>2026</span> Ambrand Studio. <span data-i18n="ft.rights">All rights reserved.</span></p>
+                <a href="#main" class="to-top" data-to-top><span data-i18n="ft.top">Back to top</span> <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
-
         </div>
-
     </footer>
 
 
-
-    <script src="js/script.js"></script>
-
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/projects.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/site.js"></script>
 </body>
-
-
-
 </html>

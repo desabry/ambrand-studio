@@ -1,4 +1,4 @@
-import { cn } from "@/app/layout";
+import { cn } from "@/lib/utils";
 import { PaymentStatus } from "@/types/invoice";
 
 interface Props {
