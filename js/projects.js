@@ -1,0 +1,246 @@
+/**
+ * Portfolio data + rendering for the public site.
+ * The built-in list is shown by default. If Supabase is available and the
+ * `projects` table has published projects, those replace the built-in list.
+ */
+(function () {
+    'use strict';
+
+    const IMG = (id, w, h) => `https://images.unsplash.com/${id}?auto=format&fit=crop&q=80&w=${w}&h=${h}`;
+
+    const DEFAULT_PROJECTS = [
+        {
+            id: 'qahwa', category: 'branding', year: '2026',
+            title: { en: 'Qahwa Coffee Roasters', ar: 'قهوة للتحميص' },
+            client: { en: 'Qahwa Artisanal Coffee', ar: 'قهوة الحرفية' },
+            services: { en: 'Brand Strategy, Visual Identity, Packaging Design, UI/UX Design', ar: 'استراتيجية العلامة، الهوية البصرية، تصميم التغليف، تصميم واجهات المستخدم' },
+            challenge: {
+                en: 'Qahwa needed a brand identity that bridged the gap between traditional Arabic coffee heritage and modern, third-wave coffee culture. They required a complete overhaul of their visual presence to appeal to a younger audience while keeping their core heritage values.',
+                ar: 'احتاجت قهوة إلى هوية تجمع بين تراث القهوة العربية التقليدية وثقافة القهوة الحديثة. كانوا بحاجة إلى إعادة بناء كاملة لحضورهم البصري لجذب جمهور أصغر سناً مع الحفاظ على قيمهم الأصيلة.'
+            },
+            solution: {
+                en: 'We developed a brand strategy built on a minimalist approach with deep, rich earth tones. By blending classic calligraphy with clean sans-serif typography, we created packaging and digital touchpoints that feel both timeless and contemporary.',
+                ar: 'طورنا استراتيجية تعتمد على البساطة مع ألوان ترابية غنية. ومن خلال المزج بين الخط العربي الكلاسيكي والخطوط الحديثة، صممنا تغليفاً ونقاط تواصل رقمية تبدو خالدة ومعاصرة في آن واحد.'
+            },
+            cover: 'photo-1497935586351-b67a49e012bf',
+            gallery: ['photo-1620063207038-f9b1c7dc5bb1', 'photo-1511920170033-f8396924c348', 'photo-1559525839-b184a4d698c7', 'photo-1442512595331-e89e73853f31']
+        },
+        {
+            id: 'tech-solutions', category: 'logo', year: '2026',
+            title: { en: 'Tech Solutions Digital Identity', ar: 'هوية تك سوليوشنز الرقمية' },
+            client: { en: 'Tech Solutions Inc.', ar: 'تك سوليوشنز' },
+            services: { en: 'Logo Design, Brand Guidelines', ar: 'تصميم الشعار، دليل الهوية' },
+            challenge: { en: 'A growing technology company needed a mark that signals innovation and trust as it moves into digital transformation work.', ar: 'احتاجت شركة تقنية نامية إلى شعار يعبّر عن الابتكار والثقة مع توسعها في مجال التحول الرقمي.' },
+            solution: { en: 'A modern logo and complete brand guidelines built on a precise geometric system that scales from app icons to large signage.', ar: 'شعار عصري ودليل هوية متكامل مبني على نظام هندسي دقيق يتدرج من أيقونات التطبيقات إلى اللافتات الكبيرة.' },
+            cover: 'photo-1460925895917-afdab827c52f', gallery: []
+        },
+        {
+            id: 'organic-beauty', category: 'packaging', year: '2026',
+            title: { en: 'Organic Beauty Packaging', ar: 'تغليف أورجانك بيوتي' },
+            client: { en: 'Natural Beauty Co.', ar: 'ناتشورال بيوتي' },
+            services: { en: 'Packaging Design, Print Production', ar: 'تصميم التغليف، الإنتاج الطباعي' },
+            challenge: { en: 'An organic skincare line wanted packaging that looks premium on the shelf while staying true to its sustainability promise.', ar: 'أرادت علامة عناية طبيعية تغليفاً فاخراً على الرفوف مع الالتزام بوعدها في الاستدامة.' },
+            solution: { en: 'Eco-friendly packaging made from sustainable materials, with a calm palette and tactile finishes that tell the product story.', ar: 'تغليف صديق للبيئة من مواد مستدامة، بألوان هادئة وتشطيبات ملموسة تروي قصة المنتج.' },
+            cover: 'photo-1610647181306-4c3522b402e5', gallery: []
+        },
+        {
+            id: 'fitness-pro', category: 'motion', year: '2026',
+            title: { en: 'Fitness Pro Promo Video', ar: 'فيديو فيتنس برو الترويجي' },
+            client: { en: 'Fitness Pro Gym', ar: 'فيتنس برو' },
+            services: { en: 'Motion Graphics, Video Production', ar: 'موشن جرافيك، إنتاج الفيديو' },
+            challenge: { en: 'A fitness chain launching new branches needed a high-energy campaign video for social and in-gym screens.', ar: 'احتاجت سلسلة صالات رياضية تفتتح فروعاً جديدة إلى فيديو حملة مليء بالطاقة للسوشيال ميديا والشاشات.' },
+            solution: { en: 'A dynamic promotional video with bold kinetic typography and motion graphics cut for every platform.', ar: 'فيديو ترويجي ديناميكي بخطوط متحركة جريئة وموشن جرافيك مُعدّ لكل منصة.' },
+            cover: 'photo-1571019613454-1cb2f99b2d8b', gallery: []
+        },
+        {
+            id: 'luxury-hotels', category: 'website', year: '2026',
+            title: { en: 'Luxury Hotels Booking Website', ar: 'موقع حجز لاكشري هوتيلز' },
+            client: { en: 'Luxury Hotels Group', ar: 'مجموعة لاكشري هوتيلز' },
+            services: { en: 'UX/UI Design, Web Development', ar: 'تصميم تجربة المستخدم، تطوير المواقع' },
+            challenge: { en: 'A hotel group needed a booking experience as refined as their properties.', ar: 'احتاجت مجموعة فندقية إلى تجربة حجز راقية بمستوى فنادقها.' },
+            solution: { en: 'A premium booking platform with a sophisticated, effortless user experience on every device.', ar: 'منصة حجز فاخرة بتجربة مستخدم أنيقة وسلسة على جميع الأجهزة.' },
+            cover: 'photo-1566073771259-6a8506099945', gallery: []
+        },
+        {
+            id: '3d-product', category: '3d', year: '2026',
+            title: { en: '3D Product Modeling', ar: 'نمذجة منتجات ثلاثية الأبعاد' },
+            client: { en: 'Tech Gadgets Ltd.', ar: 'تك جادجتس' },
+            services: { en: '3D Modeling, Rendering', ar: 'النمذجة ثلاثية الأبعاد، الإخراج' },
+            challenge: { en: 'A product launch campaign needed visuals before the physical product was ready.', ar: 'احتاجت حملة إطلاق منتج إلى صور قبل جاهزية المنتج الفعلي.' },
+            solution: { en: 'Photorealistic 3D models and renders used across the launch campaign.', ar: 'نماذج وصور ثلاثية الأبعاد واقعية استُخدمت في حملة الإطلاق بالكامل.' },
+            cover: 'photo-1558618666-fcd25c85cd64', gallery: []
+        },
+        {
+            id: 'essentials', category: 'branding', year: '2026',
+            title: { en: 'Essentials Brand Strategy', ar: 'استراتيجية علامة إسنشالز' },
+            client: { en: 'Essentials Retail', ar: 'إسنشالز للتجزئة' },
+            services: { en: 'Brand Strategy, Visual Identity', ar: 'استراتيجية العلامة، الهوية البصرية' },
+            challenge: { en: 'A retail chain preparing to expand needed a clear, consistent brand across every store.', ar: 'احتاجت سلسلة متاجر تستعد للتوسع إلى علامة واضحة ومتسقة في جميع فروعها.' },
+            solution: { en: 'A comprehensive brand strategy and visual identity system built for roll-out.', ar: 'استراتيجية علامة شاملة ونظام هوية بصرية جاهز للتطبيق في كل الفروع.' },
+            cover: 'photo-1441986300917-64674bd600d8', gallery: []
+        },
+        {
+            id: 'startup-hub', category: 'logo', year: '2026',
+            title: { en: 'Start-Up Hub Logo', ar: 'شعار ستارت أب هب' },
+            client: { en: 'Start-Up Hub', ar: 'ستارت أب هب' },
+            services: { en: 'Logo Design, Identity', ar: 'تصميم الشعار، الهوية' },
+            challenge: { en: 'A co-working space and incubator wanted a mark as energetic as its founders.', ar: 'أرادت مساحة عمل مشتركة وحاضنة أعمال شعاراً مليئاً بالحيوية مثل روادها.' },
+            solution: { en: 'A dynamic, modular logo that adapts across programs and events.', ar: 'شعار ديناميكي مرن يتكيف مع البرامج والفعاليات المختلفة.' },
+            cover: 'photo-1497366216548-375240708a2f', gallery: []
+        },
+        {
+            id: 'premium-fragrance', category: 'packaging', year: '2026',
+            title: { en: 'Premium Fragrance Packaging', ar: 'تغليف عطور فاخرة' },
+            client: { en: 'Luxury Scents', ar: 'لاكشري سنتس' },
+            services: { en: 'Packaging Design', ar: 'تصميم التغليف' },
+            challenge: { en: 'A new fragrance line needed packaging worthy of a luxury gift.', ar: 'احتاج خط عطور جديد إلى تغليف يليق بهدية فاخرة.' },
+            solution: { en: 'Elegant packaging with gold foil details and a refined unboxing experience.', ar: 'تغليف أنيق بتفاصيل من رقائق الذهب وتجربة فتح علبة راقية.' },
+            cover: 'photo-1598440099904-e4875c8c8bdf', gallery: []
+        }
+    ];
+
+    // Map free-text categories (e.g. from the dashboard) to filter keys
+    function normalizeCategory(cat) {
+        const c = String(cat || '').toLowerCase();
+        if (c.includes('logo')) return 'logo';
+        if (c.includes('pack')) return 'packaging';
+        if (c.includes('motion') || c.includes('video')) return 'motion';
+        if (c.includes('web') || c.includes('ui')) return 'website';
+        if (c.includes('3d')) return '3d';
+        return 'branding';
+    }
+
+    let projects = DEFAULT_PROJECTS.slice();
+
+    const lang = () => (document.documentElement.lang === 'ar' ? 'ar' : 'en');
+    const pick = (v) => (v && typeof v === 'object' ? (v[lang()] || v.en || '') : (v || ''));
+    const coverUrl = (p, w, h) => (/^https?:|^\/|^images\//.test(p.cover) ? p.cover : IMG(p.cover, w, h));
+    const catLabel = (key) => (window.AmbrandI18n ? window.AmbrandI18n.t('cat.' + key) : key);
+    const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const initials = (s) => String(s).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
+    const arrowSvg = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+    function cardHTML(p, i) {
+        const title = pick(p.title);
+        return '<a class="work-card reveal is-visible" href="' + esc(p.url || ('work-details.html?id=' + encodeURIComponent(p.id))) + '" data-category="' + esc(p.category) + '" style="--d:' + ((i % 3) * 0.06).toFixed(2) + 's">' +
+            '<div class="work-media">' +
+            '<span class="work-placeholder" aria-hidden="true">' + esc(initials(title)) + '</span>' +
+            '<img src="' + esc(coverUrl(p, 1000, 750)) + '" alt="' + esc(title) + '" loading="lazy" width="1000" height="750" onerror="this.remove()">' +
+            '<span class="work-arrow">' + arrowSvg + '</span>' +
+            '</div>' +
+            '<div class="work-meta"><div><h3 class="work-title">' + esc(title) + '</h3><div class="work-client">' + esc(pick(p.client)) + '</div></div>' +
+            '<span class="work-cat">' + esc(catLabel(p.category)) + '</span></div>' +
+            '</a>';
+    }
+
+    let currentFilter = 'all';
+
+    function renderGrid() {
+        const grid = document.getElementById('projectGrid');
+        if (!grid) return;
+        const limit = parseInt(grid.getAttribute('data-limit'), 10) || Infinity;
+        const list = projects.filter((p) => currentFilter === 'all' || p.category === currentFilter).slice(0, limit);
+        grid.innerHTML = list.length
+            ? list.map(cardHTML).join('')
+            : '<p class="grid-empty">' + esc(window.AmbrandI18n ? window.AmbrandI18n.t('work.empty') : 'No projects yet.') + '</p>';
+    }
+
+    function bindFilters() {
+        document.querySelectorAll('.filter-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.getAttribute('data-filter');
+                document.querySelectorAll('.filter-btn').forEach((b) => {
+                    const on = b === btn;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                renderGrid();
+            });
+        });
+    }
+
+    function renderDetails() {
+        const root = document.querySelector('[data-p="title"]');
+        if (!root) return;
+        const id = new URLSearchParams(location.search).get('id');
+        let idx = projects.findIndex((p) => String(p.id) === id);
+        if (idx < 0) idx = 0;
+        const p = projects[idx];
+        const next = projects[(idx + 1) % projects.length];
+        const set = (key, val) => document.querySelectorAll('[data-p="' + key + '"]').forEach((el) => { el.textContent = val; });
+
+        set('title', pick(p.title));
+        set('category', catLabel(p.category));
+        set('client', pick(p.client));
+        set('services', pick(p.services) || catLabel(p.category));
+        set('year', p.year || '');
+        set('challenge', pick(p.challenge));
+        set('solution', pick(p.solution));
+        set('nextTitle', pick(next.title));
+        document.title = pick(p.title) + ' — Ambrand Studio';
+
+        const cover = document.querySelector('[data-p="cover"]');
+        if (cover) { cover.src = coverUrl(p, 1920, 960); cover.alt = pick(p.title); cover.onerror = () => cover.remove(); }
+
+        const tags = document.querySelector('[data-p="tags"]');
+        if (tags) {
+            tags.innerHTML = String(pick(p.services)).split(/[,،]\s*/).filter(Boolean)
+                .map((s) => '<span class="chip">' + esc(s) + '</span>').join('');
+        }
+
+        const gallery = document.querySelector('[data-p="gallery"]');
+        if (gallery) {
+            const shapes = ['wide', 'tall', 'tall', 'wide'];
+            const imgs = (p.gallery || []).length ? p.gallery : [];
+            gallery.innerHTML = imgs.map((g, i) => {
+                const shape = shapes[i % shapes.length];
+                const url = /^https?:/.test(g) ? g : IMG(g, shape === 'wide' ? 1600 : 800, shape === 'wide' ? 800 : 1000);
+                return '<figure class="' + shape + ' reveal is-visible"><img src="' + esc(url) + '" alt="" loading="lazy" onerror="this.parentNode.remove()"></figure>';
+            }).join('');
+            if (!imgs.length) gallery.parentNode.style.display = 'none';
+            else gallery.parentNode.style.display = '';
+        }
+
+        const nextLink = document.querySelector('[data-p="next"]');
+        if (nextLink) nextLink.href = 'work-details.html?id=' + encodeURIComponent(next.id);
+    }
+
+    function render() { renderGrid(); renderDetails(); }
+
+    async function loadFromSupabase() {
+        if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+        try {
+            const { data, error } = await supabaseClient
+                .from('projects')
+                .select('*')
+                .order('created_at', { ascending: false });
+            if (error || !data || !data.length) return;
+            const published = data.filter((p) => !p.status || String(p.status).toLowerCase() === 'published');
+            if (!published.length) return;
+            projects = published.map((p) => ({
+                id: p.id,
+                category: normalizeCategory(p.category),
+                year: p.date ? String(p.date).slice(0, 4) : '',
+                title: p.title,
+                client: p.client || '',
+                services: (p.tags || []).join(', '),
+                challenge: p.description || '',
+                solution: '',
+                cover: p.cover_url || '',
+                gallery: [],
+                url: p.project_url && p.project_url !== 'work-details.html' ? p.project_url : ''
+            }));
+            render();
+        } catch (err) {
+            console.warn('Could not load projects from Supabase; showing built-in portfolio.', err);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        bindFilters();
+        render();
+        loadFromSupabase();
+    });
+    document.addEventListener('ambrand:langchange', render);
+})();

@@ -1,38 +1,33 @@
 /**
  * Auth Guard for Ambrand Studio
- * Checks authentication status and role before allowing access to the page.
+ * Sends visitors without a session back to the public site, and keeps
+ * non-admin (non "provider") users out of the dashboard.
+ *
+ * Note: this is a client-side convenience only. Real protection of data
+ * must come from Supabase Row Level Security policies, because a user's
+ * role in user_metadata can be chosen by the user at sign-up.
  */
+(async function () {
+    const path = window.location.pathname.replace(/\/+$/, '');
+    const page = path.split('/').pop() || 'index.html';
+    const isDashboard = page === 'dashboard' || page === 'dashboard.html';
 
-(async function() {
-    // Wait for Supabase to be ready
-    if (typeof supabaseClient === 'undefined') {
-        console.error('Supabase client not found. Make sure supabase-config.js is loaded.');
+    if (!supabaseClient) {
+        console.error('Supabase client not available; cannot verify session.');
+        if (isDashboard) window.location.replace('auth.html');
         return;
     }
 
     const { data: { session } } = await supabaseClient.auth.getSession();
-    const currentPage = window.location.pathname.split('/').pop() || 'index.html';
 
     if (!session) {
-        // Not logged in
-        if (currentPage !== 'index.html' && currentPage !== '') {
-            console.log('Redirecting to login...');
-            window.location.href = 'index.html';
-        }
-    } else {
-        // Logged in, build profile from metadata
-        const profile = {
-            id: session.user.id,
-            email: session.user.email,
-            full_name: session.user.user_metadata?.full_name || session.user.email,
-            role: session.user.user_metadata?.role || 'user'
-        };
+        if (isDashboard) window.location.replace('auth.html');
+        return;
+    }
 
-        // Protected Admin Area
-        if (currentPage === 'admin.html' && profile.role !== 'provider') {
-            console.warn('Unauthorized access to admin panel.');
-            alert('You do not have permission to access this page.');
-            window.location.href = 'index.html';
-        }
+    const role = session.user.user_metadata?.role || 'user';
+    if (isDashboard && role !== 'provider') {
+        console.warn('Unauthorized access to dashboard.');
+        window.location.replace('index.html');
     }
 })();

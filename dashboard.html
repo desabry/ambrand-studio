@@ -357,6 +357,7 @@
 
         // --- Load Dashboard Data ---
         async function loadAdminData() {
+            if (!supabaseClient) return;
             // Stats
             const { count: projCount } = await supabaseClient.from('projects').select('*', { count: 'exact', head: true });
             const { count: msgCount } = await supabaseClient.from('messages').select('*', { count: 'exact', head: true });
