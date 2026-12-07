@@ -33,6 +33,8 @@ If the site is hosted without the Express server, use the pinned CDN instead:
 
 ## Server (`server.js`)
 
+Contact form messages are saved to `data/leads.jsonl` (git-ignored) and also go to the dashboard inbox (Supabase `messages`). To get them by email, copy `.env.example` to `.env` and fill in the SMTP settings and `LEADS_TO`.
+
 Serves only `css/`, `js/`, `images/` and the public pages. `/services`, `/contact` and `/clients` redirect to the matching section of the home page. Unknown URLs get the 404 page.
 
 ## Invoice module (Next.js)

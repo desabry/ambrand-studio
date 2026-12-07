@@ -1,10 +1,15 @@
 <?php
 // db_connect.php
-// Setup the credentials for InfinityFree
-$servername = "sql101.infinityfree.com";
-$username = "if0_39204378";
-$password = "viper0593552";
-$dbname = "if0_39204378_portfolio_db"; // Assuming this is the DB name the user creates
+// Database credentials come from environment variables (never commit them).
+// Set DB_HOST, DB_USER, DB_PASS and DB_NAME in your hosting control panel,
+// or in a local backend/config.php that is git-ignored.
+if (file_exists(__DIR__ . '/config.php')) {
+    require __DIR__ . '/config.php';
+}
+$servername = getenv('DB_HOST') ?: '';
+$username = getenv('DB_USER') ?: '';
+$password = getenv('DB_PASS') ?: '';
+$dbname = getenv('DB_NAME') ?: '';
 
 try {
     $conn = new PDO("mysql:host=$servername;dbname=$dbname", $username, $password);
@@ -14,7 +19,9 @@ try {
 } catch(PDOException $e) {
     // If it fails to connect, output json error for API compatibility
     header('Content-Type: application/json');
-    echo json_encode(['error' => "Connection failed: " . $e->getMessage()]);
+    http_response_code(500);
+    error_log('DB connection failed: ' . $e->getMessage());
+    echo json_encode(['error' => 'Database connection failed']);
     exit();
 }
 ?>

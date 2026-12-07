@@ -338,7 +338,7 @@
             }
             
             await loadTestimonials();
-            await displayUserFiles();
+            if (typeof displayUserFiles === 'function') await displayUserFiles();
         });        
         document.querySelectorAll('.nav-item[data-view]').forEach(item => {
             item.addEventListener('click', (e) => {

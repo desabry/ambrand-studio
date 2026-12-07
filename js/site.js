@@ -53,19 +53,35 @@
     }
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+    if (header) header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
 
     /* ---------------- Mobile menu ---------------- */
     const toggle = document.getElementById('menuToggle');
     const mobileMenu = document.getElementById('mobileMenu');
     function setMenu(open) {
+        const wasOpen = document.body.classList.contains('menu-open');
         document.body.classList.toggle('menu-open', open);
         if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         if (mobileMenu) mobileMenu.setAttribute('aria-hidden', open ? 'false' : 'true');
+        if (open && !wasOpen && mobileMenu) {
+            const first = mobileMenu.querySelector('a');
+            if (first) setTimeout(() => first.focus(), 50);
+        } else if (!open && wasOpen && toggle && mobileMenu && mobileMenu.contains(document.activeElement)) {
+            toggle.focus();
+        }
     }
     if (toggle && mobileMenu) {
         toggle.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
         mobileMenu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+        document.addEventListener('keydown', (e) => {
+            if (!document.body.classList.contains('menu-open')) return;
+            if (e.key === 'Escape') { setMenu(false); toggle.focus(); return; }
+            if (e.key !== 'Tab') return;
+            const items = [toggle].concat(Array.from(mobileMenu.querySelectorAll('a')));
+            const idx = items.indexOf(document.activeElement);
+            if (e.shiftKey && idx <= 0) { e.preventDefault(); items[items.length - 1].focus(); }
+            else if (!e.shiftKey && idx === items.length - 1) { e.preventDefault(); items[0].focus(); }
+        });
         window.addEventListener('resize', () => { if (window.innerWidth > 960) setMenu(false); });
     }
 
@@ -207,26 +223,26 @@
             if (btnLabel) btnLabel.textContent = t('f.sending');
 
             let sent = false;
+            // 1) Server: saves the lead and emails it to the studio
             try {
-                // Messages go to the dashboard inbox (Supabase) when available…
-                if (typeof dbSendMessage === 'function' && typeof supabaseClient !== 'undefined' && supabaseClient) {
-                    const r = await dbSendMessage(payload);
-                    sent = !!(r && r.success);
-                } else if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+                const res = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                sent = res.ok;
+            } catch (err) {
+                console.warn('Contact API unavailable:', err);
+            }
+            // 2) Dashboard inbox (Supabase `messages` table), when available
+            try {
+                if (typeof supabaseClient !== 'undefined' && supabaseClient) {
                     const { error } = await supabaseClient.from('messages').insert(payload);
-                    sent = !error;
-                }
-                // …otherwise (or if that fails) fall back to the Express API
-                if (!sent) {
-                    const res = await fetch('/api/contact', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    sent = res.ok;
+                    if (!error) sent = true;
+                    else console.warn('Supabase insert failed:', error.message);
                 }
             } catch (err) {
-                console.error('Contact form error:', err);
+                console.warn('Supabase unavailable:', err);
             }
 
             btn.disabled = false;
