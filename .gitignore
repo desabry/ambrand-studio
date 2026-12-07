@@ -39,3 +39,5 @@ repo.json
 backend/config.php
 data/leads.jsonl
 .env
+__pycache__/
+*.pyc
