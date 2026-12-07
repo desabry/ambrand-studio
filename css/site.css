@@ -7,6 +7,7 @@
     --red: #DA1F26;
     --red-hover: #E8363C;
     --red-deep: #A8161C;
+    --red-text: #F0454B; /* brand red lifted for small text on dark (4.5:1+) */
     --red-soft: rgba(218, 31, 38, 0.14);
 
     --bg: #0A0A0B;
@@ -17,7 +18,7 @@
     --line-strong: rgba(255, 255, 255, 0.18);
     --text: #F1F1F2;
     --muted: #A3A19D;
-    --faint: #6E6C69;
+    --faint: #8A8884;
 
     --paper: #F3F1ED;
     --paper-2: #E8E5DF;
@@ -98,8 +99,9 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height
 .eyebrow {
     display: inline-flex; align-items: center; gap: 10px;
     font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--red);
+    color: var(--red-text);
 }
+.section--paper .eyebrow { color: var(--red); }
 [dir="rtl"] .eyebrow { letter-spacing: 0; font-size: 15px; }
 .eyebrow::before { content: ""; width: 28px; height: 2px; background: currentColor; border-radius: 2px; }
 
