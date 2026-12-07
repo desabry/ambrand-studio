@@ -178,6 +178,10 @@
         set('challenge', pick(p.challenge));
         set('solution', pick(p.solution));
         set('nextTitle', pick(next.title));
+        ['challenge', 'solution'].forEach((key) => {
+            const el = document.querySelector('[data-p="' + key + '"]');
+            if (el && el.parentNode) el.parentNode.hidden = !el.textContent.trim();
+        });
         document.title = pick(p.title) + ' — Ambrand Studio';
 
         const cover = document.querySelector('[data-p="cover"]');

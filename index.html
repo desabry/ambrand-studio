@@ -24,7 +24,7 @@
     <header class="site-header" id="siteHeader">
         <div class="container header-inner">
             <a href="index.html" class="brand" aria-label="Ambrand Studio home">
-                <img src="images/brand/logo-white.png" alt="Ambrand Studio" width="378" height="103">
+                <img src="images/brand/logo-white.png" alt="Ambrand Studio" width="600" height="129">
             </a>
             <nav class="main-nav" aria-label="Main">
                 <a href="index.html" class="is-active" aria-current="page"><span data-i18n="nav.home">Home</span></a>
@@ -259,13 +259,13 @@
                     <div class="form-row">
                         <div class="field">
                             <label for="cf-name"><span data-i18n="f.name">Your name</span> <span class="req">*</span></label>
-                            <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120" placeholder="Jane Doe" data-i18n-ph="f.name.ph">
-                            <span class="field-error" aria-live="polite"></span>
+                            <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120" placeholder="Jane Doe" data-i18n-ph="f.name.ph" aria-describedby="cf-name-error">
+                            <span class="field-error" id="cf-name-error" aria-live="polite"></span>
                         </div>
                         <div class="field">
                             <label for="cf-email"><span data-i18n="f.email">Email address</span> <span class="req">*</span></label>
-                            <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@company.com" data-i18n-ph="f.email.ph">
-                            <span class="field-error" aria-live="polite"></span>
+                            <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@company.com" data-i18n-ph="f.email.ph" aria-describedby="cf-email-error">
+                            <span class="field-error" id="cf-email-error" aria-live="polite"></span>
                         </div>
                     </div>
                     <div class="field">
@@ -274,8 +274,8 @@
                     </div>
                     <div class="field">
                         <label for="cf-message"><span data-i18n="f.message">Message</span> <span class="req">*</span></label>
-                        <textarea id="cf-message" name="message" required maxlength="5000" placeholder="Tell us about your goals, timeline and budget…" data-i18n-ph="f.message.ph"></textarea>
-                        <span class="field-error" aria-live="polite"></span>
+                        <textarea id="cf-message" name="message" required maxlength="5000" placeholder="Tell us about your goals, timeline and budget…" data-i18n-ph="f.message.ph" aria-describedby="cf-message-error"></textarea>
+                        <span class="field-error" id="cf-message-error" aria-live="polite"></span>
                     </div>
                     <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
                     <div class="form-status" role="status" aria-live="polite"></div>
@@ -292,7 +292,7 @@
         <div class="container">
             <div class="footer-top">
                 <div class="footer-brand">
-                    <img src="images/brand/logo-white.png" alt="Ambrand Studio" width="378" height="103" id="footerLogo" draggable="false">
+                    <img src="images/brand/logo-white.png" alt="Ambrand Studio" width="600" height="129" id="footerLogo" draggable="false">
                     <p><span data-i18n="ft.tag">A branding and design studio helping ambitious businesses build identities people remember.</span></p>
                     <div class="socials">
                     <a class="social" href="#" aria-label="Instagram"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></a>
@@ -302,7 +302,7 @@
                 </div>
                 </div>
                 <div class="footer-col">
-                    <h4><span data-i18n="ft.studio">Studio</span></h4>
+                    <h2 class="footer-heading"><span data-i18n="ft.studio">Studio</span></h2>
                     <ul>
                         <li><a href="about.html"><span data-i18n="nav.about">About</span></a></li>
                         <li><a href="index.html#services"><span data-i18n="nav.services">Services</span></a></li>
@@ -310,7 +310,7 @@
                     </ul>
                 </div>
                 <div class="footer-col">
-                    <h4><span data-i18n="ft.explore">Explore</span></h4>
+                    <h2 class="footer-heading"><span data-i18n="ft.explore">Explore</span></h2>
                     <ul>
                         <li><a href="works.html"><span data-i18n="nav.work">Work</span></a></li>
                         <li><a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a></li>
@@ -318,7 +318,7 @@
                     </ul>
                 </div>
                 <div class="footer-col">
-                    <h4><span data-i18n="ft.contact">Get in touch</span></h4>
+                    <h2 class="footer-heading"><span data-i18n="ft.contact">Get in touch</span></h2>
                     <ul>
                         <li><a href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a></li>
                         <li><a href="tel:+201202123666" class="ltr">+20 120 2123 666</a></li>

@@ -64,7 +64,7 @@
         <!-- LEFT SIDEBAR -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <img src="images/navbar-logo.png" alt="Ambrand Studio" class="sidebar-logo">
+                <img src="images/brand/logo-white.png" alt="Ambrand Studio" class="sidebar-logo">
             </div>
             
             <nav class="sidebar-nav">
@@ -338,7 +338,7 @@
             }
             
             await loadTestimonials();
-            await displayUserFiles();
+            if (typeof displayUserFiles === 'function') await displayUserFiles();
         });        
         document.querySelectorAll('.nav-item[data-view]').forEach(item => {
             item.addEventListener('click', (e) => {
@@ -382,7 +382,7 @@
                     <td class="glass-table-cell-truncated">${t.review_text}</td>
                     <td class="glass-table-cell">${'⭐'.repeat(t.rating)}</td>
                     <td class="glass-table-cell">
-                        <button onclick="deleteTestimonial('${t.id}')" class="btn-icon-action" style="color:#e31937;" title="Delete Testimonial"><i class="fas fa-trash"></i></button>
+                        <button onclick="deleteTestimonial('${t.id}')" class="btn-icon-action" style="color:#DA1F26;" title="Delete Testimonial"><i class="fas fa-trash"></i></button>
                     </td>
                 </tr>
             `).join('');

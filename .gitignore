@@ -34,3 +34,10 @@ next-env.d.ts
 
 # temp files
 repo.json
+
+# secrets and collected leads
+backend/config.php
+data/leads.jsonl
+.env
+__pycache__/
+*.pyc
