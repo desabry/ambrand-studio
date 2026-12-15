@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+/* Ambrand brand tokens (see images/brand/README.md) mapped to shadcn names */
+@theme inline {
+  --color-background: #DA1F26;
+  --color-foreground: #F1F1F2;
+  --color-primary: #010101;
+  --color-primary-foreground: #F1F1F2;
+  --color-muted: #BD1E24;
+  --color-muted-foreground: rgba(241, 241, 242, 0.82);
+  --color-accent: #E45E50;
+  --color-border: rgba(241, 241, 242, 0.24);
+  --color-brand-red: #DA1F26;
+  --color-brand-grey: #F1F1F2;
+  --color-brand-black: #010101;
+  --font-sans: 'Inter', 'Tajawal', system-ui, sans-serif;
+}
