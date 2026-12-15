@@ -153,6 +153,44 @@
         }
     }
 
+    /* ---------------- Services tabs (home) ---------------- */
+    const svcItems = document.querySelectorAll('[data-svc]');
+    function showService(i) {
+        svcItems.forEach((b) => {
+            const on = b.getAttribute('data-svc') === String(i);
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        document.querySelectorAll('[data-svc-panel]').forEach((p) => {
+            const on = p.getAttribute('data-svc-panel') === String(i);
+            p.hidden = !on;
+            p.classList.toggle('is-active', on);
+        });
+    }
+    svcItems.forEach((b) => {
+        const i = b.getAttribute('data-svc');
+        b.addEventListener('click', () => showService(i));
+        b.addEventListener('mouseenter', () => { if (window.matchMedia('(hover: hover)').matches) showService(i); });
+    });
+
+    /* ---------------- Testimonials slider (home) ---------------- */
+    const quotes = document.querySelectorAll('[data-quote]');
+    if (quotes.length) {
+        let qi = 0;
+        const count = document.querySelector('[data-quote-count]');
+        const pad = (n) => String(n).padStart(2, '0');
+        const showQuote = (n) => {
+            qi = (n + quotes.length) % quotes.length;
+            quotes.forEach((q, k) => { q.hidden = k !== qi; q.classList.toggle('is-active', k === qi); });
+            if (count) count.textContent = pad(qi + 1) + ' / ' + pad(quotes.length);
+        };
+        const prev = document.querySelector('[data-quote-prev]');
+        const next = document.querySelector('[data-quote-next]');
+        if (prev) prev.addEventListener('click', () => showQuote(qi - 1));
+        if (next) next.addEventListener('click', () => showQuote(qi + 1));
+        showQuote(0);
+    }
+
     /* ---------------- Contact form ---------------- */
     const form = document.getElementById('contactForm');
     if (form) {

@@ -134,6 +134,19 @@
             '</a>';
     }
 
+    // Large image card with tags on top (home page "Featured work")
+    function featureHTML(p, i) {
+        const title = pick(p.title);
+        const tags = String(pick(p.services) || catLabel(p.category)).split(/[,،]\s*/).filter(Boolean).slice(0, 2).join(', ');
+        return '<a class="kwork reveal is-visible" href="' + esc(p.url || ('work-details.html?id=' + encodeURIComponent(p.id))) + '" data-category="' + esc(p.category) + '">' +
+            '<span class="kwork-ph" aria-hidden="true">' + esc(initials(title)) + '</span>' +
+            '<img src="' + esc(coverUrl(p, 1400, 1000)) + '" alt="' + esc(title) + '" loading="lazy" width="1400" height="1000" onerror="this.remove()">' +
+            '<span class="kwork-tag">' + esc(tags) + '</span>' +
+            (p.year ? '<span class="kwork-year">' + esc(p.year) + '</span>' : '') +
+            '<span class="kwork-meta"><small>' + esc(pick(p.client)) + '</small><b>' + esc(title) + '</b></span>' +
+            '</a>';
+    }
+
     let currentFilter = 'all';
 
     function renderGrid() {
@@ -142,7 +155,7 @@
         const limit = parseInt(grid.getAttribute('data-limit'), 10) || Infinity;
         const list = projects.filter((p) => currentFilter === 'all' || p.category === currentFilter).slice(0, limit);
         grid.innerHTML = list.length
-            ? list.map(cardHTML).join('')
+            ? list.map(grid.getAttribute('data-style') === 'feature' ? featureHTML : cardHTML).join('')
             : '<p class="grid-empty">' + esc(window.AmbrandI18n ? window.AmbrandI18n.t('work.empty') : 'No projects yet.') + '</p>';
     }
 
