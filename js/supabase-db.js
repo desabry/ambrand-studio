@@ -147,7 +147,7 @@ async function loadClientsFromDB() {
           projects: c.projects_count || 0,
           spent: parseFloat(c.total_spent) || 0,
           avatar: c.avatar || c.name.charAt(0),
-          color: c.color || '#5227FF'
+          color: c.color || '#545759'
         });
       });
       console.log(`✅ Loaded ${clients.length} clients from Supabase`);
