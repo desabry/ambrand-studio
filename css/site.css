@@ -1095,3 +1095,24 @@ a.contact-item:hover { background: var(--surface-2); }
 }
 [dir="rtl"] .khero-title { direction: ltr; text-align: right; font-family: 'Inter Tight', sans-serif; letter-spacing: -0.06em; line-height: .86; font-weight: 600; }
 .kcta-title em { direction: ltr; unicode-bidi: isolate; }
+
+/* ---------- Home hero on brand red (Ahmad, Dec 15 2026) ----------
+   Brand pairing: light grey #F1F1F2 on red #DA1F26. Glows use the red tints/shades. */
+.khero-card {
+    background: var(--red);
+    --muted: rgba(241, 241, 242, 0.82);
+    --faint: rgba(241, 241, 242, 0.6);
+    --line: rgba(241, 241, 242, 0.24);
+    --line-strong: rgba(241, 241, 242, 0.4);
+}
+.khero-glow span { mix-blend-mode: normal; filter: blur(80px); }
+.khero-glow span:nth-child(1) { background: radial-gradient(closest-side, #E45E50, rgba(228, 94, 80, 0)); opacity: .7; }
+.khero-glow span:nth-child(2) { background: radial-gradient(closest-side, #971C1F, rgba(151, 28, 31, 0)); opacity: .75; }
+.khero-glow span:nth-child(3) { background: radial-gradient(closest-side, #BD1E24, rgba(189, 30, 36, 0)); opacity: .9; }
+.khero-card::after { opacity: .12; }
+.khero-card .kdot { color: var(--ink); }
+.khero-card .kbtn--glass { --btn-bg: var(--ink); --btn-bd: var(--ink); }
+.khero-card .kbtn--glass:hover { --btn-bg: var(--cream); --btn-fg: var(--ink); --btn-bd: var(--cream); }
+.khero-card .kbtn--glass .kbtn-ico { background: var(--cream); color: var(--red); }
+.is-home .site-header:not(.is-scrolled) .main-nav a.is-active::after { background: var(--cream); }
+.is-home .site-header:not(.is-scrolled) .main-nav a:hover { background: rgba(1, 1, 1, 0.12); }
