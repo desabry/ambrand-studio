@@ -24,9 +24,10 @@
         stagger: 0.03,
         distance: 120,                 // yPercent offset at the start
         stretch: 2.3,                  // scaleY at the start
-        smoothing: 0                   // 0 = scrub locked to scroll; >0 = seconds of lag
+        smoothing: 0.6,                // seconds of scrub lag: gives the motion inertia
+        blur: 14                       // px of blur at the start (0 = off)
     };
-    var NUM = ['animationDuration', 'stagger', 'distance', 'stretch', 'smoothing'];
+    var NUM = ['animationDuration', 'stagger', 'distance', 'stretch', 'smoothing', 'blur'];
     var ARABIC = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -94,6 +95,7 @@
         el.classList.add('is-scroll-float');
 
         var sign = o.direction === 'down' ? -1 : 1;
+        var heading = el.closest('h1,h2,h3') || el;
         var from = {
             opacity: 0,
             yPercent: o.distance * sign,
@@ -105,24 +107,79 @@
             opacity: 1, yPercent: 0, scaleY: 1, scaleX: 1,
             duration: o.animationDuration,
             ease: o.ease,
-            stagger: { each: o.stagger, from: o.order },
-            scrollTrigger: {
-                trigger: el.closest('h1,h2,h3') || el,
-                start: o.scrollStart,
-                end: o.scrollEnd,
-                scrub: o.smoothing > 0 ? o.smoothing : true
-            }
+            stagger: { each: o.stagger, from: o.order }
         };
+        if (o.blur > 0) { from.filter = 'blur(' + o.blur + 'px)'; to.filter = 'blur(0px)'; }
         if (o.fromColor && o.fromColor !== 'currentColor') {
             from.color = o.fromColor;
             to.color = getComputedStyle(el).color;
         }
-        el.__scrollFloat = gsap.fromTo(units, from, to);
-        return el.__scrollFloat;
+
+        var tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: heading,
+                start: o.scrollStart,
+                end: o.scrollEnd,
+                scrub: o.smoothing > 0 ? o.smoothing : true
+            }
+        });
+        tl.fromTo(units, from, to, 0);
+
+        // The brand dot lands last, with a little bounce.
+        var dot = heading.querySelector('.kdot');
+        if (dot) {
+            tl.fromTo(dot,
+                { scale: 0, rotate: -90, opacity: 0, transformOrigin: '50% 70%' },
+                { scale: 1, rotate: 0, opacity: 1, duration: 0.6, ease: 'back.out(3)' },
+                '>-0.25');
+        }
+        // Clear the blur filter once done so text stays crisp.
+        tl.eventCallback('onComplete', function () { gsap.set(units, { clearProps: 'filter' }); });
+
+        el.__scrollFloat = tl;
+        return tl;
+    }
+
+    /* ---- Section labels: mono "decode" effect when they enter ---- */
+    var GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/—_#*+';
+    function scramble(el) {
+        var final = el.textContent;
+        if (ARABIC.test(final)) {              // Arabic: a clean fade-up instead
+            gsap.fromTo(el, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' });
+            return;
+        }
+        var state = { p: 0 };
+        gsap.to(state, {
+            p: 1, duration: Math.min(1.4, 0.35 + final.length * 0.03), ease: 'none',
+            onUpdate: function () {
+                var n = Math.floor(state.p * final.length), out = final.slice(0, n);
+                for (var i = n; i < final.length; i++) {
+                    out += final[i] === ' ' ? ' ' : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+                }
+                el.textContent = out;
+            },
+            onComplete: function () { el.textContent = final; }
+        });
+    }
+    var labelTriggers = [];
+    function initLabels() {
+        labelTriggers.forEach(function (t) { t.kill(); });
+        labelTriggers = [];
+        if (reduced) return;
+        document.querySelectorAll('[data-scroll-float]').forEach(function (el) {
+            var section = el.closest('section');
+            var label = section && section.querySelector('.klabel [data-i18n]');
+            if (!label) return;
+            labelTriggers.push(ScrollTrigger.create({
+                trigger: label, start: 'top 88%', once: true,
+                onEnter: function () { scramble(label); }
+            }));
+        });
     }
 
     function initAll(root) {
         (root || document).querySelectorAll('[data-scroll-float]').forEach(init);
+        initLabels();
         ScrollTrigger.refresh();
     }
 
