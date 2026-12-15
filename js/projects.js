@@ -8,6 +8,7 @@
 
     const IMG = (id, w, h) => `https://images.unsplash.com/${id}?auto=format&fit=crop&q=80&w=${w}&h=${h}`;
 
+    // Dummy portfolio (Dec 2026): local placeholder visuals in images/work/<id>/. Replace with real case studies.
     const DEFAULT_PROJECTS = [
         {
             id: 'qahwa', category: 'branding', year: '2026',
@@ -22,8 +23,8 @@
                 en: 'We developed a brand strategy built on a minimalist approach with deep, rich earth tones. By blending classic calligraphy with clean sans-serif typography, we created packaging and digital touchpoints that feel both timeless and contemporary.',
                 ar: 'طورنا استراتيجية تعتمد على البساطة مع ألوان ترابية غنية. ومن خلال المزج بين الخط العربي الكلاسيكي والخطوط الحديثة، صممنا تغليفاً ونقاط تواصل رقمية تبدو خالدة ومعاصرة في آن واحد.'
             },
-            cover: 'photo-1497935586351-b67a49e012bf',
-            gallery: ['photo-1620063207038-f9b1c7dc5bb1', 'photo-1511920170033-f8396924c348', 'photo-1559525839-b184a4d698c7', 'photo-1442512595331-e89e73853f31']
+            cover: 'images/work/qahwa/cover.svg',
+            gallery: ['images/work/qahwa/g1.svg', 'images/work/qahwa/g2.svg', 'images/work/qahwa/g3.svg']
         },
         {
             id: 'tech-solutions', category: 'logo', year: '2026',
@@ -32,7 +33,8 @@
             services: { en: 'Logo Design, Brand Guidelines', ar: 'تصميم الشعار، دليل الهوية' },
             challenge: { en: 'A growing technology company needed a mark that signals innovation and trust as it moves into digital transformation work.', ar: 'احتاجت شركة تقنية نامية إلى شعار يعبّر عن الابتكار والثقة مع توسعها في مجال التحول الرقمي.' },
             solution: { en: 'A modern logo and complete brand guidelines built on a precise geometric system that scales from app icons to large signage.', ar: 'شعار عصري ودليل هوية متكامل مبني على نظام هندسي دقيق يتدرج من أيقونات التطبيقات إلى اللافتات الكبيرة.' },
-            cover: 'photo-1460925895917-afdab827c52f', gallery: []
+            cover: 'images/work/tech-solutions/cover.svg',
+            gallery: ['images/work/tech-solutions/g1.svg', 'images/work/tech-solutions/g2.svg', 'images/work/tech-solutions/g3.svg']
         },
         {
             id: 'organic-beauty', category: 'packaging', year: '2026',
@@ -41,7 +43,8 @@
             services: { en: 'Packaging Design, Print Production', ar: 'تصميم التغليف، الإنتاج الطباعي' },
             challenge: { en: 'An organic skincare line wanted packaging that looks premium on the shelf while staying true to its sustainability promise.', ar: 'أرادت علامة عناية طبيعية تغليفاً فاخراً على الرفوف مع الالتزام بوعدها في الاستدامة.' },
             solution: { en: 'Eco-friendly packaging made from sustainable materials, with a calm palette and tactile finishes that tell the product story.', ar: 'تغليف صديق للبيئة من مواد مستدامة، بألوان هادئة وتشطيبات ملموسة تروي قصة المنتج.' },
-            cover: 'photo-1610647181306-4c3522b402e5', gallery: []
+            cover: 'images/work/organic-beauty/cover.svg',
+            gallery: ['images/work/organic-beauty/g1.svg', 'images/work/organic-beauty/g2.svg', 'images/work/organic-beauty/g3.svg']
         },
         {
             id: 'fitness-pro', category: 'motion', year: '2026',
@@ -50,7 +53,8 @@
             services: { en: 'Motion Graphics, Video Production', ar: 'موشن جرافيك، إنتاج الفيديو' },
             challenge: { en: 'A fitness chain launching new branches needed a high-energy campaign video for social and in-gym screens.', ar: 'احتاجت سلسلة صالات رياضية تفتتح فروعاً جديدة إلى فيديو حملة مليء بالطاقة للسوشيال ميديا والشاشات.' },
             solution: { en: 'A dynamic promotional video with bold kinetic typography and motion graphics cut for every platform.', ar: 'فيديو ترويجي ديناميكي بخطوط متحركة جريئة وموشن جرافيك مُعدّ لكل منصة.' },
-            cover: 'photo-1571019613454-1cb2f99b2d8b', gallery: []
+            cover: 'images/work/fitness-pro/cover.svg',
+            gallery: ['images/work/fitness-pro/g1.svg', 'images/work/fitness-pro/g2.svg', 'images/work/fitness-pro/g3.svg']
         },
         {
             id: 'luxury-hotels', category: 'website', year: '2026',
@@ -59,7 +63,8 @@
             services: { en: 'UX/UI Design, Web Development', ar: 'تصميم تجربة المستخدم، تطوير المواقع' },
             challenge: { en: 'A hotel group needed a booking experience as refined as their properties.', ar: 'احتاجت مجموعة فندقية إلى تجربة حجز راقية بمستوى فنادقها.' },
             solution: { en: 'A premium booking platform with a sophisticated, effortless user experience on every device.', ar: 'منصة حجز فاخرة بتجربة مستخدم أنيقة وسلسة على جميع الأجهزة.' },
-            cover: 'photo-1566073771259-6a8506099945', gallery: []
+            cover: 'images/work/luxury-hotels/cover.svg',
+            gallery: ['images/work/luxury-hotels/g1.svg', 'images/work/luxury-hotels/g2.svg', 'images/work/luxury-hotels/g3.svg']
         },
         {
             id: '3d-product', category: '3d', year: '2026',
@@ -68,7 +73,8 @@
             services: { en: '3D Modeling, Rendering', ar: 'النمذجة ثلاثية الأبعاد، الإخراج' },
             challenge: { en: 'A product launch campaign needed visuals before the physical product was ready.', ar: 'احتاجت حملة إطلاق منتج إلى صور قبل جاهزية المنتج الفعلي.' },
             solution: { en: 'Photorealistic 3D models and renders used across the launch campaign.', ar: 'نماذج وصور ثلاثية الأبعاد واقعية استُخدمت في حملة الإطلاق بالكامل.' },
-            cover: 'photo-1558618666-fcd25c85cd64', gallery: []
+            cover: 'images/work/3d-product/cover.svg',
+            gallery: ['images/work/3d-product/g1.svg', 'images/work/3d-product/g2.svg', 'images/work/3d-product/g3.svg']
         },
         {
             id: 'essentials', category: 'branding', year: '2026',
@@ -77,7 +83,8 @@
             services: { en: 'Brand Strategy, Visual Identity', ar: 'استراتيجية العلامة، الهوية البصرية' },
             challenge: { en: 'A retail chain preparing to expand needed a clear, consistent brand across every store.', ar: 'احتاجت سلسلة متاجر تستعد للتوسع إلى علامة واضحة ومتسقة في جميع فروعها.' },
             solution: { en: 'A comprehensive brand strategy and visual identity system built for roll-out.', ar: 'استراتيجية علامة شاملة ونظام هوية بصرية جاهز للتطبيق في كل الفروع.' },
-            cover: 'photo-1441986300917-64674bd600d8', gallery: []
+            cover: 'images/work/essentials/cover.svg',
+            gallery: ['images/work/essentials/g1.svg', 'images/work/essentials/g2.svg', 'images/work/essentials/g3.svg']
         },
         {
             id: 'startup-hub', category: 'logo', year: '2026',
@@ -86,7 +93,8 @@
             services: { en: 'Logo Design, Identity', ar: 'تصميم الشعار، الهوية' },
             challenge: { en: 'A co-working space and incubator wanted a mark as energetic as its founders.', ar: 'أرادت مساحة عمل مشتركة وحاضنة أعمال شعاراً مليئاً بالحيوية مثل روادها.' },
             solution: { en: 'A dynamic, modular logo that adapts across programs and events.', ar: 'شعار ديناميكي مرن يتكيف مع البرامج والفعاليات المختلفة.' },
-            cover: 'photo-1497366216548-375240708a2f', gallery: []
+            cover: 'images/work/startup-hub/cover.svg',
+            gallery: ['images/work/startup-hub/g1.svg', 'images/work/startup-hub/g2.svg', 'images/work/startup-hub/g3.svg']
         },
         {
             id: 'premium-fragrance', category: 'packaging', year: '2026',
@@ -95,7 +103,8 @@
             services: { en: 'Packaging Design', ar: 'تصميم التغليف' },
             challenge: { en: 'A new fragrance line needed packaging worthy of a luxury gift.', ar: 'احتاج خط عطور جديد إلى تغليف يليق بهدية فاخرة.' },
             solution: { en: 'Elegant packaging with gold foil details and a refined unboxing experience.', ar: 'تغليف أنيق بتفاصيل من رقائق الذهب وتجربة فتح علبة راقية.' },
-            cover: 'photo-1598440099904-e4875c8c8bdf', gallery: []
+            cover: 'images/work/premium-fragrance/cover.svg',
+            gallery: ['images/work/premium-fragrance/g1.svg', 'images/work/premium-fragrance/g2.svg', 'images/work/premium-fragrance/g3.svg']
         }
     ];
 
@@ -208,7 +217,7 @@
             const imgs = (p.gallery || []).length ? p.gallery : [];
             gallery.innerHTML = imgs.map((g, i) => {
                 const shape = shapes[i % shapes.length];
-                const url = /^https?:/.test(g) ? g : IMG(g, shape === 'wide' ? 1600 : 800, shape === 'wide' ? 800 : 1000);
+                const url = /^https?:|^\/|^images\//.test(g) ? g : IMG(g, shape === 'wide' ? 1600 : 800, shape === 'wide' ? 800 : 1000);
                 return '<figure class="' + shape + ' reveal is-visible"><img src="' + esc(url) + '" alt="" loading="lazy" onerror="this.parentNode.remove()"></figure>';
             }).join('');
             if (!imgs.length) gallery.parentNode.style.display = 'none';

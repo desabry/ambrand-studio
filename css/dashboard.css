@@ -1,9 +1,9 @@
 /* DASHBOARD STYLES */
 :root {
-    --primary: #e31937;
+    --primary: #da1f26;
     --primary-hover: #c4152f;
-    --accent: #5227FF;
-    --bg-light: #F9F9F9;
+    --accent: #DA1F26;
+    --bg-light: #F1F1F2;
     --bg-white: #FFFFFF;
     --text-main: #1A1A1A;
     --text-muted: #6B7280;
@@ -102,7 +102,7 @@ body {
 }
 
 .nav-item.active {
-    background-color: rgba(227, 25, 55, 0.1);
+    background-color: rgba(218, 31, 38, 0.1);
     color: var(--primary);
 }
 
@@ -515,7 +515,7 @@ input:checked + .slider:before {
 
 .upload-area:hover {
     border-color: var(--primary);
-    background-color: rgba(227, 25, 55, 0.02);
+    background-color: rgba(218, 31, 38, 0.02);
 }
 
 .upload-area i {
