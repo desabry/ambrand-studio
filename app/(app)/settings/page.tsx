@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth, type Role } from "@/components/admin/auth";
 import { Shell } from "@/components/admin/Shell";
 import { Button, Card, Field, inputCls, useToast } from "@/components/admin/ui";
+import { Avatar } from "@/components/admin/Avatar";
+import { removeAvatarFile, uploadAvatar } from "@/lib/media";
 
 type Person = { id: string; email: string | null; full_name: string | null; role: Role; created_at: string | null };
 const ROLES: { key: Role; label: string; hint: string }[] = [
@@ -18,7 +20,9 @@ const ROLES: { key: Role; label: string; hint: string }[] = [
 export default function SettingsPage() {
   const supabase = createClient();
   const toast = useToast();
-  const { profile, session } = useAuth();
+  const { profile, session, setAvatar } = useAuth();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const isOwner = profile?.role === "owner";
   const [name, setName] = useState("");
   const [savingName, setSavingName] = useState(false);
@@ -36,6 +40,35 @@ export default function SettingsPage() {
     setPeople((data as Person[]) ?? []);
   }, [supabase, toast]);
   useEffect(() => { if (isOwner) loadPeople(); }, [isOwner, loadPeople]);
+
+  async function changePhoto(file: File | undefined) {
+    if (!file || !session) return;
+    setPhotoBusy(true);
+    try {
+      const old = profile?.avatar_url;
+      const url = await uploadAvatar(file, session.user.id);
+      const { error } = await supabase.from("profiles").update({ avatar_url: url }).eq("id", session.user.id);
+      if (error) throw new Error(error.message);
+      setAvatar(url);
+      removeAvatarFile(old);
+      toast("ok", "Photo updated.");
+    } catch (e) {
+      toast("error", e instanceof Error ? e.message : "Couldn't update the photo.");
+    }
+    setPhotoBusy(false);
+  }
+
+  async function removePhoto() {
+    if (!session) return;
+    setPhotoBusy(true);
+    const old = profile?.avatar_url;
+    const { error } = await supabase.from("profiles").update({ avatar_url: null }).eq("id", session.user.id);
+    setPhotoBusy(false);
+    if (error) { toast("error", error.message); return; }
+    setAvatar(null);
+    removeAvatarFile(old);
+    toast("ok", "Photo removed.");
+  }
 
   async function saveName(e: React.FormEvent) {
     e.preventDefault();
@@ -71,6 +104,17 @@ export default function SettingsPage() {
     <Shell title="Settings">
       <div className="mx-auto grid min-w-0 max-w-[900px] grid-cols-[minmax(0,1fr)] gap-5">
         <Card title="Your profile">
+          <div className="mb-5 flex items-center gap-4">
+            <Avatar url={profile?.avatar_url} initials={(name || profile?.email || "A").slice(0, 2).toUpperCase()} name={name || profile?.email || ""} size={72} />
+            <div>
+              <div className="flex flex-wrap gap-2">
+                <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" className="sr-only" onChange={(e) => { changePhoto(e.target.files?.[0]); e.target.value = ""; }} />
+                <Button size="sm" variant="dark" disabled={photoBusy} onClick={() => fileRef.current?.click()}>{photoBusy ? "Working…" : profile?.avatar_url ? "Change photo" : "Upload photo"}</Button>
+                {profile?.avatar_url && <Button size="sm" variant="ghost" disabled={photoBusy} onClick={removePhoto}>Remove</Button>}
+              </div>
+              <p className="mt-2 text-[12px] text-faint">Square photos work best. We crop it to a circle.</p>
+            </div>
+          </div>
           <form onSubmit={saveName} className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
             <div className="grid gap-4">
               <Field label="Email"><input value={profile?.email ?? ""} readOnly className={inp + " bg-panel-2 text-muted"} /></Field>

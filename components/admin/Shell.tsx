@@ -10,6 +10,7 @@ import {
 import { useAuth } from "./auth";
 import { ThemeToggle } from "./ThemeToggle";
 import { Mark, Wordmark } from "./Mark";
+import { Avatar } from "./Avatar";
 
 type NavItem = { href: string; label: string; icon: typeof LayoutDashboard; ready: boolean; stage?: number };
 
@@ -168,7 +169,7 @@ export function Shell({ title, actions, children }: { title: string; actions?: R
           </a>
           <ThemeToggle />
           <div className="flex items-center gap-2 border-l border-line pl-3">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-ink text-[12px] font-semibold text-bg" title={name}>{initials || "A"}</span>
+            <Avatar url={profile?.avatar_url} initials={initials} name={name} size={36} />
             <button type="button" onClick={signOut} aria-label="Sign out" title="Sign out" className="grid h-10 w-10 place-items-center rounded-xl text-muted hover:bg-panel-2 hover:text-ink">
               <LogOut size={17} strokeWidth={1.8} />
             </button>

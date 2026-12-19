@@ -91,3 +91,47 @@ export async function deleteMedia(path: string) {
 export function displayName(name: string) {
   return name.replace(/^[a-z0-9]+-[a-z0-9]{5}-/, "");
 }
+
+/** Square, centred crop of an image to `size` px, returned as a WebP/JPEG blob. */
+async function cropSquare(file: File, size = 320): Promise<Blob> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = () => rej(new Error("That file couldn't be read as an image."));
+      i.src = url;
+    });
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Your browser can't process images.");
+    ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/webp", 0.88));
+    if (!blob) throw new Error("Couldn't prepare the photo.");
+    return blob;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+const AVATAR_MAX = 10 * 1024 * 1024;
+
+/** Uploads a profile picture (cropped square) and returns its public URL. */
+export async function uploadAvatar(file: File, userId: string): Promise<string> {
+  if (!/^image\/(jpeg|png|webp|avif|gif)$/.test(file.type)) throw new Error("Choose a JPG, PNG, WebP, AVIF or GIF image.");
+  if (file.size > AVATAR_MAX) throw new Error("The photo is larger than 10 MB. Choose a smaller one.");
+  const blob = await cropSquare(file);
+  const supabase = createClient();
+  const path = `avatars/${userId}-${Date.now().toString(36)}.webp`;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
+  if (error) throw new Error(error.message.includes("row-level security") ? "Your account can't upload photos yet. Ask the owner to give you the Designer role." : error.message);
+  return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+/** Best-effort removal of an old avatar file from the bucket. */
+export async function removeAvatarFile(url: string | null | undefined) {
+  const m = url?.match(/\/uploads\/(avatars\/[^?]+)/);
+  if (m) await createClient().storage.from(BUCKET).remove([m[1]]).catch(() => {});
+}

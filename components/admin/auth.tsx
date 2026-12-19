@@ -5,7 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 
 export type Role = "owner" | "finance" | "designer" | "pending";
-export type Profile = { id: string; email: string | null; full_name: string | null; role: Role };
+export type Profile = { id: string; email: string | null; full_name: string | null; role: Role; avatar_url?: string | null };
 type Status = "loading" | "signed-out" | "no-access" | "ready";
 
 const STAFF: Role[] = ["owner", "designer", "finance"];
@@ -15,6 +15,7 @@ type AuthValue = {
   session: Session | null;
   profile: Profile | null;
   signOut: () => Promise<void>;
+  setAvatar: (url: string | null) => void;
 };
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -35,7 +36,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, email, full_name, role")
+        .select("id, email, full_name, role, avatar_url")
         .eq("id", s.user.id)
         .maybeSingle();
       if (error || !data || !STAFF.includes(data.role as Role)) {
@@ -62,7 +63,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await supabase.auth.signOut();
   }, [supabase]);
 
-  const value = useMemo(() => ({ status, session, profile, signOut }), [status, session, profile, signOut]);
+  const setAvatar = useCallback((url: string | null) => {
+    setProfile((p) => (p ? { ...p, avatar_url: url } : p));
+  }, []);
+
+  const value = useMemo(() => ({ status, session, profile, signOut, setAvatar }), [status, session, profile, signOut, setAvatar]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
