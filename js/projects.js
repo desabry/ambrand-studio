@@ -128,33 +128,22 @@
     const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const initials = (s) => String(s).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
-    const arrowSvg = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
-    function cardHTML(p, i) {
+    // Collins-style card: square-cornered image, title on the left, year (and category) on the right
+    function projectHTML(p, i, withCat) {
         const title = pick(p.title);
-        return '<a class="work-card reveal is-visible" href="' + esc(p.url || ('work-details.html?id=' + encodeURIComponent(p.id))) + '" data-category="' + esc(p.category) + '" style="--d:' + ((i % 3) * 0.06).toFixed(2) + 's">' +
-            '<div class="work-media">' +
-            '<span class="work-placeholder" aria-hidden="true">' + esc(initials(title)) + '</span>' +
-            '<img src="' + esc(coverUrl(p, 1000, 750)) + '" alt="' + esc(title) + '" loading="lazy" width="1000" height="750" onerror="this.remove()">' +
-            '<span class="work-arrow">' + arrowSvg + '</span>' +
+        return '<a class="c-project reveal is-visible" href="' + esc(p.url || ('work-details.html?id=' + encodeURIComponent(p.id))) + '" data-category="' + esc(p.category) + '">' +
+            '<div class="c-project-media">' +
+            '<span class="c-project-ph" aria-hidden="true">' + esc(initials(title)) + '</span>' +
+            '<img src="' + esc(coverUrl(p, 1400, 1210)) + '" alt="' + esc(title) + '" loading="lazy" width="1400" height="1210" onerror="this.remove()">' +
             '</div>' +
-            '<div class="work-meta"><div><h3 class="work-title">' + esc(title) + '</h3><div class="work-client">' + esc(pick(p.client)) + '</div></div>' +
-            '<span class="work-cat">' + esc(catLabel(p.category)) + '</span></div>' +
+            '<div class="c-project-meta"><div><h3>' + esc(title) + '</h3>' +
+            (withCat ? '<span class="c-project-cat">' + esc(catLabel(p.category)) + '</span>' : '') + '</div>' +
+            (p.year ? '<span>' + esc(p.year) + '</span>' : '') + '</div>' +
             '</a>';
     }
-
-    // Large image card with tags on top (home page "Featured work")
-    function featureHTML(p, i) {
-        const title = pick(p.title);
-        const tags = String(pick(p.services) || catLabel(p.category)).split(/[,،]\s*/).filter(Boolean).slice(0, 2).join(', ');
-        return '<a class="kwork reveal is-visible" href="' + esc(p.url || ('work-details.html?id=' + encodeURIComponent(p.id))) + '" data-category="' + esc(p.category) + '">' +
-            '<span class="kwork-ph" aria-hidden="true">' + esc(initials(title)) + '</span>' +
-            '<img src="' + esc(coverUrl(p, 1400, 1000)) + '" alt="' + esc(title) + '" loading="lazy" width="1400" height="1000" onerror="this.remove()">' +
-            '<span class="kwork-tag">' + esc(tags) + '</span>' +
-            (p.year ? '<span class="kwork-year">' + esc(p.year) + '</span>' : '') +
-            '<span class="kwork-meta"><small>' + esc(pick(p.client)) + '</small><b>' + esc(title) + '</b></span>' +
-            '</a>';
-    }
+    const cardHTML = (p, i) => projectHTML(p, i, true);
+    const featureHTML = (p, i) => projectHTML(p, i, false);
 
     let currentFilter = 'all';
 

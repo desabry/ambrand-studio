@@ -1,7 +1,7 @@
 /**
  * Ambrand Studio — shared behaviour for the public pages.
  * Language switch (EN/AR), header, mobile menu, reveal-on-scroll,
- * counters, contact form, hero text effect and hidden dashboard entry.
+ * counters, local clock, full-width type, contact form and hidden dashboard entry.
  */
 (function () {
     'use strict';
@@ -126,69 +126,62 @@
     /* ---------------- Year ---------------- */
     document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
-    /* ---------------- Hero text effect ---------------- */
-    const heroWrap = document.getElementById('heroTitleWrap');
-    if (heroWrap && typeof window.initTextPressure === 'function' && !reduceMotion) {
+    /* ---------------- Local clock (header) ---------------- */
+    const clocks = document.querySelectorAll('[data-clock]');
+    if (clocks.length) {
+        let fmt;
         try {
-            window.initTextPressure('heroPressure', {
-                text: "Let's Make WOW",
-                fontFamily: 'Roboto Flex',
-                fontUrl: '',
-                flex: true,
-                alpha: false,
-                stroke: false,
-                width: true,
-                weight: true,
-                italic: true,
-                textColor: '#F5F3F0',
-                minFontSize: 48,
-                minWidth: 40,
-                maxWidth: 110,
-                minWeight: 300,
-                maxWeight: 600
-            });
-            heroWrap.classList.add('is-enhanced');
-        } catch (err) {
-            console.warn('Hero effect unavailable', err);
+            fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+        } catch (e) {
+            fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
         }
+        const tick = () => { const now = fmt.format(new Date()); clocks.forEach((c) => { c.textContent = now; }); };
+        tick();
+        setInterval(tick, 1000);
     }
 
-    /* ---------------- Services tabs (home) ---------------- */
-    const svcItems = document.querySelectorAll('[data-svc]');
-    function showService(i) {
-        svcItems.forEach((b) => {
-            const on = b.getAttribute('data-svc') === String(i);
-            b.classList.toggle('is-active', on);
-            b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-        document.querySelectorAll('[data-svc-panel]').forEach((p) => {
-            const on = p.getAttribute('data-svc-panel') === String(i);
-            p.hidden = !on;
-            p.classList.toggle('is-active', on);
+    /* ---------------- Full-width giant type ----------------
+       [data-fit] headings are sized so one line spans the container,
+       like the reference site. Too-small results (long text on phones) wrap instead. */
+    const fitEls = Array.from(document.querySelectorAll('[data-fit]'));
+    function fitText() {
+        fitEls.forEach((el) => {
+            el.classList.remove('is-wrapping');
+            el.style.fontSize = '100px';
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const textW = range.getBoundingClientRect().width;
+            const cs = getComputedStyle(el);
+            const box = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+            if (!textW || !box) { el.style.fontSize = ''; return; }
+            // Arabic glyphs are much taller than Latin at the same width, so cap them lower
+            const max = parseFloat(el.getAttribute('data-fit-max')) || (root.dir === 'rtl' ? 190 : 600);
+            const min = parseFloat(el.getAttribute('data-fit-min')) || 52;
+            let size = Math.min(max, 100 * (box / textW) * 0.985);
+            if (size < min) { size = min; el.classList.add('is-wrapping'); }
+            el.style.fontSize = size.toFixed(2) + 'px';
         });
     }
-    svcItems.forEach((b) => {
-        const i = b.getAttribute('data-svc');
-        b.addEventListener('click', () => showService(i));
-        b.addEventListener('mouseenter', () => { if (window.matchMedia('(hover: hover)').matches) showService(i); });
-    });
+    if (fitEls.length) {
+        fitText();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitText);
+        let rt;
+        window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fitText, 80); });
+        document.addEventListener('ambrand:langchange', () => requestAnimationFrame(fitText));
+    }
 
-    /* ---------------- Testimonials slider (home) ---------------- */
-    const quotes = document.querySelectorAll('[data-quote]');
-    if (quotes.length) {
-        let qi = 0;
-        const count = document.querySelector('[data-quote-count]');
-        const pad = (n) => String(n).padStart(2, '0');
-        const showQuote = (n) => {
-            qi = (n + quotes.length) % quotes.length;
-            quotes.forEach((q, k) => { q.hidden = k !== qi; q.classList.toggle('is-active', k === qi); });
-            if (count) count.textContent = pad(qi + 1) + ' / ' + pad(quotes.length);
+    /* ---------------- Full-bleed image: slow zoom on scroll ---------------- */
+    const bleed = document.querySelector('[data-bleed]');
+    if (bleed && !reduceMotion) {
+        const onBleed = () => {
+            const r = bleed.getBoundingClientRect();
+            const vh = window.innerHeight;
+            if (r.bottom < 0 || r.top > vh) return;
+            const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+            bleed.style.setProperty('--bleed-scale', (0.92 + p * 0.22).toFixed(3));
         };
-        const prev = document.querySelector('[data-quote-prev]');
-        const next = document.querySelector('[data-quote-next]');
-        if (prev) prev.addEventListener('click', () => showQuote(qi - 1));
-        if (next) next.addEventListener('click', () => showQuote(qi + 1));
-        showQuote(0);
+        window.addEventListener('scroll', onBleed, { passive: true });
+        onBleed();
     }
 
     /* ---------------- Contact form ---------------- */
