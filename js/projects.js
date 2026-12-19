@@ -129,21 +129,21 @@
     const initials = (s) => String(s).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
 
-    // Collins-style card: square-cornered image, title on the left, year (and category) on the right
-    function projectHTML(p, i, withCat) {
+    // Studio North-style card: square image, uppercase title, "— category" line, year on the right
+    function projectHTML(p) {
         const title = pick(p.title);
-        return '<a class="c-project reveal is-visible" href="' + esc(p.url || ('work-details.html?id=' + encodeURIComponent(p.id))) + '" data-category="' + esc(p.category) + '">' +
-            '<div class="c-project-media">' +
-            '<span class="c-project-ph" aria-hidden="true">' + esc(initials(title)) + '</span>' +
-            '<img src="' + esc(coverUrl(p, 1400, 1210)) + '" alt="' + esc(title) + '" loading="lazy" width="1400" height="1210" onerror="this.remove()">' +
+        return '<a class="sn-project reveal is-visible" href="' + esc(p.url || ('work-details.html?id=' + encodeURIComponent(p.id))) + '" data-category="' + esc(p.category) + '">' +
+            '<div class="sn-project-media">' +
+            '<span class="sn-project-ph" aria-hidden="true">' + esc(initials(title)) + '</span>' +
+            '<img src="' + esc(coverUrl(p, 1400, 1400)) + '" alt="' + esc(title) + '" loading="lazy" width="1400" height="1400" onerror="this.remove()">' +
             '</div>' +
-            '<div class="c-project-meta"><div><h3>' + esc(title) + '</h3>' +
-            (withCat ? '<span class="c-project-cat">' + esc(catLabel(p.category)) + '</span>' : '') + '</div>' +
-            (p.year ? '<span>' + esc(p.year) + '</span>' : '') + '</div>' +
+            '<div class="sn-project-meta"><div><h3>' + esc(title) + '</h3>' +
+            '<span class="sn-project-cat">— ' + esc(catLabel(p.category)) + '</span></div>' +
+            (p.year ? '<span class="sn-project-year">' + esc(p.year) + '</span>' : '') + '</div>' +
             '</a>';
     }
-    const cardHTML = (p, i) => projectHTML(p, i, true);
-    const featureHTML = (p, i) => projectHTML(p, i, false);
+    const cardHTML = projectHTML;
+    const featureHTML = projectHTML;
 
     let currentFilter = 'all';
 

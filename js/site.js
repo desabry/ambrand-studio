@@ -1,7 +1,7 @@
 /**
  * Ambrand Studio — shared behaviour for the public pages.
  * Language switch (EN/AR), header, mobile menu, reveal-on-scroll,
- * counters, local clock, full-width type, contact form and hidden dashboard entry.
+ * counters, reviews slider, contact form and hidden dashboard entry.
  */
 (function () {
     'use strict';
@@ -126,50 +126,6 @@
     /* ---------------- Year ---------------- */
     document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
-    /* ---------------- Local clock (header) ---------------- */
-    const clocks = document.querySelectorAll('[data-clock]');
-    if (clocks.length) {
-        let fmt;
-        try {
-            fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-        } catch (e) {
-            fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-        }
-        const tick = () => { const now = fmt.format(new Date()); clocks.forEach((c) => { c.textContent = now; }); };
-        tick();
-        setInterval(tick, 1000);
-    }
-
-    /* ---------------- Full-width giant type ----------------
-       [data-fit] headings are sized so one line spans the container,
-       like the reference site. Too-small results (long text on phones) wrap instead. */
-    const fitEls = Array.from(document.querySelectorAll('[data-fit]'));
-    function fitText() {
-        fitEls.forEach((el) => {
-            el.classList.remove('is-wrapping');
-            el.style.fontSize = '100px';
-            const range = document.createRange();
-            range.selectNodeContents(el);
-            const textW = range.getBoundingClientRect().width;
-            const cs = getComputedStyle(el);
-            const box = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-            if (!textW || !box) { el.style.fontSize = ''; return; }
-            // Arabic glyphs are much taller than Latin at the same width, so cap them lower
-            const max = parseFloat(el.getAttribute('data-fit-max')) || (root.dir === 'rtl' ? 190 : 600);
-            const min = parseFloat(el.getAttribute('data-fit-min')) || 52;
-            let size = Math.min(max, 100 * (box / textW) * 0.985);
-            if (size < min) { size = min; el.classList.add('is-wrapping'); }
-            el.style.fontSize = size.toFixed(2) + 'px';
-        });
-    }
-    if (fitEls.length) {
-        fitText();
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitText);
-        let rt;
-        window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fitText, 80); });
-        document.addEventListener('ambrand:langchange', () => requestAnimationFrame(fitText));
-    }
-
     /* ---------------- Full-bleed image: slow zoom on scroll ---------------- */
     const bleed = document.querySelector('[data-bleed]');
     if (bleed && !reduceMotion) {
@@ -182,6 +138,24 @@
         };
         window.addEventListener('scroll', onBleed, { passive: true });
         onBleed();
+    }
+
+    /* ---------------- Testimonials slider (home) ---------------- */
+    const quotes = document.querySelectorAll('[data-quote]');
+    if (quotes.length) {
+        let qi = 0;
+        const count = document.querySelector('[data-quote-count]');
+        const pad = (n) => String(n).padStart(2, '0');
+        const showQuote = (n) => {
+            qi = (n + quotes.length) % quotes.length;
+            quotes.forEach((q, k) => { q.hidden = k !== qi; q.classList.toggle('is-active', k === qi); });
+            if (count) count.textContent = pad(qi + 1) + ' / ' + pad(quotes.length);
+        };
+        const prev = document.querySelector('[data-quote-prev]');
+        const next = document.querySelector('[data-quote-next]');
+        if (prev) prev.addEventListener('click', () => showQuote(qi - 1));
+        if (next) next.addEventListener('click', () => showQuote(qi + 1));
+        showQuote(0);
     }
 
     /* ---------------- Contact form ---------------- */

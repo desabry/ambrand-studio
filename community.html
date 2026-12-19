@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Community — Ambrand Studio</title>
     <meta name="description" content="Join the Ambrand Studio creative community.">
-    <meta name="theme-color" content="#010101">
+    <meta name="theme-color" content="#F1F1F2">
     <meta property="og:title" content="Community — Ambrand Studio">
     <meta property="og:description" content="Join the Ambrand Studio creative community.">
     <meta property="og:type" content="website">
@@ -14,7 +14,7 @@
     <link rel="apple-touch-icon" href="images/brand/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Tajawal:wght@400;500;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Tajawal:wght@400;500;700;800&display=swap">
     <link rel="stylesheet" href="css/site.css">
     <script>document.documentElement.classList.remove('no-js');try{if(localStorage.getItem('ambrand-lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
 </head>
@@ -24,35 +24,37 @@
     <header class="site-header" id="siteHeader">
         <div class="header-inner">
             <a href="index.html" class="brand" aria-label="Ambrand Studio home">
-                <img src="images/brand/cases/ambrand-horizontal-light.svg" alt="Ambrand Studio" width="445" height="96">
+                <img src="images/brand/cases/ambrand-horizontal-red.svg" alt="Ambrand Studio" width="445" height="96">
             </a>
-            <nav class="main-nav" aria-label="Main">
-                <a href="works.html"><span data-i18n="nav.work">Work</span></a>
-                <a href="index.html#services"><span data-i18n="nav.services">Services</span></a>
-                <a href="about.html"><span data-i18n="nav.about">About</span></a>
-                <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
-                <a href="community.html" class="is-active" aria-current="page"><span data-i18n="nav.community">Community</span></a>
-                <a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a>
-            </nav>
-            <div class="header-actions">
-                <span class="clock"><span data-i18n="hd.city">Cairo</span> / <time data-clock>--:--:--</time></span>
-                <button class="lang-toggle" type="button" data-lang-toggle aria-label="Switch language">
-                    <span data-lang-label="ar">ع</span><span data-lang-label="en" hidden>EN</span>
-                </button>
-                <button class="menu-toggle" type="button" id="menuToggle" aria-controls="mobileMenu" aria-expanded="false" aria-label="Menu"><span></span></button>
+            <div class="header-side">
+                <nav class="main-nav" aria-label="Main">
+                    <a href="works.html"><span data-i18n="nav.work">Work</span></a>
+                    <a href="index.html#services"><span data-i18n="nav.services">Services</span></a>
+                    <a href="about.html"><span data-i18n="nav.about">About</span></a>
+                    <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
+                    <a href="community.html" class="is-active" aria-current="page"><span data-i18n="nav.community">Community</span></a>
+                    <a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a>
+                </nav>
+                <div class="header-actions">
+                    <button class="lang-toggle" type="button" data-lang-toggle aria-label="Switch language">
+                        <span data-lang-label="ar">عربي</span><span data-lang-label="en" hidden>EN</span>
+                    </button>
+                    <a href="index.html#contact" class="sn-talk"><span data-i18n="sn.talk">Let's talk</span><span class="sn-circle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                    <button class="menu-toggle" type="button" id="menuToggle" aria-controls="mobileMenu" aria-expanded="false" aria-label="Menu"><span></span></button>
+                </div>
             </div>
         </div>
     </header>
 
     <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
         <nav aria-label="Mobile">
-            <a href="index.html"><small>01</small><span data-i18n="nav.home">Home</span></a>
-            <a href="works.html"><small>02</small><span data-i18n="nav.work">Work</span></a>
-            <a href="index.html#services"><small>03</small><span data-i18n="nav.services">Services</span></a>
-            <a href="about.html"><small>04</small><span data-i18n="nav.about">About</span></a>
-            <a href="logo-gallery.html"><small>05</small><span data-i18n="nav.logos">Logo Gallery</span></a>
-            <a href="community.html" class="is-active" aria-current="page"><small>06</small><span data-i18n="nav.community">Community</span></a>
-            <a href="index.html#contact"><small>07</small><span data-i18n="nav.contact">Contact</span></a>
+            <a href="index.html"><small>(01)</small><span data-i18n="nav.home">Home</span></a>
+            <a href="works.html"><small>(02)</small><span data-i18n="nav.work">Work</span></a>
+            <a href="index.html#services"><small>(03)</small><span data-i18n="nav.services">Services</span></a>
+            <a href="about.html"><small>(04)</small><span data-i18n="nav.about">About</span></a>
+            <a href="logo-gallery.html"><small>(05)</small><span data-i18n="nav.logos">Logo Gallery</span></a>
+            <a href="community.html" class="is-active" aria-current="page"><small>(06)</small><span data-i18n="nav.community">Community</span></a>
+            <a href="index.html#contact"><small>(07)</small><span data-i18n="nav.contact">Contact</span></a>
         </nav>
         <div class="mobile-meta">
             <a href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a>
@@ -65,7 +67,7 @@
         <section class="page-hero">
             <div class="container">
                 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html"><span data-i18n="nav.home">Home</span></a><span aria-hidden="true">/</span><span><span data-i18n="nav.community">Community</span></span></nav>
-                <h1 class="c-giant reveal" data-fit><span data-i18n="cp.title">Our creative community</span></h1>
+                <h1 class="sn-h1 reveal"><span data-i18n="cp.title">Our creative community</span></h1>
                 <p class="reveal" style="--d:.1s"><span data-i18n="cp.lead">Join us and be part of the creative movement.</span></p>
             </div>
         </section>
@@ -117,39 +119,43 @@
     </main>
 
     <footer class="site-footer">
-        <div class="cwrap">
-            <a href="index.html#contact" class="c-giant footer-touch" data-fit><span data-i18n="ft.touch">Get in touch</span></a>
-            <div class="footer-hello">
-                <p><span data-i18n-html="ft.next">Your next great brand<br>starts with a conversation.</span></p>
-                <div class="footer-say">
-                    <span data-i18n="ft.say">Say hello</span>
-                    <a href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a>
-                    <a href="tel:+201202123666" dir="ltr">+20 120 2123 666</a>
-                </div>
-            </div>
+        <div class="sn-wrap">
             <div class="footer-main">
-                <div class="footer-brand-col">
-                    <p class="footer-name" id="footerLogo" aria-label="Ambrand Studio">Ambrand<br>Studio<i>.</i></p>
+                <div class="footer-cols">
+                    <nav class="footer-nav" aria-label="Footer">
+                        <span class="sn-label"><span data-i18n="sn.ft.links">Links</span></span>
+                        <a href="index.html"><span data-i18n="nav.home">Home</span></a>
+                        <a href="works.html"><span data-i18n="nav.work">Work</span></a>
+                        <a href="about.html"><span data-i18n="nav.about">About</span></a>
+                        <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
+                        <a href="community.html"><span data-i18n="nav.community">Community</span></a>
+                    </nav>
+                    <nav class="footer-nav" aria-label="Sections">
+                        <span class="sn-label"><span data-i18n="ft.explore">Explore</span></span>
+                        <a href="index.html#services"><span data-i18n="nav.services">Services</span></a>
+                        <a href="index.html#works"><span data-i18n="kw.title">Featured work</span></a>
+                        <a href="index.html#process"><span data-i18n="kp.title">How we work</span></a>
+                        <a href="index.html#faq"><span data-i18n="kf.label">FAQ</span></a>
+                        <a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a>
+                    </nav>
+                    <nav class="footer-nav" aria-label="Social">
+                        <span class="sn-label"><span data-i18n="sn.ft.social">Social</span></span>
+                        <a href="#">Instagram</a>
+                        <a href="#">Behance</a>
+                        <a href="#">LinkedIn</a>
+                        <a href="#">Facebook</a>
+                    </nav>
                 </div>
-                <nav class="footer-nav" aria-label="Footer">
-                    <span class="c-label"><span data-i18n="ft.navigate">(Navigate)</span></span>
-                    <a href="index.html"><span data-i18n="nav.home">Home</span></a>
-                    <a href="works.html"><span data-i18n="nav.work">Work</span></a>
-                    <a href="about.html"><span data-i18n="nav.about">About</span></a>
-                    <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
-                    <a href="community.html"><span data-i18n="nav.community">Community</span></a>
-                </nav>
-                <nav class="footer-nav" aria-label="Social">
-                    <span class="c-label"><span data-i18n="ft.social">(Social)</span></span>
-                    <a href="#">Instagram</a>
-                    <a href="#">Behance</a>
-                    <a href="#">LinkedIn</a>
-                    <a href="#">Facebook</a>
-                </nav>
-                <a href="#main" class="to-top" data-to-top><span data-i18n="ft.top">Back to top</span> <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                <div class="footer-brand-col">
+                    <span class="sn-label"><span data-i18n="ft.contact">Get in touch</span></span>
+                    <a class="footer-mail" href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a>
+                    <a class="footer-mail" href="tel:+201202123666" dir="ltr">+20 120 2123 666</a>
+                    <p class="footer-name" id="footerLogo" aria-label="Ambrand Studio">Ambrand<br>Studio<sup>®</sup></p>
+                </div>
             </div>
             <div class="footer-bottom">
                 <p>&copy; <span data-year>2026</span> Ambrand Studio. <span data-i18n="ft.rights">All rights reserved.</span></p>
+                <a href="#main" class="to-top" data-to-top><span data-i18n="ft.top">Back to top</span> <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
         </div>
     </footer>
