@@ -1,7 +1,7 @@
 /**
  * Ambrand Studio — shared behaviour for the public pages.
  * Language switch (EN/AR), header, mobile menu, reveal-on-scroll,
- * counters, contact form, hero text effect and hidden dashboard entry.
+ * counters, reviews slider, contact form and hidden dashboard entry.
  */
 (function () {
     'use strict';
@@ -126,53 +126,6 @@
     /* ---------------- Year ---------------- */
     document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
-    /* ---------------- Hero text effect ---------------- */
-    const heroWrap = document.getElementById('heroTitleWrap');
-    if (heroWrap && typeof window.initTextPressure === 'function' && !reduceMotion) {
-        try {
-            window.initTextPressure('heroPressure', {
-                text: "Let's Make WOW",
-                fontFamily: 'Roboto Flex',
-                fontUrl: '',
-                flex: true,
-                alpha: false,
-                stroke: false,
-                width: true,
-                weight: true,
-                italic: true,
-                textColor: '#F5F3F0',
-                minFontSize: 48,
-                minWidth: 40,
-                maxWidth: 110,
-                minWeight: 300,
-                maxWeight: 600
-            });
-            heroWrap.classList.add('is-enhanced');
-        } catch (err) {
-            console.warn('Hero effect unavailable', err);
-        }
-    }
-
-    /* ---------------- Services tabs (home) ---------------- */
-    const svcItems = document.querySelectorAll('[data-svc]');
-    function showService(i) {
-        svcItems.forEach((b) => {
-            const on = b.getAttribute('data-svc') === String(i);
-            b.classList.toggle('is-active', on);
-            b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-        document.querySelectorAll('[data-svc-panel]').forEach((p) => {
-            const on = p.getAttribute('data-svc-panel') === String(i);
-            p.hidden = !on;
-            p.classList.toggle('is-active', on);
-        });
-    }
-    svcItems.forEach((b) => {
-        const i = b.getAttribute('data-svc');
-        b.addEventListener('click', () => showService(i));
-        b.addEventListener('mouseenter', () => { if (window.matchMedia('(hover: hover)').matches) showService(i); });
-    });
-
     /* ---------------- Testimonials slider (home) ---------------- */
     const quotes = document.querySelectorAll('[data-quote]');
     if (quotes.length) {
@@ -280,7 +233,7 @@
 
     /* ---------------- Hidden dashboard entry ----------------
        Triple-click the footer logo, or press Ctrl+Shift+A. */
-    const goToLogin = () => { window.location.href = 'auth.html'; };
+    const goToLogin = () => { window.location.href = 'admin/'; };
     const footerLogo = document.getElementById('footerLogo');
     if (footerLogo) {
         footerLogo.addEventListener('click', (e) => { if (e.detail === 3) goToLogin(); });
@@ -291,4 +244,23 @@
             goToLogin();
         }
     });
+
+    /* ---------------- Visit counting (first-party, no cookies) ----------------
+       Sends the page path to Supabase; the database stores a daily hashed
+       visitor id, never the IP. Skipped on local and preview hosts. */
+    (function trackView() {
+        const host = location.hostname;
+        if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(host) || host.endsWith('claude.ai') || host.endsWith('claudeusercontent.com')) return;
+        if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+        let path = location.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '') || '/';
+        const project = /work-details/.test(location.pathname) ? new URLSearchParams(location.search).get('id') : null;
+        let ref = document.referrer || null;
+        try { if (ref && new URL(ref).hostname === host) ref = null; } catch (e) { ref = null; }
+        supabaseClient.rpc('track_view', {
+            p_path: path.slice(0, 300),
+            p_project: project ? project.slice(0, 100) : null,
+            p_referrer: ref,
+            p_lang: document.documentElement.lang === 'ar' ? 'ar' : 'en'
+        }).then(() => {}, () => {});
+    })();
 })();

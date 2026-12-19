@@ -300,7 +300,21 @@ window.AMBRAND_I18N = {
   "kf.5.a": "All final files in every format you need, plus brand guidelines so your team can use the identity correctly.",
   "kx.label": "Got a brief?",
   "kx.t1": "Let's make",
-  "kx.t2": "WOW"
+  "kx.t2": "WOW",
+  "ft.navigate": "(Navigate)",
+  "ft.social": "(Social)",
+  "sn.about.label": "About us",
+  "sn.svc.vi": "Logos, colour, type and visual systems that stay consistent at every touchpoint and build recognition and trust over time.",
+  "sn.svc.pk": "Packaging that stands out on the shelf and tells your product story, from structure and materials to print-ready files.",
+  "sn.rev.label": "Client reviews",
+  "sn.contact.title": "Start a project",
+  "sn.ft.links": "Links",
+  "ag.work": "Work",
+  "ag.view": "View project",
+  "ag.more": "More projects",
+  "ag.connect": "Let's connect",
+  "ag.follow": "Follow us",
+  "ag.close": "Close"
  },
  "ar": {
   "nav.home": "الرئيسية",
@@ -602,6 +616,20 @@ window.AMBRAND_I18N = {
   "kf.5.a": "كل الملفات النهائية بكل الصيغ التي تحتاجها، مع دليل هوية يساعد فريقك على استخدام العلامة بشكل صحيح.",
   "kx.label": "عندك مشروع؟",
   "kx.t1": "يلا نعمل",
-  "kx.t2": "WOW"
+  "kx.t2": "WOW",
+  "ft.navigate": "(تصفح)",
+  "ft.social": "(تابعنا)",
+  "sn.about.label": "عنّا",
+  "sn.svc.vi": "شعارات وألوان وخطوط وأنظمة بصرية متسقة في كل نقطة تواصل، بتبني التمييز والثقة مع الوقت.",
+  "sn.svc.pk": "تغليف بيلفت النظر على الرف ويحكي قصة منتجك، من الشكل والخامات لحد ملفات الطباعة.",
+  "sn.rev.label": "آراء العملاء",
+  "sn.contact.title": "ابدأ مشروعك",
+  "sn.ft.links": "روابط",
+  "ag.work": "عمل",
+  "ag.view": "شوف المشروع",
+  "ag.more": "مشاريع أكتر",
+  "ag.connect": "يلا نتواصل",
+  "ag.follow": "تابعنا",
+  "ag.close": "إغلاق"
  }
 };

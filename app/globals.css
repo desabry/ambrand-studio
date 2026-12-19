@@ -1,43 +1,63 @@
 @import "tailwindcss";
 
-@theme {
-  --color-brand: #DA1F26;
-  --color-brand-hover: #BD1E24;
-  --color-brand-light: #FDE8ED;
+@custom-variant dark (&:where(.dark, .dark *));
 
-  --color-surface-50: #FAFAFA;
-  --color-surface-100: #F4F4F5;
-  --color-surface-200: #E4E4E7;
-  --color-surface-300: #D4D4D8;
-  --color-surface-400: #A1A1AA;
-  --color-surface-500: #71717A;
-  --color-surface-600: #52525B;
-  --color-surface-700: #3F3F46;
-  --color-surface-800: #27272A;
-  --color-surface-900: #18181B;
-}
-
+/* Brand tokens: Ambrand red #DA1F26, light grey #F1F1F2, black #010101 */
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 255, 255, 255;
-  --background-end-rgb: 255, 255, 255;
+  --bg: #F1F1F2;
+  --panel: #FFFFFF;
+  --panel-2: #F7F7F8;
+  --ink: #010101;
+  --muted: #545759;
+  --faint: #8A8A8E;
+  --line: rgba(1, 1, 1, 0.08);
+  --line-strong: rgba(1, 1, 1, 0.16);
+  --accent: #DA1F26;
+  --accent-ink: #FFFFFF;
+  --accent-soft: rgba(218, 31, 38, 0.08);
+  --chart: #DA1F26;
+  --good: #1E7F4F;
+  --focus: #DA1F26;
+}
+.dark {
+  --bg: #010101;
+  --panel: #141414;
+  --panel-2: #1C1C1D;
+  --ink: #F1F1F2;
+  --muted: #A5A4A7;
+  --faint: #6E6E72;
+  --line: rgba(241, 241, 242, 0.08);
+  --line-strong: rgba(241, 241, 242, 0.16);
+  --accent: #DA1F26;
+  --accent-ink: #FFFFFF;
+  --accent-soft: rgba(240, 69, 75, 0.12);
+  --chart: #F0454B;
+  --good: #4CC38A;
+  --focus: #F0454B;
+  color-scheme: dark;
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: rgb(var(--background-start-rgb));
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-good: var(--good);
+  --font-sans: var(--font-inter-tight), "Tajawal", system-ui, sans-serif;
 }
 
-@layer components {
-  .btn-primary {
-    @apply bg-brand text-white px-4 py-2 rounded-lg font-medium hover:bg-brand-hover transition-all flex items-center justify-center gap-2;
-  }
-  
-  .btn-secondary {
-    @apply bg-white border border-surface-200 text-surface-700 px-4 py-2 rounded-lg font-medium hover:bg-surface-50 transition-all flex items-center justify-center gap-2;
-  }
+html, body { background: var(--bg); color: var(--ink); }
+body { -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+::selection { background: var(--accent); color: #fff; }
 
-  .card {
-    @apply bg-white border border-surface-200 rounded-xl shadow-sm overflow-hidden;
-  }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

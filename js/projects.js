@@ -120,6 +120,7 @@
     }
 
     let projects = DEFAULT_PROJECTS.slice();
+    let dbLoaded = false;
 
     const lang = () => (document.documentElement.lang === 'ar' ? 'ar' : 'en');
     const pick = (v) => (v && typeof v === 'object' ? (v[lang()] || v.en || '') : (v || ''));
@@ -128,32 +129,39 @@
     const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const initials = (s) => String(s).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
-    const arrowSvg = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
-    function cardHTML(p, i) {
+    // Studio North-style card: square image, uppercase title, category line, year on the right
+    function projectHTML(p) {
         const title = pick(p.title);
-        return '<a class="work-card reveal is-visible" href="' + esc(p.url || ('work-details.html?id=' + encodeURIComponent(p.id))) + '" data-category="' + esc(p.category) + '" style="--d:' + ((i % 3) * 0.06).toFixed(2) + 's">' +
-            '<div class="work-media">' +
-            '<span class="work-placeholder" aria-hidden="true">' + esc(initials(title)) + '</span>' +
-            '<img src="' + esc(coverUrl(p, 1000, 750)) + '" alt="' + esc(title) + '" loading="lazy" width="1000" height="750" onerror="this.remove()">' +
-            '<span class="work-arrow">' + arrowSvg + '</span>' +
+        return '<a class="sn-project reveal is-visible" href="' + esc(p.url || ('work-details.html?id=' + encodeURIComponent(p.id))) + '" data-category="' + esc(p.category) + '">' +
+            '<div class="sn-project-media">' +
+            '<span class="sn-project-ph" aria-hidden="true">' + esc(initials(title)) + '</span>' +
+            '<img src="' + esc(coverUrl(p, 1400, 1400)) + '" alt="' + esc(title) + '" loading="lazy" width="1400" height="1400" onerror="this.remove()">' +
             '</div>' +
-            '<div class="work-meta"><div><h3 class="work-title">' + esc(title) + '</h3><div class="work-client">' + esc(pick(p.client)) + '</div></div>' +
-            '<span class="work-cat">' + esc(catLabel(p.category)) + '</span></div>' +
+            '<div class="sn-project-meta"><div><h3>' + esc(title) + '</h3>' +
+            '<span class="sn-project-cat">' + esc(catLabel(p.category)) + '</span></div>' +
+            (p.year ? '<span class="sn-project-year">' + esc(p.year) + '</span>' : '') + '</div>' +
             '</a>';
     }
+    const cardHTML = projectHTML;
+    const tr = (k, fb) => (window.AmbrandI18n ? window.AmbrandI18n.t(k) : fb);
 
-    // Large image card with tags on top (home page "Featured work")
-    function featureHTML(p, i) {
+    // Agentic-style stacked card: full-width rounded panel, details left, cover right
+    function stackHTML(p) {
         const title = pick(p.title);
-        const tags = String(pick(p.services) || catLabel(p.category)).split(/[,،]\s*/).filter(Boolean).slice(0, 2).join(', ');
-        return '<a class="kwork reveal is-visible" href="' + esc(p.url || ('work-details.html?id=' + encodeURIComponent(p.id))) + '" data-category="' + esc(p.category) + '">' +
-            '<span class="kwork-ph" aria-hidden="true">' + esc(initials(title)) + '</span>' +
-            '<img src="' + esc(coverUrl(p, 1400, 1000)) + '" alt="' + esc(title) + '" loading="lazy" width="1400" height="1000" onerror="this.remove()">' +
-            '<span class="kwork-tag">' + esc(tags) + '</span>' +
-            (p.year ? '<span class="kwork-year">' + esc(p.year) + '</span>' : '') +
-            '<span class="kwork-meta"><small>' + esc(pick(p.client)) + '</small><b>' + esc(title) + '</b></span>' +
-            '</a>';
+        const href = esc(p.url || ('work-details.html?id=' + encodeURIComponent(p.id)));
+        const row = (k, fb, v) => v ? '<div><dt>' + esc(tr(k, fb)) + '</dt><dd>' + esc(v) + '</dd></div>' : '';
+        return '<article class="ag-work" data-category="' + esc(p.category) + '">' +
+            '<div class="ag-work-info">' +
+            '<span class="ag-label">' + esc(tr('ag.work', 'Work')) + '</span>' +
+            '<h3 class="ag-work-title">' + esc(title) + '</h3>' +
+            '<a class="ag-work-link" href="' + href + '">' + esc(tr('ag.view', 'View project')) + '</a>' +
+            '<dl class="ag-work-meta">' + row('pd.category', 'Category', catLabel(p.category)) + row('pd.client', 'Client', pick(p.client)) + row('pd.year', 'Year', p.year) + '</dl>' +
+            '</div>' +
+            '<a class="ag-work-media" href="' + href + '" tabindex="-1" aria-hidden="true">' +
+            '<img src="' + esc(coverUrl(p, 1400, 1000)) + '" alt="" loading="lazy" width="1400" height="1000" onerror="this.remove()">' +
+            '</a>' +
+            '</article>';
     }
 
     let currentFilter = 'all';
@@ -164,7 +172,7 @@
         const limit = parseInt(grid.getAttribute('data-limit'), 10) || Infinity;
         const list = projects.filter((p) => currentFilter === 'all' || p.category === currentFilter).slice(0, limit);
         grid.innerHTML = list.length
-            ? list.map(grid.getAttribute('data-style') === 'feature' ? featureHTML : cardHTML).join('')
+            ? list.map(grid.getAttribute('data-style') === 'stack' ? stackHTML : cardHTML).join('')
             : '<p class="grid-empty">' + esc(window.AmbrandI18n ? window.AmbrandI18n.t('work.empty') : 'No projects yet.') + '</p>';
     }
 
@@ -187,6 +195,8 @@
         if (!root) return;
         const id = new URLSearchParams(location.search).get('id');
         let idx = projects.findIndex((p) => String(p.id) === id);
+        // A dashboard project (uuid) arrives a moment later from Supabase; don't flash another project first.
+        if (idx < 0 && /^[0-9a-f-]{36}$/i.test(id || '') && !dbLoaded) return;
         if (idx < 0) idx = 0;
         const p = projects[idx];
         const next = projects[(idx + 1) % projects.length];
@@ -199,6 +209,9 @@
         set('year', p.year || '');
         set('challenge', pick(p.challenge));
         set('solution', pick(p.solution));
+        document.querySelectorAll('[data-p="solution"], [data-p="challenge"]').forEach((el) => {
+            if (el.parentNode) el.parentNode.style.display = el.textContent.trim() ? '' : 'none';
+        });
         set('nextTitle', pick(next.title));
         document.title = pick(p.title) + ' — Ambrand Studio';
 
@@ -231,31 +244,39 @@
     function render() { renderGrid(); renderDetails(); }
 
     async function loadFromSupabase() {
-        if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+        if (typeof supabaseClient === 'undefined' || !supabaseClient) { dbLoaded = true; renderDetails(); return; }
         try {
+            // RLS returns only published projects to visitors.
             const { data, error } = await supabaseClient
                 .from('projects')
                 .select('*')
+                .eq('status', 'published')
+                .order('sort_order', { ascending: true })
                 .order('created_at', { ascending: false });
-            if (error || !data || !data.length) return;
-            const published = data.filter((p) => !p.status || String(p.status).toLowerCase() === 'published');
-            if (!published.length) return;
-            projects = published.map((p) => ({
+            dbLoaded = true;
+            if (error || !data || !data.length) { renderDetails(); return; }
+            const both = (en, ar) => (ar ? { en: en || ar, ar: ar } : (en || ''));
+            const list = data.map((p) => ({
                 id: p.id,
+                featured: !!p.featured,
                 category: normalizeCategory(p.category),
-                year: p.date ? String(p.date).slice(0, 4) : '',
-                title: p.title,
-                client: p.client || '',
-                services: (p.tags || []).join(', '),
-                challenge: p.description || '',
-                solution: '',
+                year: p.year || (p.date ? String(p.date).slice(0, 4) : ''),
+                title: both(p.title, p.title_ar),
+                client: both(p.client, p.client_ar),
+                services: both(p.services || (p.tags || []).join(', '), p.services_ar),
+                challenge: both(p.challenge || p.description || '', p.challenge_ar),
+                solution: both(p.solution || '', p.solution_ar),
                 cover: p.cover_url || '',
-                gallery: [],
-                url: p.project_url && p.project_url !== 'work-details.html' ? p.project_url : ''
+                gallery: Array.isArray(p.gallery) ? p.gallery : [],
+                url: p.project_url && /^https?:/i.test(p.project_url) ? p.project_url : ''
             }));
+            // Featured projects lead (the home page shows the first few).
+            projects = list.filter((p) => p.featured).concat(list.filter((p) => !p.featured));
             render();
         } catch (err) {
             console.warn('Could not load projects from Supabase; showing built-in portfolio.', err);
+        } finally {
+            if (!dbLoaded) { dbLoaded = true; renderDetails(); }
         }
     }
 
