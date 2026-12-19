@@ -5,7 +5,9 @@
  */
 
 const SUPABASE_URL = 'https://ytmdxuxzxjcfenrzkxut.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl0bWR4dXh6eGpjZmVucnpreHV0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxMDA3NTQsImV4cCI6MjA5MzY3Njc1NH0.m494bYf60wx6rfZqU7O68yseYY4FDeZYzlVGvvNwmNk';
+// Publishable (client-side) key. Safe in the browser only while Row Level Security
+// protects every table; never put the secret or service_role key here.
+const SUPABASE_ANON_KEY = 'sb_publishable_FYv9XByx_XKmPaYGsnqHJA_mZOfpPAj';
 
 // If the Supabase CDN script failed to load (offline, blocked by an ad blocker, etc.)
 // keep the site working: supabaseClient is null and callers fall back gracefully.
