@@ -9,6 +9,13 @@ import { Button, Card, Field, inputCls, useToast } from "@/components/admin/ui";
 import { Avatar } from "@/components/admin/Avatar";
 import { removeAvatarFile, uploadAvatar } from "@/lib/media";
 
+const NETWORKS = [
+  { key: "instagram", label: "Instagram", ph: "https://instagram.com/yourstudio" },
+  { key: "behance", label: "Behance", ph: "https://behance.net/yourstudio" },
+  { key: "linkedin", label: "LinkedIn", ph: "https://linkedin.com/company/yourstudio" },
+  { key: "facebook", label: "Facebook", ph: "https://facebook.com/yourstudio" },
+] as const;
+
 type Person = { id: string; email: string | null; full_name: string | null; role: Role; created_at: string | null };
 const ROLES: { key: Role; label: string; hint: string }[] = [
   { key: "owner", label: "Owner", hint: "Full control" },
@@ -31,6 +38,10 @@ export default function SettingsPage() {
   const [pwErr, setPwErr] = useState("");
   const [savingPw, setSavingPw] = useState(false);
   const [people, setPeople] = useState<Person[] | null>(null);
+  const [links, setLinks] = useState<Record<string, string>>({});
+  const [linksSaved, setLinksSaved] = useState<Record<string, string> | null>(null);
+  const [linkErr, setLinkErr] = useState<Record<string, string>>({});
+  const [savingLinks, setSavingLinks] = useState(false);
 
   useEffect(() => { setName(profile?.full_name ?? ""); }, [profile]);
 
@@ -68,6 +79,34 @@ export default function SettingsPage() {
     setAvatar(null);
     removeAvatarFile(old);
     toast("ok", "Photo removed.");
+  }
+
+  useEffect(() => {
+    if (!isOwner) return;
+    supabase.from("site_content").select("key,en").like("key", "link.%").then(({ data }) => {
+      const m: Record<string, string> = {};
+      (data || []).forEach((r: { key: string; en: string | null }) => { m[r.key.slice(5)] = r.en ?? ""; });
+      setLinks(m); setLinksSaved(m);
+    });
+  }, [isOwner, supabase]);
+
+  async function saveLinks(e: React.FormEvent) {
+    e.preventDefault();
+    const errs: Record<string, string> = {};
+    NETWORKS.forEach(({ key }) => { const v = (links[key] ?? "").trim(); if (v && !/^https:\/\/\S+$/.test(v)) errs[key] = "Use a full link starting with https://"; });
+    setLinkErr(errs);
+    if (Object.keys(errs).length) return;
+    setSavingLinks(true);
+    const up = NETWORKS.filter(({ key }) => (links[key] ?? "").trim()).map(({ key }) => ({ key: `link.${key}`, en: links[key].trim(), ar: null }));
+    const del = NETWORKS.filter(({ key }) => !(links[key] ?? "").trim()).map(({ key }) => `link.${key}`);
+    let err = "";
+    if (up.length) { const r = await supabase.from("site_content").upsert(up, { onConflict: "key" }); if (r.error) err = r.error.message; }
+    if (!err && del.length) { const r = await supabase.from("site_content").delete().in("key", del); if (r.error) err = r.error.message; }
+    setSavingLinks(false);
+    if (err) { toast("error", err); return; }
+    const clean = Object.fromEntries(NETWORKS.map(({ key }) => [key, (links[key] ?? "").trim()]));
+    setLinks(clean); setLinksSaved(clean);
+    toast("ok", "Links saved. The footer shows them on the next page load.");
   }
 
   async function saveName(e: React.FormEvent) {
@@ -123,6 +162,19 @@ export default function SettingsPage() {
             <Button type="submit" variant="dark" disabled={savingName}>{savingName ? "Saving…" : "Save name"}</Button>
           </form>
         </Card>
+
+        {isOwner && (
+          <Card title="Social links" description="Shown in the site footer. Leave a box empty to hide that link.">
+            <form onSubmit={saveLinks} noValidate className="grid gap-4 sm:grid-cols-2">
+              {NETWORKS.map(({ key, label, ph }) => (
+                <Field key={key} label={label} error={linkErr[key]}>
+                  <input type="url" inputMode="url" value={links[key] ?? ""} onChange={(e) => { setLinks({ ...links, [key]: e.target.value }); setLinkErr({ ...linkErr, [key]: "" }); }} placeholder={ph} disabled={linksSaved === null} className={inp + (linkErr[key] ? " !border-accent" : "")} />
+                </Field>
+              ))}
+              <div className="sm:col-span-2"><Button type="submit" variant="dark" disabled={savingLinks || linksSaved === null}>{savingLinks ? "Saving…" : "Save links"}</Button></div>
+            </form>
+          </Card>
+        )}
 
         <Card title="Change password" description="Use a long password you don't use anywhere else.">
           <form onSubmit={savePassword} noValidate className="grid max-w-md gap-4">

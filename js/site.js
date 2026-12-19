@@ -52,6 +52,17 @@
                 if (r && r.key && r.ar) dict.ar[r.key] = r.ar;
             });
             applyLanguage(currentLang(), false);
+            applyLinks(rows);
+        }
+        // Social links (dashboard > Settings): shown only once a link is set.
+        function applyLinks(rows) {
+            const url = {};
+            rows.forEach((r) => { if (r && /^link\./.test(r.key) && /^https:\/\/\S+$/.test(r.en || '')) url[r.key.slice(5)] = r.en; });
+            document.querySelectorAll('a[data-social]').forEach((a) => {
+                const u = url[a.getAttribute('data-social')];
+                if (u) { a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.hidden = false; } else { a.hidden = true; }
+            });
+            document.querySelectorAll('nav[aria-label="Social"]').forEach((n) => { n.hidden = !n.querySelector('a[data-social]:not([hidden])'); });
         }
         try {
             const cached = JSON.parse(localStorage.getItem(CACHE) || 'null');

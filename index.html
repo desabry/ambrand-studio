@@ -115,12 +115,8 @@
         <section class="ag-section" id="clients" aria-labelledby="reviews-label">
             <div class="ag-wrap">
                 <h2 class="ag-label" id="reviews-label"><span data-i18n="sn.rev.label">Client reviews</span></h2>
-                <ul class="ag-rows ag-rows--quotes">
-                    <li><span class="ag-row-key">Sarah Johnson<small data-i18n="rev.1r">CEO, TechStart Solutions</small></span><blockquote>“<span data-i18n="rev.1">Ambrand Studio transformed our brand completely. Their attention to detail and creative approach resulted in a stunning visual identity.</span>”</blockquote></li>
-                    <li><span class="ag-row-key">Michael Brown<small data-i18n="rev.2r">Founder, Luxury Hotels</small></span><blockquote>“<span data-i18n="rev.2">They understood our vision immediately and delivered results that exceeded our expectations. Highly recommended!</span>”</blockquote></li>
-                    <li><span class="ag-row-key">Emma Wilson<small data-i18n="rev.3r">Marketing Director</small></span><blockquote>“<span data-i18n="rev.3">Professional, creative, and they deliver quality work on time. They're now our go-to agency for all design needs.</span>”</blockquote></li>
-                </ul>
             </div>
+            <div class="ag-spread" id="reviewsSpread" aria-live="polite"></div>
         </section>
 
         <section class="ag-section" id="faq" aria-labelledby="faq-label">
@@ -190,10 +186,10 @@
                 </div>
                 <nav class="ag-footer-nav" aria-label="Social">
                     <span class="ag-label"><span data-i18n="ag.follow">Follow us</span></span>
-                    <a href="#">Instagram</a>
-                    <a href="#">Behance</a>
-                    <a href="#">LinkedIn</a>
-                    <a href="#">Facebook</a>
+                    <a href="#" data-social="instagram" hidden>Instagram</a>
+                    <a href="#" data-social="behance" hidden>Behance</a>
+                    <a href="#" data-social="linkedin" hidden>LinkedIn</a>
+                    <a href="#" data-social="facebook" hidden>Facebook</a>
                 </nav>
                 <nav class="ag-footer-nav" aria-label="Footer">
                     <span class="ag-label"><span data-i18n="sn.ft.links">Links</span></span>
@@ -217,5 +213,6 @@
     <script src="js/projects.js"></script>
     <script src="js/i18n.js"></script>
     <script src="js/site.js"></script>
+    <script src="js/reviews.js"></script>
 </body>
 </html>
