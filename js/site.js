@@ -38,6 +38,33 @@
     });
     if (currentLang() === 'ar') applyLanguage('ar', false);
 
+    /* ---------------- Editable texts (dashboard > Pages) ----------------
+       Texts saved in the dashboard override the defaults in i18n.js.
+       The last copy is cached so repeat visits show them without a flash. */
+    (function () {
+        const CACHE = 'ambrand-content-v1';
+        const base = { en: Object.assign({}, dict.en), ar: Object.assign({}, dict.ar) };
+        function apply(rows) {
+            dict.en = Object.assign({}, base.en);
+            dict.ar = Object.assign({}, base.ar);
+            rows.forEach((r) => {
+                if (r && r.key && r.en) dict.en[r.key] = r.en;
+                if (r && r.key && r.ar) dict.ar[r.key] = r.ar;
+            });
+            applyLanguage(currentLang(), false);
+        }
+        try {
+            const cached = JSON.parse(localStorage.getItem(CACHE) || 'null');
+            if (Array.isArray(cached) && cached.length) apply(cached);
+        } catch (e) { /* ignore */ }
+        if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+        supabaseClient.from('site_content').select('key,en,ar').then((res) => {
+            if (res.error || !Array.isArray(res.data)) return;
+            try { localStorage.setItem(CACHE, JSON.stringify(res.data)); } catch (e) { /* ignore */ }
+            apply(res.data);
+        }, () => {});
+    })();
+
     /* ---------------- Header ---------------- */
     const header = document.getElementById('siteHeader');
     let lastY = window.scrollY;

@@ -18,10 +18,10 @@ export const NAV: NavItem[] = [
   { href: "/", label: "Overview", icon: LayoutDashboard, ready: true },
   { href: "/projects/", label: "Projects", icon: FolderKanban, ready: true },
   { href: "/media/", label: "Media", icon: Images, ready: true },
-  { href: "/messages/", label: "Messages", icon: Inbox, ready: false, stage: 4 },
-  { href: "/pages/", label: "Pages", icon: FileText, ready: false, stage: 4 },
-  { href: "/analytics/", label: "Analytics", icon: LineChart, ready: false, stage: 5 },
-  { href: "/settings/", label: "Settings", icon: Settings, ready: false, stage: 5 },
+  { href: "/messages/", label: "Messages", icon: Inbox, ready: true },
+  { href: "/pages/", label: "Pages", icon: FileText, ready: true },
+  { href: "/analytics/", label: "Analytics", icon: LineChart, ready: true },
+  { href: "/settings/", label: "Settings", icon: Settings, ready: true },
 ];
 
 function isActive(pathname: string, href: string) {
