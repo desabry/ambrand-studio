@@ -126,20 +126,6 @@
     /* ---------------- Year ---------------- */
     document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
-    /* ---------------- Full-bleed image: slow zoom on scroll ---------------- */
-    const bleed = document.querySelector('[data-bleed]');
-    if (bleed && !reduceMotion) {
-        const onBleed = () => {
-            const r = bleed.getBoundingClientRect();
-            const vh = window.innerHeight;
-            if (r.bottom < 0 || r.top > vh) return;
-            const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
-            bleed.style.setProperty('--bleed-scale', (0.92 + p * 0.22).toFixed(3));
-        };
-        window.addEventListener('scroll', onBleed, { passive: true });
-        onBleed();
-    }
-
     /* ---------------- Testimonials slider (home) ---------------- */
     const quotes = document.querySelectorAll('[data-quote]');
     if (quotes.length) {

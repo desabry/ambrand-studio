@@ -129,7 +129,7 @@
     const initials = (s) => String(s).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
 
-    // Studio North-style card: square image, uppercase title, "— category" line, year on the right
+    // Studio North-style card: square image, uppercase title, category line, year on the right
     function projectHTML(p) {
         const title = pick(p.title);
         return '<a class="sn-project reveal is-visible" href="' + esc(p.url || ('work-details.html?id=' + encodeURIComponent(p.id))) + '" data-category="' + esc(p.category) + '">' +
@@ -138,7 +138,7 @@
             '<img src="' + esc(coverUrl(p, 1400, 1400)) + '" alt="' + esc(title) + '" loading="lazy" width="1400" height="1400" onerror="this.remove()">' +
             '</div>' +
             '<div class="sn-project-meta"><div><h3>' + esc(title) + '</h3>' +
-            '<span class="sn-project-cat">— ' + esc(catLabel(p.category)) + '</span></div>' +
+            '<span class="sn-project-cat">' + esc(catLabel(p.category)) + '</span></div>' +
             (p.year ? '<span class="sn-project-year">' + esc(p.year) + '</span>' : '') + '</div>' +
             '</a>';
     }

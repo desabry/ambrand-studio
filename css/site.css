@@ -1113,3 +1113,54 @@ h1, h2, h3, h4 { font-weight: 500; letter-spacing: 0; line-height: 1; }
     .sn-marquee-track { animation: none !important; }
 }
 .logo-art.v4 .mono { color: var(--text); border-color: var(--text); }
+
+/* ---------- Design review pass (frontend-design skill, Dec 19 2026) ----------
+   Red is kept for the main "Start a project" buttons and the brand plate only
+   (Ahmad's light-led rule); one motion moment (the stacking service cards);
+   plainer labels and calmer hovers. */
+.sn-star { color: inherit; }
+.sn-clients b i { color: inherit; }
+.footer-name sup { color: inherit; }
+.stat-value .plus, .not-found h1 .kdot { color: inherit; }
+.member:nth-child(3n+2) .avatar { background: #545759; }
+.member:nth-child(3n) .avatar { background: var(--bg-2); color: var(--ink); }
+
+/* Hovers: underline / ink instead of red */
+.main-nav a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+.main-nav a.is-active { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.mobile-menu nav a:hover, .mobile-menu nav a.is-active { color: var(--muted); }
+.lang-toggle:hover { color: var(--text); }
+.sn-talk:hover .sn-circle, .sn-link:hover .sn-circle { background: var(--ink); color: var(--cream); }
+.sn-dark .sn-link:hover .sn-circle, .sn-link:hover .sn-circle--light { background: var(--cream); color: var(--ink); }
+.sn-project:hover .sn-project-meta h3 { color: var(--text); }
+.sn-faq summary:hover { color: var(--text); }
+.sn-faq summary:hover .sn-plus { background: var(--ink-muted); }
+.sn-faq details[open] .sn-plus { background: var(--ink); }
+.sn-round:hover { background: var(--ink); border-color: var(--ink); color: var(--cream); }
+.sn-round--dark:hover { background: #545759; border-color: #545759; }
+.footer-nav a:hover, .footer-mail:hover, .to-top:hover, .sn-contact-line:hover { color: #AEAEAE; }
+.breadcrumb a:hover { color: var(--text); }
+.filter-btn:hover { border-color: var(--ink); }
+/* Secondary pills go grey on hover; only red pills are red */
+.sn-pill:not(.sn-pill--red):hover, .btn:hover { background: #545759; border-color: #545759; color: #fff; --btn-bg: #545759; --btn-bd: #545759; --btn-fg: #fff; }
+.sn-dark .sn-pill:not(.sn-pill--red):hover, .sn-pill--light:hover { background: #fff; border-color: #fff; color: var(--ink); }
+
+/* Category line without the em-dash label pattern */
+.sn-project-cat { color: var(--muted); }
+
+/* Hero card: availability + years instead of placeholder avatars */
+.sn-card-top { flex-direction: column; align-items: flex-start; gap: 18px; }
+.sn-card-status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.sn-card-status i { width: 8px; height: 8px; border-radius: 50%; background: #1E9E55; }
+.sn-card-num { font-size: clamp(32px, 3vw, 44px); line-height: 1; }
+.sn-card-num span { display: block; font-size: 14px; color: var(--muted); margin-top: 8px; }
+
+/* Readable measures and a tighter small-type scale (12 / 14) */
+.sn-faq p { max-width: 34em; }
+.sn-about-text { max-width: 46em; font-size: 14px; line-height: 1.35; }
+.sn-label, .sn-hero-foot .sn-caps, .sn-about-side, .sn-float .sn-caps { font-size: 12px; }
+.form-note { color: var(--muted); }
+
+/* One motion moment: no fade-ups on scroll */
+.reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+.sn-about-row { padding-bottom: 24px; border-bottom: 1px solid var(--line); }
