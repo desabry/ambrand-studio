@@ -44,6 +44,13 @@ export const SITE_TEXTS: SiteText[] = [
   "html": false
  },
  {
+  "key": "nav.team",
+  "group": "Header and footer (every page)",
+  "en": "Our Team",
+  "ar": "فريقنا",
+  "html": false
+ },
+ {
   "key": "nav.community",
   "group": "Header and footer (every page)",
   "en": "Community",
