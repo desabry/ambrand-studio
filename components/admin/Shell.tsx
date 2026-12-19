@@ -16,8 +16,8 @@ type NavItem = { href: string; label: string; icon: typeof LayoutDashboard; read
 // Modules arrive stage by stage; ones not built yet are shown but not clickable.
 export const NAV: NavItem[] = [
   { href: "/", label: "Overview", icon: LayoutDashboard, ready: true },
-  { href: "/projects/", label: "Projects", icon: FolderKanban, ready: false, stage: 3 },
-  { href: "/media/", label: "Media", icon: Images, ready: false, stage: 3 },
+  { href: "/projects/", label: "Projects", icon: FolderKanban, ready: true },
+  { href: "/media/", label: "Media", icon: Images, ready: true },
   { href: "/messages/", label: "Messages", icon: Inbox, ready: false, stage: 4 },
   { href: "/pages/", label: "Pages", icon: FileText, ready: false, stage: 4 },
   { href: "/analytics/", label: "Analytics", icon: LineChart, ready: false, stage: 5 },
