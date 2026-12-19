@@ -143,7 +143,25 @@
             '</a>';
     }
     const cardHTML = projectHTML;
-    const featureHTML = projectHTML;
+    const tr = (k, fb) => (window.AmbrandI18n ? window.AmbrandI18n.t(k) : fb);
+
+    // Agentic-style stacked card: full-width rounded panel, details left, cover right
+    function stackHTML(p) {
+        const title = pick(p.title);
+        const href = esc(p.url || ('work-details.html?id=' + encodeURIComponent(p.id)));
+        const row = (k, fb, v) => v ? '<div><dt>' + esc(tr(k, fb)) + '</dt><dd>' + esc(v) + '</dd></div>' : '';
+        return '<article class="ag-work" data-category="' + esc(p.category) + '">' +
+            '<div class="ag-work-info">' +
+            '<span class="ag-label">' + esc(tr('ag.work', 'Work')) + '</span>' +
+            '<h3 class="ag-work-title">' + esc(title) + '</h3>' +
+            '<a class="ag-work-link" href="' + href + '">' + esc(tr('ag.view', 'View project')) + '</a>' +
+            '<dl class="ag-work-meta">' + row('pd.category', 'Category', catLabel(p.category)) + row('pd.client', 'Client', pick(p.client)) + row('pd.year', 'Year', p.year) + '</dl>' +
+            '</div>' +
+            '<a class="ag-work-media" href="' + href + '" tabindex="-1" aria-hidden="true">' +
+            '<img src="' + esc(coverUrl(p, 1400, 1000)) + '" alt="" loading="lazy" width="1400" height="1000" onerror="this.remove()">' +
+            '</a>' +
+            '</article>';
+    }
 
     let currentFilter = 'all';
 
@@ -153,7 +171,7 @@
         const limit = parseInt(grid.getAttribute('data-limit'), 10) || Infinity;
         const list = projects.filter((p) => currentFilter === 'all' || p.category === currentFilter).slice(0, limit);
         grid.innerHTML = list.length
-            ? list.map(grid.getAttribute('data-style') === 'feature' ? featureHTML : cardHTML).join('')
+            ? list.map(grid.getAttribute('data-style') === 'stack' ? stackHTML : cardHTML).join('')
             : '<p class="grid-empty">' + esc(window.AmbrandI18n ? window.AmbrandI18n.t('work.empty') : 'No projects yet.') + '</p>';
     }
 

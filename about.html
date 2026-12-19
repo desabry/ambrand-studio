@@ -14,49 +14,36 @@
     <link rel="apple-touch-icon" href="images/brand/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Tajawal:wght@400;500;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap">
     <link rel="stylesheet" href="css/site.css">
     <script>document.documentElement.classList.remove('no-js');try{if(localStorage.getItem('ambrand-lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
 </head>
 <body>
     <a class="skip-link" href="#main"><span data-i18n="nav.skip">Skip to content</span></a>
 
-    <header class="site-header" id="siteHeader">
-        <div class="header-inner">
-            <a href="index.html" class="brand" aria-label="Ambrand Studio home">
-                <img src="images/brand/cases/ambrand-horizontal-red.svg" alt="Ambrand Studio" width="445" height="96">
-            </a>
-            <div class="header-side">
-                <nav class="main-nav" aria-label="Main">
-                    <a href="works.html"><span data-i18n="nav.work">Work</span></a>
-                    <a href="index.html#services"><span data-i18n="nav.services">Services</span></a>
-                    <a href="about.html" class="is-active" aria-current="page"><span data-i18n="nav.about">About</span></a>
-                    <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
-                    <a href="community.html"><span data-i18n="nav.community">Community</span></a>
-                    <a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a>
-                </nav>
-                <div class="header-actions">
-                    <button class="lang-toggle" type="button" data-lang-toggle aria-label="Switch language">
-                        <span data-lang-label="ar">عربي</span><span data-lang-label="en" hidden>EN</span>
-                    </button>
-                    <a href="index.html#contact" class="sn-talk"><span data-i18n="sn.talk">Let's talk</span><span class="sn-circle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-                    <button class="menu-toggle" type="button" id="menuToggle" aria-controls="mobileMenu" aria-expanded="false" aria-label="Menu"><span></span></button>
-                </div>
-            </div>
+    <header class="site-header ag-header" id="siteHeader">
+        <a href="index.html" class="ag-tile ag-tile--brand" aria-label="Ambrand Studio home">
+            <img src="images/brand/cases/ambrand-horizontal-red.svg" alt="Ambrand Studio" width="445" height="96">
+        </a>
+        <div class="ag-header-actions">
+            <button class="ag-tile ag-tile--text" type="button" data-lang-toggle aria-label="Switch language">
+                <span data-lang-label="ar">عربي</span><span data-lang-label="en" hidden>EN</span>
+            </button>
+            <button class="ag-tile ag-tile--text ag-menu-btn" type="button" id="menuToggle" aria-controls="mobileMenu" aria-expanded="false"><span class="ag-menu-open" data-i18n="nav.menu">Menu</span><span class="ag-menu-close" data-i18n="ag.close">Close</span></button>
         </div>
     </header>
 
-    <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
-        <nav aria-label="Mobile">
+    <div class="ag-menu" id="mobileMenu" aria-hidden="true">
+        <nav aria-label="Main">
             <a href="index.html"><span data-i18n="nav.home">Home</span></a>
             <a href="works.html"><span data-i18n="nav.work">Work</span></a>
+            <a href="about.html" aria-current="page"><span data-i18n="nav.about">About</span></a>
             <a href="index.html#services"><span data-i18n="nav.services">Services</span></a>
-            <a href="about.html" class="is-active" aria-current="page"><span data-i18n="nav.about">About</span></a>
             <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
             <a href="community.html"><span data-i18n="nav.community">Community</span></a>
             <a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a>
         </nav>
-        <div class="mobile-meta">
+        <div class="ag-menu-meta">
             <a href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a>
             <a href="tel:+201202123666" dir="ltr">+20 120 2123 666</a>
         </div>
@@ -67,7 +54,7 @@
         <section class="page-hero">
             <div class="container">
                 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html"><span data-i18n="nav.home">Home</span></a><span aria-hidden="true">/</span><span><span data-i18n="nav.about">About</span></span></nav>
-                <h1 class="sn-h1 reveal"><span data-i18n="ap.title">About Ambrand</span></h1>
+                <h1 class="ag-h1"><span data-i18n="ap.title">About Ambrand</span></h1>
                 <p class="reveal" style="--d:.1s"><span data-i18n="ap.lead">Get to know us, our vision and the values behind every project.</span></p>
             </div>
         </section>
@@ -132,45 +119,35 @@
         </section>
     </main>
 
-    <footer class="site-footer">
-        <div class="sn-wrap">
-            <div class="footer-main">
-                <div class="footer-cols">
-                    <nav class="footer-nav" aria-label="Footer">
-                        <span class="sn-label"><span data-i18n="sn.ft.links">Links</span></span>
-                        <a href="index.html"><span data-i18n="nav.home">Home</span></a>
-                        <a href="works.html"><span data-i18n="nav.work">Work</span></a>
-                        <a href="about.html"><span data-i18n="nav.about">About</span></a>
-                        <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
-                        <a href="community.html"><span data-i18n="nav.community">Community</span></a>
-                    </nav>
-                    <nav class="footer-nav" aria-label="Sections">
-                        <span class="sn-label"><span data-i18n="ft.explore">Explore</span></span>
-                        <a href="index.html#services"><span data-i18n="nav.services">Services</span></a>
-                        <a href="index.html#works"><span data-i18n="kw.title">Featured work</span></a>
-                        <a href="index.html#process"><span data-i18n="kp.title">How we work</span></a>
-                        <a href="index.html#faq"><span data-i18n="kf.label">FAQ</span></a>
-                        <a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a>
-                    </nav>
-                    <nav class="footer-nav" aria-label="Social">
-                        <span class="sn-label"><span data-i18n="sn.ft.social">Social</span></span>
-                        <a href="#">Instagram</a>
-                        <a href="#">Behance</a>
-                        <a href="#">LinkedIn</a>
-                        <a href="#">Facebook</a>
-                    </nav>
+    <footer class="site-footer ag-footer">
+        <div class="ag-footer-card">
+            <div class="ag-footer-grid">
+                <div class="ag-footer-connect">
+                    <span class="ag-label"><span data-i18n="ag.connect">Let's connect</span></span>
+                    <a class="ag-footer-big" href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a>
+                    <a class="ag-footer-big" href="index.html#contact"><span data-i18n="nav.cta">Start a project</span></a>
+                    <p class="ag-footer-phones"><a href="tel:+201202123666" dir="ltr">+20 120 2123 666</a><a href="tel:+201550347809" dir="ltr">+20 155 034 7809</a></p>
                 </div>
-                <div class="footer-brand-col">
-                    <span class="sn-label"><span data-i18n="ft.contact">Get in touch</span></span>
-                    <a class="footer-mail" href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a>
-                    <a class="footer-mail" href="tel:+201202123666" dir="ltr">+20 120 2123 666</a>
-                    <p class="footer-name" id="footerLogo" aria-label="Ambrand Studio">Ambrand<br>Studio<sup>®</sup></p>
-                </div>
+                <nav class="ag-footer-nav" aria-label="Social">
+                    <span class="ag-label"><span data-i18n="ag.follow">Follow us</span></span>
+                    <a href="#">Instagram</a>
+                    <a href="#">Behance</a>
+                    <a href="#">LinkedIn</a>
+                    <a href="#">Facebook</a>
+                </nav>
+                <nav class="ag-footer-nav" aria-label="Footer">
+                    <span class="ag-label"><span data-i18n="sn.ft.links">Links</span></span>
+                    <a href="works.html"><span data-i18n="nav.work">Work</span></a>
+                    <a href="about.html"><span data-i18n="nav.about">About</span></a>
+                    <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
+                    <a href="community.html"><span data-i18n="nav.community">Community</span></a>
+                </nav>
             </div>
-            <div class="footer-bottom">
+            <div class="ag-footer-bottom">
                 <p>&copy; <span data-year>2026</span> Ambrand Studio. <span data-i18n="ft.rights">All rights reserved.</span></p>
-                <a href="#main" class="to-top" data-to-top><span data-i18n="ft.top">Back to top</span> <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                <a href="#main" data-to-top><span data-i18n="ft.top">Back to top</span></a>
             </div>
+            <p class="ag-wordmark ag-wordmark--footer" id="footerLogo" aria-label="Ambrand Studio">AMBRAND<sup>®</sup></p>
         </div>
     </footer>
 
