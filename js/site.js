@@ -233,7 +233,7 @@
 
     /* ---------------- Hidden dashboard entry ----------------
        Triple-click the footer logo, or press Ctrl+Shift+A. */
-    const goToLogin = () => { window.location.href = 'auth.html'; };
+    const goToLogin = () => { window.location.href = 'admin/'; };
     const footerLogo = document.getElementById('footerLogo');
     if (footerLogo) {
         footerLogo.addEventListener('click', (e) => { if (e.detail === 3) goToLogin(); });
@@ -244,4 +244,23 @@
             goToLogin();
         }
     });
+
+    /* ---------------- Visit counting (first-party, no cookies) ----------------
+       Sends the page path to Supabase; the database stores a daily hashed
+       visitor id, never the IP. Skipped on local and preview hosts. */
+    (function trackView() {
+        const host = location.hostname;
+        if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(host) || host.endsWith('claude.ai') || host.endsWith('claudeusercontent.com')) return;
+        if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+        let path = location.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '') || '/';
+        const project = /work-details/.test(location.pathname) ? new URLSearchParams(location.search).get('id') : null;
+        let ref = document.referrer || null;
+        try { if (ref && new URL(ref).hostname === host) ref = null; } catch (e) { ref = null; }
+        supabaseClient.rpc('track_view', {
+            p_path: path.slice(0, 300),
+            p_project: project ? project.slice(0, 100) : null,
+            p_referrer: ref,
+            p_lang: document.documentElement.lang === 'ar' ? 'ar' : 'en'
+        }).then(() => {}, () => {});
+    })();
 })();

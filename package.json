@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "next lint",
+    "admin:build": "next build",
+    "start": "npx serve out",
     "server": "node server.js"
   },
   "keywords": [
