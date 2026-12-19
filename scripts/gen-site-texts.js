@@ -15,7 +15,7 @@ const PAGES = [
   ['community.html', 'Community'],
   ['logo-gallery.html', 'Logo gallery'],
 ];
-const SKIP = /^(nav\.skip|lang\.|cat\.|pd\.|f\.|nf\.|ind\.|ag\.(close)|ft\.rights)/;
+const SKIP = /^(kf\.\d|nav\.skip|lang\.|cat\.|pd\.|f\.|nf\.|ind\.|ag\.(close)|ft\.rights)/;
 const used = new Map(); // key -> {pages:Set, order}
 let order = 0;
 for (const [file, label] of PAGES) {

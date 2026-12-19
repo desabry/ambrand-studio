@@ -317,122 +317,10 @@ export const SITE_TEXTS: SiteText[] = [
   "html": false
  },
  {
-  "key": "rev.1r",
-  "group": "Home",
-  "en": "CEO, TechStart Solutions",
-  "ar": "الرئيس التنفيذي، TechStart Solutions",
-  "html": false
- },
- {
-  "key": "rev.1",
-  "group": "Home",
-  "en": "Ambrand Studio transformed our brand completely. Their attention to detail and creative approach resulted in a stunning visual identity.",
-  "ar": "غيّر Ambrand Studio علامتنا التجارية بالكامل. اهتمامهم بالتفاصيل ونهجهم الإبداعي أنتج هوية بصرية مذهلة.",
-  "html": false
- },
- {
-  "key": "rev.2r",
-  "group": "Home",
-  "en": "Founder, Luxury Hotels",
-  "ar": "المؤسس، Luxury Hotels",
-  "html": false
- },
- {
-  "key": "rev.2",
-  "group": "Home",
-  "en": "They understood our vision immediately and delivered results that exceeded our expectations. Highly recommended!",
-  "ar": "فهموا رؤيتنا فوراً وقدموا نتائج فاقت توقعاتنا. أنصح بهم بشدة!",
-  "html": false
- },
- {
-  "key": "rev.3r",
-  "group": "Home",
-  "en": "Marketing Director",
-  "ar": "مديرة التسويق",
-  "html": false
- },
- {
-  "key": "rev.3",
-  "group": "Home",
-  "en": "Professional, creative, and they deliver quality work on time. They're now our go-to agency for all design needs.",
-  "ar": "محترفون ومبدعون ويسلّمون أعمالاً عالية الجودة في الوقت المحدد. أصبحوا وكالتنا الأولى لكل احتياجات التصميم.",
-  "html": false
- },
- {
   "key": "kf.label",
   "group": "Home",
   "en": "FAQ",
   "ar": "الأسئلة الشائعة",
-  "html": false
- },
- {
-  "key": "kf.1",
-  "group": "Home",
-  "en": "What services do you offer?",
-  "ar": "ما الخدمات التي تقدمونها؟",
-  "html": false
- },
- {
-  "key": "kf.1.a",
-  "group": "Home",
-  "en": "Brand strategy, logo and visual identity, packaging, websites and UX/UI, motion graphics, and social media content. You can book one service or the full package.",
-  "ar": "استراتيجية العلامة، الشعار والهوية البصرية، التغليف، المواقع وتجربة المستخدم، الموشن جرافيك، ومحتوى السوشيال ميديا. يمكنك طلب خدمة واحدة أو الباقة كاملة.",
-  "html": false
- },
- {
-  "key": "kf.2",
-  "group": "Home",
-  "en": "How long does a brand identity take?",
-  "ar": "كم يستغرق تصميم الهوية؟",
-  "html": false
- },
- {
-  "key": "kf.2.a",
-  "group": "Home",
-  "en": "It depends on the scope. We agree on a clear timeline with you before we start, and you see progress at every stage.",
-  "ar": "يعتمد على حجم المشروع. نتفق معك على جدول زمني واضح قبل البدء، وتتابع التقدم في كل مرحلة.",
-  "html": false
- },
- {
-  "key": "kf.3",
-  "group": "Home",
-  "en": "How much does a project cost?",
-  "ar": "كم تكلفة المشروع؟",
-  "html": false
- },
- {
-  "key": "kf.3.a",
-  "group": "Home",
-  "en": "Every brand is different, so we price per project. After a short call we send you a fixed quote with no surprises.",
-  "ar": "كل علامة مختلفة، لذلك نسعّر كل مشروع على حدة. بعد مكالمة قصيرة نرسل لك عرض سعر ثابت بدون مفاجآت.",
-  "html": false
- },
- {
-  "key": "kf.4",
-  "group": "Home",
-  "en": "Do you work in Arabic and English?",
-  "ar": "هل تعملون بالعربية والإنجليزية؟",
-  "html": false
- },
- {
-  "key": "kf.4.a",
-  "group": "Home",
-  "en": "Yes. We design bilingual identities and content, and we make sure Arabic and Latin type work together.",
-  "ar": "نعم. نصمم هويات ومحتوى بلغتين، ونضمن أن الخط العربي واللاتيني يعملان معًا بانسجام.",
-  "html": false
- },
- {
-  "key": "kf.5",
-  "group": "Home",
-  "en": "What do I receive at the end?",
-  "ar": "ماذا أستلم في النهاية؟",
-  "html": false
- },
- {
-  "key": "kf.5.a",
-  "group": "Home",
-  "en": "All final files in every format you need, plus brand guidelines so your team can use the identity correctly.",
-  "ar": "كل الملفات النهائية بكل الصيغ التي تحتاجها، مع دليل هوية يساعد فريقك على استخدام العلامة بشكل صحيح.",
   "html": false
  },
  {
@@ -496,6 +384,13 @@ export const SITE_TEXTS: SiteText[] = [
   "group": "About",
   "en": "Get to know us, our vision and the values behind every project.",
   "ar": "تعرّف علينا وعلى رؤيتنا والقيم التي تقف خلف كل مشروع.",
+  "html": false
+ },
+ {
+  "key": "about.stampn",
+  "group": "About",
+  "en": "15+",
+  "ar": "15+",
   "html": false
  },
  {
@@ -807,6 +702,13 @@ export const SITE_TEXTS: SiteText[] = [
   "html": false
  },
  {
+  "key": "tl.1y",
+  "group": "About",
+  "en": "2011",
+  "ar": "2011",
+  "html": false
+ },
+ {
   "key": "tl.1",
   "group": "About",
   "en": "The beginning",
@@ -818,6 +720,13 @@ export const SITE_TEXTS: SiteText[] = [
   "group": "About",
   "en": "Ambrand Studio was founded with a clear vision: professional design services.",
   "ar": "تأسيس Ambrand Studio برؤية واضحة لتقديم خدمات تصميم احترافية.",
+  "html": false
+ },
+ {
+  "key": "tl.2y",
+  "group": "About",
+  "en": "2014",
+  "ar": "2014",
   "html": false
  },
  {
@@ -835,6 +744,13 @@ export const SITE_TEXTS: SiteText[] = [
   "html": false
  },
  {
+  "key": "tl.3y",
+  "group": "About",
+  "en": "2017",
+  "ar": "2017",
+  "html": false
+ },
+ {
   "key": "tl.3",
   "group": "About",
   "en": "Advanced projects",
@@ -846,6 +762,13 @@ export const SITE_TEXTS: SiteText[] = [
   "group": "About",
   "en": "We moved into 3D, motion graphics and video.",
   "ar": "الانطلاق في مشاريع 3D والرسوميات الحركية والفيديو.",
+  "html": false
+ },
+ {
+  "key": "tl.4y",
+  "group": "About",
+  "en": "2020",
+  "ar": "2020",
   "html": false
  },
  {
@@ -863,6 +786,13 @@ export const SITE_TEXTS: SiteText[] = [
   "html": false
  },
  {
+  "key": "tl.5y",
+  "group": "About",
+  "en": "2023",
+  "ar": "2023",
+  "html": false
+ },
+ {
   "key": "tl.5",
   "group": "About",
   "en": "Recognition",
@@ -874,6 +804,13 @@ export const SITE_TEXTS: SiteText[] = [
   "group": "About",
   "en": "Multiple awards and excellent ratings from our clients.",
   "ar": "نيل جوائز متعددة وتحقيق تقييمات ممتازة من العملاء.",
+  "html": false
+ },
+ {
+  "key": "tl.6y",
+  "group": "About",
+  "en": "2026",
+  "ar": "2026",
   "html": false
  },
  {

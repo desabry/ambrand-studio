@@ -16,6 +16,12 @@ const NETWORKS = [
   { key: "facebook", label: "Facebook", ph: "https://facebook.com/yourstudio" },
 ] as const;
 
+const CONTACTS = [
+  { key: "email", label: "Email", ph: "hello@yourstudio.com", re: /^[^@\s<>"]+@[^@\s<>"]+\.[^@\s<>"]+$/, msg: "Enter a valid email address." },
+  { key: "phone1", label: "Phone 1", ph: "+20 120 000 0000", re: /^\+?[0-9 ()-]{6,24}$/, msg: "Use digits, spaces, + or dashes (6 to 24 characters)." },
+  { key: "phone2", label: "Phone 2", ph: "+20 150 000 0000", re: /^\+?[0-9 ()-]{6,24}$/, msg: "Use digits, spaces, + or dashes (6 to 24 characters)." },
+] as const;
+
 type Person = { id: string; email: string | null; full_name: string | null; role: Role; created_at: string | null };
 const ROLES: { key: Role; label: string; hint: string }[] = [
   { key: "owner", label: "Owner", hint: "Full control" },
@@ -79,6 +85,39 @@ export default function SettingsPage() {
     setAvatar(null);
     removeAvatarFile(old);
     toast("ok", "Photo removed.");
+  }
+
+  const [contact, setContact] = useState<Record<string, string>>({});
+  const [contactSaved, setContactSaved] = useState<Record<string, string> | null>(null);
+  const [contactErr, setContactErr] = useState<Record<string, string>>({});
+  const [savingContact, setSavingContact] = useState(false);
+
+  useEffect(() => {
+    if (!isOwner) return;
+    supabase.from("site_content").select("key,en").like("key", "contact.%").then(({ data }) => {
+      const m: Record<string, string> = {};
+      (data || []).forEach((r: { key: string; en: string | null }) => { m[r.key.slice(8)] = r.en ?? ""; });
+      setContact(m); setContactSaved(m);
+    });
+  }, [isOwner, supabase]);
+
+  async function saveContact(e: React.FormEvent) {
+    e.preventDefault();
+    const errs: Record<string, string> = {};
+    CONTACTS.forEach(({ key, re, msg }) => { const v = (contact[key] ?? "").trim(); if (v && !re.test(v)) errs[key] = msg; });
+    setContactErr(errs);
+    if (Object.keys(errs).length) return;
+    setSavingContact(true);
+    const up = CONTACTS.filter(({ key }) => (contact[key] ?? "").trim()).map(({ key }) => ({ key: `contact.${key}`, en: contact[key].trim(), ar: null }));
+    const del = CONTACTS.filter(({ key }) => !(contact[key] ?? "").trim()).map(({ key }) => `contact.${key}`);
+    let err = "";
+    if (up.length) { const r = await supabase.from("site_content").upsert(up, { onConflict: "key" }); if (r.error) err = r.error.message; }
+    if (!err && del.length) { const r = await supabase.from("site_content").delete().in("key", del); if (r.error) err = r.error.message; }
+    setSavingContact(false);
+    if (err) { toast("error", err); return; }
+    const clean = Object.fromEntries(CONTACTS.map(({ key }) => [key, (contact[key] ?? "").trim()]));
+    setContact(clean); setContactSaved(clean);
+    toast("ok", "Contact details saved. The site shows them on the next page load.");
   }
 
   useEffect(() => {
@@ -172,6 +211,19 @@ export default function SettingsPage() {
                 </Field>
               ))}
               <div className="sm:col-span-2"><Button type="submit" variant="dark" disabled={savingLinks || linksSaved === null}>{savingLinks ? "Saving…" : "Save links"}</Button></div>
+            </form>
+          </Card>
+        )}
+
+        {isOwner && (
+          <Card title="Contact details" description="Used in the menu, contact section and footer on every page. Leave a box empty to keep the current one on the site.">
+            <form onSubmit={saveContact} noValidate className="grid gap-4 sm:grid-cols-3">
+              {CONTACTS.map(({ key, label, ph }) => (
+                <Field key={key} label={label} error={contactErr[key]}>
+                  <input value={contact[key] ?? ""} onChange={(e) => { setContact({ ...contact, [key]: e.target.value }); setContactErr({ ...contactErr, [key]: "" }); }} placeholder={ph} maxLength={120} disabled={contactSaved === null} className={inp + (contactErr[key] ? " !border-accent" : "")} />
+                </Field>
+              ))}
+              <div className="sm:col-span-3"><Button type="submit" variant="dark" disabled={savingContact || contactSaved === null}>{savingContact ? "Saving…" : "Save contact details"}</Button></div>
             </form>
           </Card>
         )}

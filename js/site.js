@@ -53,6 +53,18 @@
             });
             applyLanguage(currentLang(), false);
             applyLinks(rows);
+            applyContact(rows);
+        }
+        // Contact details (dashboard > Settings): replace email and phone numbers everywhere.
+        function applyContact(rows) {
+            const v = {};
+            rows.forEach((r) => { if (r && /^contact\./.test(r.key)) v[r.key.slice(8)] = (r.en || '').trim(); });
+            document.querySelectorAll('[data-contact]').forEach((a) => {
+                const k = a.getAttribute('data-contact'), x = v[k];
+                if (!x) return;
+                if (k === 'email' && /^[^@\s<>"]+@[^@\s<>"]+\.[^@\s<>"]+$/.test(x)) { a.href = 'mailto:' + x; a.textContent = x; }
+                else if (/^phone[12]$/.test(k) && /^\+?[0-9 ()-]{6,24}$/.test(x)) { a.href = 'tel:' + x.replace(/[^+0-9]/g, ''); a.textContent = x; }
+            });
         }
         // Social links (dashboard > Settings): shown only once a link is set.
         function applyLinks(rows) {
