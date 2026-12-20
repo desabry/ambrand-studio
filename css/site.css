@@ -1068,7 +1068,7 @@ body.tm-page { background: #010101; color: #F1F1F2; }
 /* ===== Packages (pricing cards) ===== */
 .pk-section{padding:calc(var(--gutter)*5) var(--gutter) calc(var(--gutter)*4);max-width:1320px;margin:0 auto}
 .pk-head{max-width:720px;margin-bottom:56px}
-.pk-title{font-size:clamp(3rem,9vw,7rem);line-height:.95;letter-spacing:-.035em;font-weight:800;margin:18px 0 20px}
+.pk-title{font-size:clamp(2.6rem,8vw,6.5rem);line-height:.95;letter-spacing:-.035em;font-weight:800;margin:18px 0 20px}
 .pk-lead{font-size:1.125rem;color:var(--muted);max-width:56ch}
 .pk-grid{list-style:none;margin:0;padding:0;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:stretch}
 .pk-card{position:relative;display:flex;flex-direction:column;gap:22px;padding:32px 28px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);overflow:hidden;isolation:isolate}
