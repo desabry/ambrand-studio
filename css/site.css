@@ -1151,3 +1151,20 @@ html.lg-lock{overflow:hidden}
 .lg-empty{padding:32px;border:1px dashed var(--line-strong);border-radius:var(--radius);font-size:1.1rem;max-width:560px}
 .lg-empty[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.lg-item,.lg-item img,.lg-cmp-knob{transition:none}}
+
+/* ===== Company profile magazine ===== */
+.pf-section{padding:calc(var(--gutter)*5) var(--gutter) calc(var(--gutter)*4);max-width:1320px;margin:0 auto}
+.pf-head{margin-bottom:36px}
+.pf-stage{display:grid;gap:18px;justify-items:center;padding:36px 12px;border-radius:var(--radius);background:var(--band);overflow:hidden}
+.pf-stage[hidden]{display:none}
+.pf-book{width:100%;max-width:1120px;touch-action:pan-y}
+.pf-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.pf-count{min-width:70px;text-align:center;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.pf-btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 22px;border-radius:999px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
+.pf-btn:hover:not(:disabled){background:#fff;color:#010101}
+.pf-btn:disabled{opacity:.35;cursor:default}
+.pf-btn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.pf-dl{background:var(--red);border-color:var(--red)}
+.pf-dl:hover{background:var(--red-hover)!important;color:#fff!important;border-color:var(--red-hover)}
+.pf-dl[hidden]{display:none}
+.pf-hint{margin:0;color:var(--faint);font-size:.9rem;text-align:center}
