@@ -48,7 +48,7 @@ export function BlocksCanvas({ blocks, onChange, lang, preview, selected, onSele
       {blocks.map((b, i) => {
         const sel = !preview && selected === b.k;
         return (
-          <div key={b.k} className={"group relative " + (sel ? "z-10 outline outline-2 -outline-offset-2 outline-[#DA1F26]" : "")} onClick={() => !preview && onSelect(b.k)}>
+          <div key={b.k} tabIndex={preview ? -1 : 0} onFocus={() => !preview && onSelect(b.k)} className={"group relative focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#DA1F26] " + (sel ? "z-10 outline outline-2 -outline-offset-2 outline-[#DA1F26]" : "")} onClick={() => !preview && onSelect(b.k)}>
             {!preview && (
               <div className={"absolute right-3 top-3 z-20 flex items-center gap-0.5 rounded-xl bg-black/80 p-1 ring-1 ring-white/30 backdrop-blur " + (sel ? "" : "opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100")}>
                 {b.type === "grid" && (

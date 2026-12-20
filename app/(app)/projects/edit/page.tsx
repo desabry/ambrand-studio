@@ -179,16 +179,16 @@ function Builder() {
   const ta = inputCls + " min-h-[96px] py-3 leading-relaxed";
   const err = (k: keyof Form) => (errors[k] ? " !border-accent" : "");
   const live = form.status === "published";
-  const tile = "flex h-[78px] flex-col items-center justify-center gap-1.5 border-b border-r border-line text-[13px] text-muted transition-colors hover:bg-panel-2 hover:text-ink";
+  const tile = "flex h-[64px] flex-col items-center justify-center gap-1 border-line text-[12px] text-muted transition-colors hover:bg-panel-2 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#DA1F26] lg:h-[78px] lg:gap-1.5 lg:border-b lg:border-r lg:text-[13px]";
 
   return (
     <div className="flex h-screen flex-col bg-bg">
       {/* Top bar */}
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-panel px-3 sm:px-5">
         <Link href="/projects/" aria-label="Back to projects" className="grid h-9 w-9 place-items-center rounded-full border border-line-strong text-muted hover:text-ink"><ArrowLeft size={16} /></Link>
-        <Mark size={26} />
+        <span className="hidden sm:block"><Mark size={26} /></span>
         <span className="hidden max-w-[34vw] truncate text-[15px] font-semibold sm:block">{loading ? "Loading…" : form.title || "Untitled project"}</span>
-        <StatusPill status={form.status} />
+        <span className="hidden sm:block"><StatusPill status={form.status} /></span>
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           <div role="group" aria-label="Editing language" className="hidden h-9 items-center rounded-lg border border-line-strong p-0.5 text-[13px] font-semibold sm:flex">
             {(["en", "ar"] as const).map((l) => (
@@ -199,7 +199,7 @@ function Builder() {
           <Button size="sm" variant="ghost" onClick={() => { setPreview((v) => !v); setSelected(null); }}>{preview ? <><EyeOff size={16} /> Edit</> : <><Eye size={16} /> Preview</>}</Button>
           <Button size="sm" variant="outline" disabled={saving || loading || (!dirty && !!id)} onClick={() => save()}>Save</Button>
           {isOwner && !live && <Button size="sm" variant="primary" disabled={saving || loading} onClick={() => save("published")}>Publish</Button>}
-          {isOwner && live && <Button size="sm" variant="primary" disabled={saving || loading || !dirty} onClick={() => save()}>Update project</Button>}
+          {isOwner && live && <Button size="sm" variant="primary" disabled={saving || loading || !dirty} onClick={() => save()}><span className="sm:hidden">Update</span><span className="hidden sm:inline">Update project</span></Button>}
         </div>
       </header>
 
@@ -215,27 +215,27 @@ function Builder() {
 
           {/* Right panel */}
           {!preview && (
-            <aside className="w-full shrink-0 border-t border-line bg-bg p-3 lg:w-[320px] lg:overflow-y-auto lg:border-l lg:border-t-0 lg:p-4">
+            <aside className="order-first w-full shrink-0 border-b border-line bg-bg p-3 lg:order-none lg:w-[320px] lg:overflow-y-auto lg:border-b-0 lg:border-l lg:p-4">
               {panel === "add" && (
                 <div className="grid gap-4">
                   <section className="overflow-hidden rounded-2xl border border-line bg-panel">
                     <h2 className="border-b border-line bg-panel-2/60 px-4 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-muted">Add content</h2>
-                    <div className="grid grid-cols-2">
+                    <div className="grid grid-cols-5 lg:grid-cols-2">
                       <button type="button" className={tile} onClick={() => setPick("add-image")}><ImageIcon size={22} />Image</button>
-                      <button type="button" className={tile + " border-r-0"} onClick={() => { insertAt([{ type: "text", heading: "", heading_ar: "", body: "", body_ar: "" }]); }}><Type size={22} />Text</button>
+                      <button type="button" className={tile + " lg:border-r-0"} onClick={() => { insertAt([{ type: "text", heading: "", heading_ar: "", body: "", body_ar: "" }]); }}><Type size={22} />Text</button>
                       <button type="button" className={tile} onClick={() => setPick("add-grid")}><Grid2x2 size={22} />Photo grid</button>
-                      <button type="button" className={tile + " border-r-0"} onClick={() => insertAt([{ type: "video", url: "" }])}><Film size={22} />Video</button>
-                      <button type="button" className={tile + " border-b-0"} onClick={() => insertAt([{ type: "button", label: "", label_ar: "", url: "" }])}><MousePointerClick size={22} />Button</button>
+                      <button type="button" className={tile + " lg:border-r-0"} onClick={() => insertAt([{ type: "video", url: "" }])}><Film size={22} />Video</button>
+                      <button type="button" className={tile + " lg:border-b-0"} onClick={() => insertAt([{ type: "button", label: "", label_ar: "", url: "" }])}><MousePointerClick size={22} />Button</button>
                     </div>
                   </section>
                   <section className="overflow-hidden rounded-2xl border border-line bg-panel">
                     <h2 className="border-b border-line bg-panel-2/60 px-4 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-muted">Edit project</h2>
                     <div className="grid grid-cols-2">
-                      <button type="button" className={tile + " border-b-0"} onClick={() => setPanel("styles")}><Paintbrush size={22} />Styles</button>
-                      <button type="button" className={tile + " border-b-0 border-r-0"} onClick={() => setPanel("settings")}><Settings2 size={22} />Settings</button>
+                      <button type="button" className={tile + " lg:border-b-0"} onClick={() => setPanel("styles")}><Paintbrush size={22} />Styles</button>
+                      <button type="button" className={tile + " lg:border-b-0 lg:border-r-0"} onClick={() => setPanel("settings")}><Settings2 size={22} />Settings</button>
                     </div>
                   </section>
-                  <p className="px-1 text-[12px] text-faint">New content goes after the block you selected, or at the end. Click a block to select it.</p>
+                  <p className="hidden px-1 text-[12px] text-faint lg:block">New content goes after the block you selected, or at the end. Click a block to select it.</p>
                 </div>
               )}
 
