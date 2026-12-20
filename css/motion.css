@@ -1,0 +1,22 @@
+/* Motion layer (js/motion.js) */
+html.has-lenis { scroll-behavior: auto; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+
+#projectGrid .kwork { will-change: clip-path; }
+#projectGrid .kwork img { transition: none; will-change: transform; }
+
+.kbtn { will-change: transform; }
+
+/* "View" cursor */
+.kcursor {
+    position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
+    width: 96px; height: 96px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--red, #E31937); color: #fff;
+    font-family: var(--font-mono, monospace); font-size: 13px; letter-spacing: .06em; text-transform: uppercase;
+    box-shadow: 0 10px 30px rgba(227, 25, 55, .35);
+}
+[dir="rtl"] .kcursor { font-family: 'Tajawal', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 0; }
+@media (hover: none), (pointer: coarse) { .kcursor { display: none; } }
