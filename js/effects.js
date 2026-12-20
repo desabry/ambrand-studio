@@ -142,9 +142,9 @@
     const wrap = document.getElementById('heroWordmark');
     if (!host || !wrap || typeof window.mountTechText !== 'function') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const fit = () => Math.max(60, Math.round(wrap.clientWidth / 4.55));
+    const fit = () => Math.max(60, Math.round(wrap.clientWidth / 5.35));
     const inst = window.mountTechText(host, {
-        text: 'AMBRAND', fontFamily: "'Inter Tight', sans-serif", fontWeight: 800, fontSize: fit(),
+        text: 'AMBRAND', fontFamily: "'Stara', 'Inter Tight', sans-serif", fontWeight: 800, fontSize: fit(),
         reveal: 'letter', dashLength: 4, dashGap: 2, specks: 15, intro: 'none', introDuration: 2,
         clickKick: true, guides: false, color: 'currentColor', accentColor: 'currentColor'
     });
