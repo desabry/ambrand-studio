@@ -58,7 +58,7 @@ export default function ProfilePage() {
     try {
       setProgress({ step: "Reading the PDF", done: 0, total: 1 });
       const pdfjs = await import("pdfjs-dist");
-      pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
+      pdfjs.GlobalWorkerOptions.workerSrc = "/admin/pdf-worker/pdf.worker.min.js";
       const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
       if (doc.numPages > MAX_PAGES) throw new Error(`The PDF has ${doc.numPages} pages. The limit is ${MAX_PAGES}.`);
       setProgress({ step: "Uploading the PDF", done: 0, total: doc.numPages + 1 });
