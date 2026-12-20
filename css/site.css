@@ -1252,3 +1252,12 @@ html.ld-on .ld.ld-out{clip-path:inset(calc(100% - 2px) 0 0 0 round 50%)}
 
 /* ===== Page transition: keep the screen covered while the next page paints ===== */
 html.pt-in::after{content:"";position:fixed;inset:0;z-index:2147483000;background:var(--pt-bg,#010101)}
+
+/* TechText hero wordmark (React Bits) */
+.tech-text{position:relative;width:100%;height:100%;touch-action:pan-y;user-select:none}
+.tech-text-canvas{display:block;width:100%;height:100%}
+.ag-tt{position:relative;line-height:1;margin-bottom:0}
+.ag-tt #techText{position:absolute;inset:0;color:var(--red);opacity:0;transition:opacity .4s}
+.ag-tt.tt-on #techText{opacity:1}
+.ag-tt.tt-on .ag-tt-fallback{visibility:hidden}
+.ag-tt .ag-tt-fallback{display:block}
