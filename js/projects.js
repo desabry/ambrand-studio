@@ -214,6 +214,11 @@
                 return '<div class="pb pb-text">' + (h ? '<h3>' + esc(h) + '</h3>' : '') + (t ? '<p>' + esc(t) + '</p>' : '') + '</div>';
             }
             if (b.type === 'video' && videoEmbed(b.url)) return '<div class="pb pb-video"><iframe src="' + esc(videoEmbed(b.url)) + '" title="Video" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+            if (b.type === 'button') {
+                const l = (ar && b.label_ar) || b.label || '';
+                if (!l || !/^https:\/\/\S+$/.test(b.url || '')) return '';
+                return '<div class="pb pb-btn"><a class="btn btn-primary" href="' + esc(b.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l) + '</a></div>';
+            }
             return '';
         }).join('');
     }

@@ -16,7 +16,8 @@ export type Block =
   | { type: "image"; url: string }
   | { type: "grid"; cols: 2 | 3; urls: string[] }
   | { type: "text"; heading: string; heading_ar: string; body: string; body_ar: string }
-  | { type: "video"; url: string };
+  | { type: "video"; url: string }
+  | { type: "button"; label: string; label_ar: string; url: string };
 
 export const PAGE_BGS = [
   { hex: "", label: "Default" },
