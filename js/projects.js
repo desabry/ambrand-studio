@@ -190,6 +190,34 @@
         });
     }
 
+    // Behance-style project page blocks (dashboard > Projects > Project page).
+    const safeImg = (u) => (/^https:\/\//.test(u || '') || /^images\//.test(u || '')) ? u : '';
+    function videoEmbed(u) {
+        u = String(u || '').trim();
+        let m = u.match(/^https:\/\/(?:www\.)?youtube\.com\/watch\?(?:[^#]*&)?v=([\w-]{11})/) || u.match(/^https:\/\/youtu\.be\/([\w-]{11})/);
+        if (m) return 'https://www.youtube.com/embed/' + m[1];
+        m = u.match(/^https:\/\/(?:www\.)?vimeo\.com\/(\d+)/);
+        return m ? 'https://player.vimeo.com/video/' + m[1] : '';
+    }
+    function renderBlocks(blocks) {
+        const ar = document.documentElement.lang === 'ar';
+        return blocks.map((b) => {
+            if (!b || typeof b !== 'object') return '';
+            if (b.type === 'image' && safeImg(b.url)) return '<figure class="pb pb-img"><img src="' + esc(safeImg(b.url)) + '" alt="" loading="lazy" onerror="this.parentNode.remove()"></figure>';
+            if (b.type === 'grid' && Array.isArray(b.urls)) {
+                const cols = b.cols === 2 ? 2 : 3;
+                return '<div class="pb pb-grid" style="--cols:' + cols + '">' + b.urls.filter(safeImg).map((u) => '<img src="' + esc(safeImg(u)) + '" alt="" loading="lazy" onerror="this.remove()">').join('') + '</div>';
+            }
+            if (b.type === 'text') {
+                const h = (ar && b.heading_ar) || b.heading || '', t = (ar && b.body_ar) || b.body || '';
+                if (!h && !t) return '';
+                return '<div class="pb pb-text">' + (h ? '<h3>' + esc(h) + '</h3>' : '') + (t ? '<p>' + esc(t) + '</p>' : '') + '</div>';
+            }
+            if (b.type === 'video' && videoEmbed(b.url)) return '<div class="pb pb-video"><iframe src="' + esc(videoEmbed(b.url)) + '" title="Video" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+            return '';
+        }).join('');
+    }
+
     function renderDetails() {
         const root = document.querySelector('[data-p="title"]');
         if (!root) return;
@@ -226,15 +254,29 @@
 
         const gallery = document.querySelector('[data-p="gallery"]');
         if (gallery) {
-            const shapes = ['wide', 'tall', 'tall', 'wide'];
-            const imgs = (p.gallery || []).length ? p.gallery : [];
-            gallery.innerHTML = imgs.map((g, i) => {
-                const shape = shapes[i % shapes.length];
-                const url = /^https?:|^\/|^images\//.test(g) ? g : IMG(g, shape === 'wide' ? 1600 : 800, shape === 'wide' ? 800 : 1000);
-                return '<figure class="' + shape + ' reveal is-visible"><img src="' + esc(url) + '" alt="" loading="lazy" onerror="this.parentNode.remove()"></figure>';
-            }).join('');
-            if (!imgs.length) gallery.parentNode.style.display = 'none';
-            else gallery.parentNode.style.display = '';
+            const blocks = Array.isArray(p.blocks) ? p.blocks : [];
+            const section = gallery.parentNode;
+            if (blocks.length) {
+                gallery.className = 'container project-blocks';
+                gallery.innerHTML = renderBlocks(blocks);
+                const bg = p.pageBg || '';
+                section.style.background = bg;
+                section.style.color = bg && bg !== '#F1F1F2' ? '#fff' : '';
+                section.style.padding = bg ? '64px 0' : '0 0 40px';
+                section.style.display = '';
+            } else {
+                gallery.className = 'container project-gallery';
+                section.style.background = ''; section.style.color = ''; section.style.padding = '';
+                section.style.paddingTop = '0';
+                const shapes = ['wide', 'tall', 'tall', 'wide'];
+                const imgs = (p.gallery || []).length ? p.gallery : [];
+                gallery.innerHTML = imgs.map((g, i) => {
+                    const shape = shapes[i % shapes.length];
+                    const url = /^https?:|^\/|^images\//.test(g) ? g : IMG(g, shape === 'wide' ? 1600 : 800, shape === 'wide' ? 800 : 1000);
+                    return '<figure class="' + shape + ' reveal is-visible"><img src="' + esc(url) + '" alt="" loading="lazy" onerror="this.parentNode.remove()"></figure>';
+                }).join('');
+                section.style.display = imgs.length ? '' : 'none';
+            }
         }
 
         const nextLink = document.querySelector('[data-p="next"]');
@@ -268,6 +310,8 @@
                 solution: both(p.solution || '', p.solution_ar),
                 cover: p.cover_url || '',
                 gallery: Array.isArray(p.gallery) ? p.gallery : [],
+                blocks: Array.isArray(p.blocks) ? p.blocks : [],
+                pageBg: /^#[0-9A-Fa-f]{6}$/.test(p.page_bg || '') ? p.page_bg : '',
                 url: p.project_url && /^https?:/i.test(p.project_url) ? p.project_url : ''
             }));
             // Featured projects lead (the home page shows the first few).

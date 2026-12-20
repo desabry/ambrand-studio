@@ -1047,3 +1047,16 @@ body.tm-page { background: #010101; color: #F1F1F2; }
   .tm, .tm-cursor, .tm-bubble { transition-duration: .01s; transition-delay: 0s; }
   .tm-nebula, .tm-orbit, .tm-planet, .tm-moon, .tm-cursor svg { animation: none; }
 }
+
+/* Project page blocks */
+.project-blocks { display: grid; gap: 20px; }
+.pb img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.pb-img { margin: 0; }
+.pb-grid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 16px; }
+.pb-grid img { aspect-ratio: 4 / 3; object-fit: cover; }
+.pb-text { max-width: 720px; margin: 24px auto; }
+.pb-text h3 { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
+.pb-text p { margin: 0; white-space: pre-line; line-height: 1.7; opacity: .85; }
+.pb-video { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #010101; }
+.pb-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+@media (max-width: 640px) { .pb-grid { grid-template-columns: repeat(min(var(--cols, 3), 2), minmax(0, 1fr)); } }

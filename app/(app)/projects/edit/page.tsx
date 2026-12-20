@@ -3,18 +3,19 @@
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowUp, ArrowDown, ImagePlus, X, ExternalLink, Trash2 } from "lucide-react";
+import { ArrowLeft, ImagePlus, X, ExternalLink, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/admin/auth";
 import { Shell } from "@/components/admin/Shell";
 import { MediaPicker, Thumb } from "@/components/admin/MediaPicker";
 import { Button, Card, ConfirmDialog, Field, StatusPill, inputCls, useToast } from "@/components/admin/ui";
-import { CATEGORIES, EMPTY_PROJECT, STATUSES, STATUS_LABEL, categoryKey, type Project, type Status } from "@/lib/projects";
+import { BlocksEditor } from "@/components/admin/BlocksEditor";
+import { CATEGORIES, EMPTY_PROJECT, PAGE_BGS, STATUSES, STATUS_LABEL, categoryKey, galleryFromBlocks, videoEmbed, type Block, type Project, type Status } from "@/lib/projects";
 
 type Form = typeof EMPTY_PROJECT;
 type Errors = Partial<Record<keyof Form, string>>;
 
-const FIELDS = "id,title,title_ar,client,client_ar,category,year,status,services,services_ar,challenge,challenge_ar,solution,solution_ar,description,cover_url,gallery,project_url,featured,sort_order,created_by";
+const FIELDS = "id,title,title_ar,client,client_ar,category,year,status,services,services_ar,challenge,challenge_ar,solution,solution_ar,description,cover_url,gallery,blocks,page_bg,project_url,featured,sort_order,created_by";
 
 function validate(f: Form): Errors {
   const e: Errors = {};
@@ -22,6 +23,7 @@ function validate(f: Form): Errors {
   else if (f.title.trim().length > 160) e.title = "Keep the title under 160 characters.";
   if (f.year && !/^\d{4}$/.test(f.year)) e.year = "Use a 4-digit year, like 2026.";
   if (f.project_url && !/^https?:\/\/\S+$/i.test(f.project_url)) e.project_url = "Use a full link starting with https://";
+  if ((f.blocks ?? []).some((b) => b.type === "video" && !videoEmbed(b.url))) e.blocks = "Fix the video link: use YouTube or Vimeo.";
   if (f.status === "published" && !f.cover_url) e.cover_url = "Add a cover image before publishing.";
   return e;
 }
@@ -41,7 +43,7 @@ function Editor() {
   const [notFound, setNotFound] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [saving, setSaving] = useState(false);
-  const [picker, setPicker] = useState<null | "cover" | "gallery">(null);
+  const [picker, setPicker] = useState<null | "cover">(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -58,6 +60,9 @@ function Editor() {
         // Older rows kept their story in "description".
         challenge: p.challenge || p.description || "",
         gallery: Array.isArray(p.gallery) ? p.gallery : [],
+        // Older projects only have a gallery: show it as image blocks (saved when you save).
+        blocks: Array.isArray(p.blocks) && p.blocks.length ? p.blocks : (Array.isArray(p.gallery) ? p.gallery : []).map((url) => ({ type: "image", url })),
+        page_bg: p.page_bg || "",
       } as Form;
       setForm(f);
       setSaved(JSON.stringify(f));
@@ -92,7 +97,7 @@ function Editor() {
       services: clean(f.services), services_ar: clean(f.services_ar),
       challenge: clean(f.challenge), challenge_ar: clean(f.challenge_ar),
       solution: clean(f.solution), solution_ar: clean(f.solution_ar),
-      description: clean(f.challenge), cover_url: clean(f.cover_url), gallery: f.gallery,
+      description: clean(f.challenge), cover_url: clean(f.cover_url), gallery: galleryFromBlocks(f.blocks ?? []), blocks: f.blocks ?? [], page_bg: clean(f.page_bg),
       project_url: clean(f.project_url), featured: f.featured, sort_order: Number(f.sort_order) || 0,
       date: f.year ? `${f.year}-01-01` : null,
     };
@@ -117,12 +122,6 @@ function Editor() {
     toast("ok", "Project deleted.");
     router.replace("/projects/");
   }
-
-  const moveImg = (i: number, d: -1 | 1) => {
-    const g = [...form.gallery]; const j = i + d;
-    if (j < 0 || j >= g.length) return;
-    [g[i], g[j]] = [g[j], g[i]]; set("gallery", g);
-  };
 
   if (notFound) {
     return (
@@ -175,30 +174,9 @@ function Editor() {
               </div>
             </Card>
 
-            <Card
-              title="Gallery"
-              description="Images shown on the project page, in this order."
-              actions={<Button size="sm" onClick={() => setPicker("gallery")}><ImagePlus size={16} /> Add images</Button>}
-            >
-              {form.gallery.length === 0 ? (
-                <button type="button" onClick={() => setPicker("gallery")} className="grid w-full place-items-center rounded-2xl border-2 border-dashed border-line-strong px-6 py-10 text-[14px] text-muted hover:border-ink hover:text-ink">
-                  <ImagePlus size={22} /> <span className="mt-2">Add gallery images</span>
-                </button>
-              ) : (
-                <ol className="grid grid-cols-2 gap-3 md:grid-cols-3">
-                  {form.gallery.map((url, i) => (
-                    <li key={url + i} className="group relative overflow-hidden rounded-2xl bg-panel-2">
-                      <Thumb url={url} className="aspect-[4/3] w-full" />
-                      <span className="absolute left-2 top-2 grid h-6 min-w-6 place-items-center rounded-full bg-ink/80 px-1.5 text-[12px] font-bold text-bg">{i + 1}</span>
-                      <div className="absolute inset-x-2 bottom-2 flex justify-end gap-1">
-                        <button type="button" onClick={() => moveImg(i, -1)} disabled={i === 0} aria-label={`Move image ${i + 1} earlier`} className="grid h-8 w-8 place-items-center rounded-lg bg-panel/90 text-ink disabled:opacity-40"><ArrowUp size={15} /></button>
-                        <button type="button" onClick={() => moveImg(i, 1)} disabled={i === form.gallery.length - 1} aria-label={`Move image ${i + 1} later`} className="grid h-8 w-8 place-items-center rounded-lg bg-panel/90 text-ink disabled:opacity-40"><ArrowDown size={15} /></button>
-                        <button type="button" onClick={() => set("gallery", form.gallery.filter((_, j) => j !== i))} aria-label={`Remove image ${i + 1}`} className="grid h-8 w-8 place-items-center rounded-lg bg-panel/90 text-accent"><X size={15} /></button>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              )}
+            <Card title="Project page" description="Build the page like Behance: add blocks and put them in order. Images here appear on the site below the case study.">
+              <BlocksEditor value={form.blocks as Block[]} onChange={(b) => set("blocks", b as never)} bg={form.page_bg ?? ""} />
+              {errors.blocks && <p className="mt-2 text-[12px] font-medium text-accent">{errors.blocks}</p>}
             </Card>
           </div>
 
@@ -219,6 +197,17 @@ function Editor() {
                 </label>
                 <Field label="Order" hint="Lower numbers show first."><input type="number" value={form.sort_order} onChange={(e) => set("sort_order", Number(e.target.value))} className={inp} /></Field>
                 <Field label="External link (optional)" error={errors.project_url} hint="Use this if the project lives on Behance or a live site."><input {...txt("project_url")} type="url" placeholder="https://" className={inp + err("project_url")} /></Field>
+              </div>
+            </Card>
+
+            <Card title="Page background" description="Colour behind the blocks on the project page.">
+              <div className="flex flex-wrap gap-2">
+                {PAGE_BGS.map((c) => (
+                  <button key={c.hex || "d"} type="button" onClick={() => set("page_bg", c.hex)} aria-pressed={(form.page_bg ?? "") === c.hex}
+                    className={"flex h-10 items-center gap-2 rounded-full border px-3 text-[13px] " + ((form.page_bg ?? "") === c.hex ? "border-ink bg-panel-2 font-semibold" : "border-line text-muted hover:text-ink")}>
+                    <span className="h-4 w-4 rounded-full border border-line-strong" style={{ background: c.hex || "transparent" }} />{c.label}
+                  </button>
+                ))}
               </div>
             </Card>
 
@@ -261,12 +250,7 @@ function Editor() {
         </form>
       )}
 
-      <MediaPicker
-        open={picker !== null}
-        multiple={picker === "gallery"}
-        onClose={() => setPicker(null)}
-        onPick={(urls) => (picker === "cover" ? set("cover_url", urls[0]) : set("gallery", [...form.gallery, ...urls.filter((u) => !form.gallery.includes(u))]))}
-      />
+      <MediaPicker open={picker !== null} onClose={() => setPicker(null)} onPick={(urls) => set("cover_url", urls[0])} />
       <ConfirmDialog
         open={confirmDel}
         title="Delete this project?"
