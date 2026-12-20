@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="css/site.css">
     <script>document.documentElement.classList.remove('no-js');try{if(localStorage.getItem('ambrand-lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
 </head>
-<body>
+<body class="tm-page">
     <a class="skip-link" href="#main"><span data-i18n="nav.skip">Skip to content</span></a>
 
     <header class="site-header ag-header" id="siteHeader">
@@ -52,14 +52,32 @@
 
     <main id="main">
         <section class="tm-section" aria-labelledby="tm-title">
+            <canvas class="tm-stars" id="teamStars" aria-hidden="true"></canvas>
+            <div class="tm-space" aria-hidden="true">
+                <i class="tm-nebula"></i><i class="tm-orbit tm-orbit--a"></i><i class="tm-orbit tm-orbit--b"></i>
+                <i class="tm-planet"><b></b></i><i class="tm-moon"></i>
+            </div>
             <div class="tm-head">
                 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html"><span data-i18n="nav.home">Home</span></a><span aria-hidden="true">/</span><span><span data-i18n="nav.team">Our Team</span></span></nav>
-                <p class="ag-label"><span data-i18n="team.eyebrow">The crew</span></p>
-                <h1 class="tm-title" id="tm-title"><span data-i18n="team.title">Meet the people behind Ambrand</span></h1>
-                <p class="tm-lead"><span data-i18n="team.lead">Grab a badge and give it a swing. Flip it to read more.</span></p>
+                <p class="tm-eyebrow"><span data-i18n="team.eyebrow">Mission crew</span></p>
+                <h1 class="tm-title" id="tm-title"><span data-i18n="team.title">The crew behind the mission</span></h1>
+                <p class="tm-lead"><span data-i18n="team.lead">Drag, swipe or use the arrows to meet the people who build Ambrand.</span></p>
             </div>
-            <ul class="tm-rail" id="teamRail" aria-label="Team"></ul>
+            <div class="tm-stage" id="teamStage" hidden tabindex="0" aria-roledescription="carousel" aria-label="Team">
+                <ul class="tm-track" id="teamRail"></ul>
+                <div class="tm-cursor" id="teamCursor" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 2l7.5 19 2.7-8.1L21.5 10z" fill="#DA1F26" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                    <span class="tm-chip" id="teamChip"></span>
+                    <p class="tm-bubble" id="teamBubble"></p>
+                </div>
+            </div>
             <p class="tm-empty" id="teamEmpty" hidden><span data-i18n="team.empty">Our team is being introduced soon.</span></p>
+            <div class="tm-controls" id="teamControls" hidden>
+                <button type="button" id="teamPrev"><span data-i18n="team.prev">Prev</span></button>
+                <button type="button" id="teamNext"><span data-i18n="team.next">Next</span></button>
+                <button type="button" id="teamReplay"><span data-i18n="team.replay">Replay</span></button>
+            </div>
+            <p class="tm-sr" id="teamLive" aria-live="polite"></p>
         </section>
     </main>
 

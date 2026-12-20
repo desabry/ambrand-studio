@@ -17,14 +17,6 @@ type Member = {
 type Form = Omit<Member, "id">;
 const EMPTY: Form = { name: "", name_ar: "", role: "", role_ar: "", location: "", location_ar: "", bio: "", bio_ar: "", photo_url: "", accent: "", published: false, sort_order: 0 };
 const COLS = "id,name,name_ar,role,role_ar,location,location_ar,bio,bio_ar,photo_url,accent,published,sort_order";
-const SWATCHES = [
-  { hex: "", label: "Automatic" },
-  { hex: "#DA1F26", label: "Brand red" },
-  { hex: "#010101", label: "Black" },
-  { hex: "#545759", label: "Dark grey" },
-  { hex: "#A5A4A7", label: "Light grey" },
-  { hex: "#971C1F", label: "Deep red" },
-];
 const initials = (s: string) => s.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
 export default function TeamPage() {
@@ -74,13 +66,13 @@ export default function TeamPage() {
     const c = (s: string | null) => (s ?? "").trim() || null;
     const row = {
       name: f.name.trim(), name_ar: c(f.name_ar), role: c(f.role), role_ar: c(f.role_ar), location: c(f.location), location_ar: c(f.location_ar),
-      bio: c(f.bio), bio_ar: c(f.bio_ar), photo_url: c(f.photo_url), accent: c(f.accent), published: f.published, sort_order: Number(f.sort_order) || 0,
+      bio: c(f.bio), bio_ar: c(f.bio_ar), photo_url: c(f.photo_url), published: f.published, sort_order: Number(f.sort_order) || 0,
     };
     setSaving(true);
     const { error } = editing.id ? await supabase.from("team_members").update(row).eq("id", editing.id) : await supabase.from("team_members").insert(row);
     setSaving(false);
     if (error) { toast("error", error.message); return; }
-    toast("ok", f.published ? "Saved. The badge is on the Our Team page." : "Saved as hidden.");
+    toast("ok", f.published ? "Saved. They are on the Our Team page." : "Saved as hidden.");
     setEditing(null);
     load();
   }
@@ -126,12 +118,12 @@ export default function TeamPage() {
   return (
     <Shell title="Team" actions={<Button variant="primary" size="sm" onClick={() => open()} className="h-10"><Plus size={17} /> Add member</Button>}>
       <div className="mx-auto grid max-w-[1000px] grid-cols-[minmax(0,1fr)] gap-4">
-        <p className="max-w-2xl text-[14px] text-muted">Each published person hangs as a badge on the Our Team page. Until you publish someone, the page says the team is coming soon.</p>
+        <p className="max-w-2xl text-[14px] text-muted">Each published person appears as a card in the Our Team carousel. Until you publish someone, the page says the team is coming soon.</p>
         {error && <p role="alert" className="rounded-xl bg-accent-soft px-4 py-3 text-[14px] text-accent">{error}</p>}
         {!rows ? (
           <div className="grid gap-3">{[0, 1].map((i) => <div key={i} className="h-24 animate-pulse rounded-3xl bg-panel" />)}</div>
         ) : rows.length === 0 ? (
-          <Empty icon={<Users size={22} />} title="No team members yet" body="Add a real person with their photo, role and a short bio. Publish them to show their badge."
+          <Empty icon={<Users size={22} />} title="No team members yet" body="Add a real person with their photo, role and a short bio. Publish them to show their card."
             action={<Button variant="primary" onClick={() => open()}><Plus size={17} /> Add member</Button>} />
         ) : (
           <ul className="grid gap-3">
@@ -173,7 +165,7 @@ export default function TeamPage() {
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" onClick={() => setPicker(true)}>{f.photo_url ? "Change photo" : "Add photo"}</Button>
                   {f.photo_url && <Button size="sm" variant="ghost" onClick={() => set("photo_url", "")}>Remove</Button>}
-                  <p className="w-full text-[12px] text-faint">A square portrait works best. Without one, the badge shows initials.</p>
+                  <p className="w-full text-[12px] text-faint">A portrait about 720 × 800 px works best. Without one, the card shows initials.</p>
                 </div>
               </div>
               <Field label="Name" error={errors.name}><input value={f.name} onChange={(e) => set("name", e.target.value)} maxLength={120} className={inp + (errors.name ? " !border-accent" : "")} /></Field>
@@ -182,19 +174,8 @@ export default function TeamPage() {
               <Field label="الوظيفة (عربي)" dir="rtl"><input value={f.role_ar ?? ""} onChange={(e) => set("role_ar", e.target.value)} maxLength={100} className={inp} /></Field>
               <Field label="Location, e.g. Cairo"><input value={f.location ?? ""} onChange={(e) => set("location", e.target.value)} maxLength={60} className={inp} /></Field>
               <Field label="المكان (عربي)" dir="rtl"><input value={f.location_ar ?? ""} onChange={(e) => set("location_ar", e.target.value)} maxLength={60} className={inp} /></Field>
-              <Field label="Short bio (back of the badge)" error={errors.bio}><textarea value={f.bio ?? ""} onChange={(e) => set("bio", e.target.value)} className={ta + (errors.bio ? " !border-accent" : "")} /></Field>
+              <Field label="Short bio (shown beside the card)" error={errors.bio}><textarea value={f.bio ?? ""} onChange={(e) => set("bio", e.target.value)} className={ta + (errors.bio ? " !border-accent" : "")} /></Field>
               <Field label="نبذة (عربي)" dir="rtl"><textarea value={f.bio_ar ?? ""} onChange={(e) => set("bio_ar", e.target.value)} className={ta} /></Field>
-              <fieldset className="sm:col-span-2">
-                <legend className="mb-2 text-[13px] font-medium text-muted">Badge colour</legend>
-                <div className="flex flex-wrap gap-2">
-                  {SWATCHES.map((s) => (
-                    <button key={s.hex || "auto"} type="button" onClick={() => set("accent", s.hex)} aria-pressed={(f.accent ?? "") === s.hex}
-                      className={"flex h-10 items-center gap-2 rounded-full border px-3 text-[13px] " + ((f.accent ?? "") === s.hex ? "border-ink bg-panel-2 font-semibold" : "border-line text-muted hover:text-ink")}>
-                      <span className="h-4 w-4 rounded-full border border-line-strong" style={{ background: s.hex || "conic-gradient(#DA1F26,#010101,#545759,#DA1F26)" }} />{s.label}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
               <label className="flex items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3">
                 <span className="text-[14px] font-medium">Show on the Our Team page</span>
                 <input type="checkbox" checked={f.published} onChange={(e) => set("published", e.target.checked)} className="h-5 w-5 accent-[#DA1F26]" />
