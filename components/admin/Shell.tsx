@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard, FolderKanban, FileText, Images, Inbox, LineChart, Settings,
-  PanelLeftClose, PanelLeftOpen, MessageSquareQuote, CircleHelp, Package, Users, Menu, X, ExternalLink, LogOut,
+  PanelLeftClose, PanelLeftOpen, MessageSquareQuote, CircleHelp, Package, Shapes, Users, Menu, X, ExternalLink, LogOut,
 } from "lucide-react";
 import { useAuth } from "./auth";
 import { ThemeToggle } from "./ThemeToggle";
@@ -22,6 +22,7 @@ export const NAV: NavItem[] = [
   { href: "/messages/", label: "Messages", icon: Inbox, ready: true },
   { href: "/reviews/", label: "Reviews", icon: MessageSquareQuote, ready: true },
   { href: "/faq/", label: "FAQ", icon: CircleHelp, ready: true },
+  { href: "/logos/", label: "Logos", icon: Shapes, ready: true },
   { href: "/team/", label: "Team", icon: Users, ready: true },
   { href: "/packages/", label: "Packages", icon: Package, ready: true },
   { href: "/pages/", label: "Pages", icon: FileText, ready: true },

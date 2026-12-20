@@ -60,22 +60,14 @@
                 <p class="reveal" style="--d:.1s"><span data-i18n="lg.lead">A collection of distinctive, professional logo work.</span></p>
             </div>
         </section>
-        <section class="section" style="padding-top:0">
+        <section class="section lg-section" style="padding-top:0">
             <div class="container">
-                <div class="logo-grid">
-                <figure class="logo-tile reveal" style="--d:0.00s"><div class="logo-art "><span class="mono" aria-hidden="true">MT</span></div><figcaption><h3>Modern Tech Solutions</h3><span><span data-i18n="ind.tech">Technology</span></span></figcaption></figure>
-                <figure class="logo-tile reveal" style="--d:0.06s"><div class="logo-art v2"><span class="mono" aria-hidden="true">E</span></div><figcaption><h3>Elegance Boutique</h3><span><span data-i18n="ind.fashion">Fashion</span></span></figcaption></figure>
-                <figure class="logo-tile reveal" style="--d:0.12s"><div class="logo-art v3"><span class="mono" aria-hidden="true">GN</span></div><figcaption><h3>Green Nature Coffee</h3><span><span data-i18n="ind.fnb">Food & Beverage</span></span></figcaption></figure>
-                <figure class="logo-tile reveal" style="--d:0.18s"><div class="logo-art v4"><span class="mono" aria-hidden="true">H+</span></div><figcaption><h3>Health Plus Clinic</h3><span><span data-i18n="ind.health">Healthcare</span></span></figcaption></figure>
-                <figure class="logo-tile reveal" style="--d:0.00s"><div class="logo-art "><span class="mono" aria-hidden="true">AT</span></div><figcaption><h3>Adventure Travel</h3><span><span data-i18n="ind.travel">Tourism</span></span></figcaption></figure>
-                <figure class="logo-tile reveal" style="--d:0.06s"><div class="logo-art v2"><span class="mono" aria-hidden="true">DA</span></div><figcaption><h3>Digital Agency Pro</h3><span><span data-i18n="ind.marketing">Marketing</span></span></figcaption></figure>
-                <figure class="logo-tile reveal" style="--d:0.12s"><div class="logo-art v3"><span class="mono" aria-hidden="true">PR</span></div><figcaption><h3>Premium Real Estate</h3><span><span data-i18n="ind.realestate">Real Estate</span></span></figcaption></figure>
-                <figure class="logo-tile reveal" style="--d:0.18s"><div class="logo-art v4"><span class="mono" aria-hidden="true">CS</span></div><figcaption><h3>Creative Studio</h3><span><span data-i18n="ind.design">Design</span></span></figcaption></figure>
-                <figure class="logo-tile reveal" style="--d:0.00s"><div class="logo-art "><span class="mono" aria-hidden="true">FM</span></div><figcaption><h3>Fitness Master Gym</h3><span><span data-i18n="ind.sports">Sports</span></span></figcaption></figure>
-                <figure class="logo-tile reveal" style="--d:0.06s"><div class="logo-art v2"><span class="mono" aria-hidden="true">EH</span></div><figcaption><h3>Education Hub</h3><span><span data-i18n="ind.edu">Online Education</span></span></figcaption></figure>
-                <figure class="logo-tile reveal" style="--d:0.12s"><div class="logo-art v3"><span class="mono" aria-hidden="true">AC</span></div><figcaption><h3>AutoCar Services</h3><span><span data-i18n="ind.auto">Automotive</span></span></figcaption></figure>
-                <figure class="logo-tile reveal" style="--d:0.18s"><div class="logo-art v4"><span class="mono" aria-hidden="true">H</span></div><figcaption><h3>Harmony Events</h3><span><span data-i18n="ind.events">Events</span></span></figcaption></figure>
+                <div class="lg-tabs" role="tablist" aria-label="Logo gallery">
+                    <button type="button" role="tab" id="lgTabNew" aria-controls="lgPanelNew" aria-selected="true" data-tab="new"><span data-i18n="lg.new">New</span></button>
+                    <button type="button" role="tab" id="lgTabRe" aria-controls="lgPanelRe" aria-selected="false" tabindex="-1" data-tab="redesign"><span data-i18n="lg.redesign">Redesign</span></button>
                 </div>
+                <div id="lgPanelNew" role="tabpanel" aria-labelledby="lgTabNew"><ul class="lg-masonry" id="lgMasonry"></ul><p class="lg-empty" id="lgEmptyNew" hidden><span data-i18n="lg.empty">New logos are coming soon.</span></p></div>
+                <div id="lgPanelRe" role="tabpanel" aria-labelledby="lgTabRe" hidden><ul class="lg-compare-grid" id="lgCompare"></ul><p class="lg-empty" id="lgEmptyRe" hidden><span data-i18n="lg.empty2">Redesigns are coming soon.</span></p></div>
             </div>
         </section>
     </main>
@@ -119,5 +111,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-config.js"></script>
     <script src="js/site.js"></script>
+    <script src="js/logos.js"></script>
 </body>
 </html>
