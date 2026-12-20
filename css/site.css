@@ -707,6 +707,10 @@ a.contact-item:hover { border-color: var(--red); background: var(--surface-2); }
 .ag-tile:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 .ag-tile--brand img { height: 26px; width: auto; }
 .ag-tile--brand:hover { background: #FFFFFF; }
+/* Logo sits bare at the top of the page; the white tile returns once you scroll or open the menu so it stays readable */
+.site-header:not(.is-scrolled) .ag-tile--brand { background: transparent; box-shadow: none; padding-inline-start: 0; transition: background .2s, padding .2s; }
+.site-header:not(.is-scrolled) .ag-tile--brand:hover { background: transparent; }
+.menu-open .site-header .ag-tile--brand { background: #FFFFFF; padding-inline-start: 18px; }
 .ag-tile [data-lang-label="ar"] { font-family: 'Tajawal', sans-serif; font-size: 16px; font-weight: 700; text-transform: none; }
 .ag-menu-close { display: none; }
 .menu-open .ag-menu-open { display: none; }
