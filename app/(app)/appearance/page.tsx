@@ -1,0 +1,156 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ImagePlus, RotateCcw } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { useAuth } from "@/components/admin/auth";
+import { Shell } from "@/components/admin/Shell";
+import { MediaPicker, Thumb } from "@/components/admin/MediaPicker";
+import { Button, Card, Field, inputCls, useToast } from "@/components/admin/ui";
+
+const DEF: Record<string, string> = {
+  "ui.loader.on": "1", "ui.loader.name": "ambrand®", "ui.loader.secs": "2.5", "ui.loader.bg": "#DA1F26", "ui.loader.fg": "#F1F1F2",
+  "ui.reveal.on": "1", "ui.reveal.fgimg": "", "ui.reveal.bgimg": "", "ui.reveal.mask": "", "ui.reveal.size": "240",
+  "ui.reveal.overlay": "#F1F1F2", "ui.reveal.overlayop": "100", "ui.reveal.color": "#010101",
+  "ui.draw.on": "1",
+};
+type Pick = "ui.reveal.fgimg" | "ui.reveal.bgimg" | "ui.reveal.mask";
+const HEX = /^#[0-9A-Fa-f]{6}$/;
+
+function Toggle({ label, hint, on, set }: { label: string; hint: string; on: boolean; set: (v: boolean) => void }) {
+  return (
+    <label className="flex items-center justify-between gap-4 rounded-2xl border border-line px-4 py-3">
+      <span><span className="block text-[14px] font-medium">{label}</span><span className="block text-[12px] text-faint">{hint}</span></span>
+      <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} className="h-5 w-5 shrink-0 accent-[#DA1F26]" />
+    </label>
+  );
+}
+
+function Colour({ label, value, set, error }: { label: string; value: string; set: (v: string) => void; error?: string }) {
+  return (
+    <Field label={label} error={error}>
+      <div className="flex items-center gap-2">
+        <input type="color" aria-label={`${label} picker`} value={HEX.test(value) ? value : "#000000"} onChange={(e) => set(e.target.value.toUpperCase())} className="h-11 w-12 shrink-0 cursor-pointer rounded-lg border border-line-strong bg-panel p-1" />
+        <input value={value} onChange={(e) => set(e.target.value)} maxLength={7} className={inputCls + " h-11 font-mono uppercase"} />
+      </div>
+    </Field>
+  );
+}
+
+export default function AppearancePage() {
+  const supabase = createClient();
+  const toast = useToast();
+  const { profile } = useAuth();
+  const isOwner = profile?.role === "owner";
+  const [v, setV] = useState<Record<string, string>>(DEF);
+  const [saved, setSaved] = useState<Record<string, string>>(DEF);
+  const [loaded, setLoaded] = useState(false);
+  const [picker, setPicker] = useState<Pick | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!isOwner) return;
+    supabase.from("site_content").select("key,en").like("key", "ui.%").then(({ data }) => {
+      const m = { ...DEF };
+      (data || []).forEach((r: { key: string; en: string | null }) => { if (r.key in m && r.en != null) m[r.key] = r.en; });
+      setV(m); setSaved(m); setLoaded(true);
+    });
+  }, [isOwner, supabase]);
+
+  const set = (k: string, val: string) => setV((x) => ({ ...x, [k]: val }));
+  const on = (k: string) => v[k] !== "0";
+  const dirty = JSON.stringify(v) !== JSON.stringify(saved);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    const errs: Record<string, string> = {};
+    (["ui.loader.bg", "ui.loader.fg", "ui.reveal.overlay", "ui.reveal.color"] as const).forEach((k) => { if (!HEX.test(v[k])) errs[k] = "Use a colour like #DA1F26."; });
+    const secs = parseFloat(v["ui.loader.secs"]);
+    if (!(secs >= 1 && secs <= 8)) errs["ui.loader.secs"] = "Choose between 1 and 8 seconds.";
+    if (!v["ui.loader.name"].trim() || v["ui.loader.name"].length > 30 || /[<>"]/.test(v["ui.loader.name"])) errs["ui.loader.name"] = "Use 1 to 30 characters, without < > or quotes.";
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+    setSaving(true);
+    const rows = Object.keys(DEF).filter((k) => v[k] !== "" ).map((k) => ({ key: k, en: k === "ui.loader.secs" ? String(secs) : v[k].trim() }));
+    const empty = Object.keys(DEF).filter((k) => v[k] === "");
+    let err = "";
+    const a = await supabase.from("site_content").upsert(rows, { onConflict: "key" });
+    if (a.error) err = a.error.message;
+    if (!err && empty.length) { const d = await supabase.from("site_content").delete().in("key", empty); if (d.error) err = d.error.message; }
+    setSaving(false);
+    if (err) { toast("error", err); return; }
+    setSaved(v);
+    toast("ok", "Saved. The home page uses it on the next visit.");
+  }
+
+  async function reset() {
+    setSaving(true);
+    const d = await supabase.from("site_content").delete().like("key", "ui.%");
+    setSaving(false);
+    if (d.error) { toast("error", d.error.message); return; }
+    setV(DEF); setSaved(DEF); setErrors({});
+    toast("ok", "Back to the default look.");
+  }
+
+  if (profile && !isOwner) return <Shell title="Appearance"><div className="mx-auto max-w-md rounded-3xl border border-line bg-panel p-8 text-center text-[15px] text-muted">Appearance is managed by the studio owner.</div></Shell>;
+
+  const inp = inputCls + " h-11";
+  const imgBox = (k: Pick, label: string, hint: string) => (
+    <div className="grid content-start gap-2">
+      <span className="text-[13px] font-medium">{label}</span>
+      <div className="flex items-center gap-3">
+        <div className="h-16 w-24 shrink-0 overflow-hidden rounded-xl border border-line bg-panel-2">
+          {v[k] ? <Thumb url={v[k]} className="h-full w-full object-contain" /> : <span className="grid h-full w-full place-items-center text-faint"><ImagePlus size={20} /></span>}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" onClick={() => setPicker(k)}>{v[k] ? "Change" : "Choose image"}</Button>
+          {v[k] && <Button size="sm" variant="ghost" onClick={() => set(k, "")}>Remove</Button>}
+        </div>
+      </div>
+      <span className="text-[12px] text-faint">{hint}</span>
+    </div>
+  );
+
+  return (
+    <Shell title="Appearance" actions={<Button variant="primary" size="sm" className="h-10" onClick={(e) => save(e as unknown as React.FormEvent)} disabled={!dirty || saving}>{saving ? "Saving…" : "Save changes"}</Button>}>
+      <form onSubmit={save} noValidate className="mx-auto grid max-w-[900px] grid-cols-[minmax(0,1fr)] gap-4">
+        <p className="max-w-2xl text-[14px] text-muted">Control the home page effects. Changes appear on visitors&apos; next visit. Nothing here changes your content.</p>
+        {!loaded ? <div className="h-40 animate-pulse rounded-3xl bg-panel" /> : (<>
+          <Card title="Loading screen" description="Shown once per visit: your name, a progress line and a 0 to 100 counter, then the screen folds away.">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2"><Toggle label="Show the loading screen" hint="Turn off to open the site straight away." on={on("ui.loader.on")} set={(b) => set("ui.loader.on", b ? "1" : "0")} /></div>
+              <Field label="Brand name" hint="Up to 30 characters." error={errors["ui.loader.name"]}><input value={v["ui.loader.name"]} onChange={(e) => set("ui.loader.name", e.target.value)} maxLength={30} className={inp} /></Field>
+              <Field label="Duration (seconds)" hint="1 to 8." error={errors["ui.loader.secs"]}><input type="number" min={1} max={8} step={0.5} value={v["ui.loader.secs"]} onChange={(e) => set("ui.loader.secs", e.target.value)} className={inp} /></Field>
+              <Colour label="Background colour" value={v["ui.loader.bg"]} set={(x) => set("ui.loader.bg", x)} error={errors["ui.loader.bg"]} />
+              <Colour label="Text colour" value={v["ui.loader.fg"]} set={(x) => set("ui.loader.fg", x)} error={errors["ui.loader.fg"]} />
+            </div>
+          </Card>
+
+          <Card title="Home hero cursor reveal" description="The top of the home page is covered by a layer. A cut-out follows the cursor and shows what is under it.">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2"><Toggle label="Turn on the cursor reveal" hint="On phones it follows your finger while you touch the area." on={on("ui.reveal.on")} set={(b) => set("ui.reveal.on", b ? "1" : "0")} /></div>
+              {imgBox("ui.reveal.fgimg", "Cover image (optional)", "Sits on top. Leave empty for a plain colour cover.")}
+              {imgBox("ui.reveal.bgimg", "Revealed image (optional)", "Shows inside the cut-out. Leave empty to use the colour below.")}
+              <Colour label="Cover colour" value={v["ui.reveal.overlay"]} set={(x) => set("ui.reveal.overlay", x)} error={errors["ui.reveal.overlay"]} />
+              <Field label={`Cover colour strength: ${v["ui.reveal.overlayop"]}%`} hint="100% hides the cover image. Lower to let it show through."><input type="range" min={0} max={100} value={v["ui.reveal.overlayop"]} onChange={(e) => set("ui.reveal.overlayop", e.target.value)} className="h-11 w-full accent-[#DA1F26]" /></Field>
+              <Colour label="Revealed colour" value={v["ui.reveal.color"]} set={(x) => set("ui.reveal.color", x)} error={errors["ui.reveal.color"]} />
+              <Field label={`Cut-out size: ${v["ui.reveal.size"]} px`}><input type="range" min={40} max={600} step={10} value={v["ui.reveal.size"]} onChange={(e) => set("ui.reveal.size", e.target.value)} className="h-11 w-full accent-[#DA1F26]" /></Field>
+              {imgBox("ui.reveal.mask", "Cut-out shape (optional)", "A PNG with a transparent background. Leave empty for a circle.")}
+            </div>
+          </Card>
+
+          <Card title="Sketch board" description="A drawing board on the home page where visitors can sketch an idea and download it.">
+            <Toggle label="Show the sketch board" hint="Its title and text are in Pages, under the Sketch board keys." on={on("ui.draw.on")} set={(b) => set("ui.draw.on", b ? "1" : "0")} />
+          </Card>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Button variant="ghost" onClick={reset} disabled={saving}><RotateCcw size={16} /> Reset to the default look</Button>
+            <Button type="submit" variant="primary" disabled={!dirty || saving}>{saving ? "Saving…" : "Save changes"}</Button>
+          </div>
+        </>)}
+      </form>
+      <MediaPicker open={!!picker} onClose={() => setPicker(null)} onPick={(u) => { if (picker) set(picker, u[0]); setPicker(null); }} />
+    </Shell>
+  );
+}

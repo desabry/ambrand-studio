@@ -17,8 +17,10 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap">
     <link rel="stylesheet" href="css/site.css">
     <script>document.documentElement.classList.remove('no-js');try{if(localStorage.getItem('ambrand-lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
+    <script>try{var u=JSON.parse(localStorage.getItem('ambrand-ui-v1')||'{}');if(u['ui.loader.on']!=='0'&&!sessionStorage.getItem('ambrand-loaded')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('ld-on')}catch(e){}</script>
 </head>
 <body class="is-home">
+    <div class="ld" id="ldr" aria-hidden="true"><div class="ld-in"><p class="ld-name" id="ldName">ambrand®</p><div class="ld-bar"><i id="ldBar"></i></div><p class="ld-count"><b id="ldNum">0</b><sup>%</sup></p></div></div>
     <a class="skip-link" href="#main"><span data-i18n="nav.skip">Skip to content</span></a>
 
     <header class="site-header ag-header" id="siteHeader">
@@ -54,6 +56,7 @@
 
     <main id="main">
         <section class="ag-hero" id="home">
+            <canvas class="rv-canvas" id="heroReveal" aria-hidden="true" hidden></canvas>
             <div class="ag-wrap ag-hero-grid">
                 <nav class="ag-bignav" aria-label="Sections">
                     <a href="works.html"><span data-i18n="nav.work">Work</span></a>
@@ -120,6 +123,18 @@
                 <h2 class="ag-label" id="reviews-label"><span data-i18n="sn.rev.label">Client reviews</span></h2>
             </div>
             <div class="ag-spread" id="reviewsSpread" aria-live="polite"></div>
+        </section>
+
+        <section class="ag-section sk-section" id="sketch" aria-labelledby="sketch-label">
+            <div class="ag-wrap">
+                <h2 class="ag-label" id="sketch-label"><span data-i18n="draw.label">Sketch board</span></h2>
+                <h3 class="sk-title"><span data-i18n="draw.title">Sketch your idea</span></h3>
+                <p class="sk-lead"><span data-i18n="draw.lead">Draw a logo idea, a layout or a rough thought. Download it and send it to us, and we will take it from there.</span></p>
+                <div class="sk-board">
+                    <div class="sk-bar" id="sketchBar" role="toolbar" aria-label="Sketch tools"></div>
+                    <div class="sk-wrap"><canvas id="sketchCanvas" tabindex="0" aria-label="Drawing area"></canvas></div>
+                </div>
+            </div>
         </section>
 
         <section class="ag-section" id="faq" aria-labelledby="faq-label">
@@ -221,5 +236,7 @@
     <script src="js/site.js"></script>
     <script src="js/reviews.js"></script>
     <script src="js/faq.js"></script>
+    <script src="js/effects.js"></script>
+    <script src="js/sketch.js"></script>
 </body>
 </html>

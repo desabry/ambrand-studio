@@ -51,6 +51,20 @@ export const SITE_TEXTS: SiteText[] = [
   "html": false
  },
  {
+  "key": "nav.packages",
+  "group": "Header and footer (every page)",
+  "en": "Packages",
+  "ar": "الباقات",
+  "html": false
+ },
+ {
+  "key": "nav.profile",
+  "group": "Header and footer (every page)",
+  "en": "Company Profile",
+  "ar": "بروفايل الشركة",
+  "html": false
+ },
+ {
   "key": "nav.community",
   "group": "Header and footer (every page)",
   "en": "Community",
@@ -321,6 +335,27 @@ export const SITE_TEXTS: SiteText[] = [
   "group": "Home",
   "en": "Client reviews",
   "ar": "آراء العملاء",
+  "html": false
+ },
+ {
+  "key": "draw.label",
+  "group": "Home",
+  "en": "Sketch board",
+  "ar": "لوحة الرسم",
+  "html": false
+ },
+ {
+  "key": "draw.title",
+  "group": "Home",
+  "en": "Sketch your idea",
+  "ar": "ارسم فكرتك",
+  "html": false
+ },
+ {
+  "key": "draw.lead",
+  "group": "Home",
+  "en": "Draw a logo idea, a layout or a rough thought. Download it and send it to us, and we will take it from there.",
+  "ar": "ارسم فكرة لوجو أو تصميم أو أي خاطرة. حمّلها وابعتها لنا ونكمل منها.",
   "html": false
  },
  {
@@ -1098,6 +1133,34 @@ export const SITE_TEXTS: SiteText[] = [
   "group": "Logo gallery",
   "en": "A collection of distinctive, professional logo work.",
   "ar": "مجموعة من الشعارات المتميزة والاحترافية.",
+  "html": false
+ },
+ {
+  "key": "lg.new",
+  "group": "Logo gallery",
+  "en": "New",
+  "ar": "جديد",
+  "html": false
+ },
+ {
+  "key": "lg.redesign",
+  "group": "Logo gallery",
+  "en": "Redesign",
+  "ar": "إعادة تصميم",
+  "html": false
+ },
+ {
+  "key": "lg.empty",
+  "group": "Logo gallery",
+  "en": "New logos are coming soon.",
+  "ar": "شعارات جديدة قريبا.",
+  "html": false
+ },
+ {
+  "key": "lg.empty2",
+  "group": "Logo gallery",
+  "en": "Redesigns are coming soon.",
+  "ar": "إعادة التصميم قريبا.",
   "html": false
  }
 ];
