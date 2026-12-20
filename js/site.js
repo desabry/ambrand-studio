@@ -110,11 +110,14 @@
     function setMenu(open) {
         document.body.classList.toggle('menu-open', open);
         if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (mobileMenu) mobileMenu.setAttribute('aria-hidden', open ? 'false' : 'true');
+        if (mobileMenu) { mobileMenu.setAttribute('aria-hidden', open ? 'false' : 'true'); if ('inert' in mobileMenu) mobileMenu.inert = !open; }
     }
     if (toggle && mobileMenu) {
         toggle.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
         mobileMenu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+        const mainEl = document.getElementById('main');
+        if (mainEl) mainEl.addEventListener('click', (e) => { if (document.body.classList.contains('menu-open')) { e.preventDefault(); setMenu(false); } });
+        document.querySelectorAll('.site-footer').forEach((f) => f.addEventListener('click', (e) => { if (document.body.classList.contains('menu-open')) { e.preventDefault(); setMenu(false); } }));
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
         window.addEventListener('resize', () => { if (window.innerWidth > 960) setMenu(false); });
     }

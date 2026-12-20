@@ -356,7 +356,8 @@ window.AMBRAND_I18N = {
   "ag.more": "More projects",
   "ag.connect": "Let's connect",
   "ag.follow": "Follow us",
-  "ag.close": "Close"
+  "ag.close": "Close",
+  "ag.explore": "Explore"
  },
  "ar": {
   "nav.home": "الرئيسية",
@@ -714,6 +715,7 @@ window.AMBRAND_I18N = {
   "ag.more": "مشاريع أكتر",
   "ag.connect": "يلا نتواصل",
   "ag.follow": "تابعنا",
-  "ag.close": "إغلاق"
+  "ag.close": "إغلاق",
+  "ag.explore": "استكشف"
  }
 };
