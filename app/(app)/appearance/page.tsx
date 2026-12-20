@@ -13,6 +13,7 @@ const DEF: Record<string, string> = {
   "ui.reveal.on": "1", "ui.reveal.fgimg": "", "ui.reveal.bgimg": "", "ui.reveal.mask": "", "ui.reveal.size": "240",
   "ui.reveal.overlay": "#F1F1F2", "ui.reveal.overlayop": "100", "ui.reveal.color": "#010101",
   "ui.draw.on": "1",
+  "ui.trans.on": "1", "ui.trans.style": "stacked", "ui.trans.secs": "0.8", "ui.trans.color": "#010101", "ui.trans.accent": "#DA1F26", "ui.trans.dir": "up", "ui.trans.text": "", "ui.trans.textcolor": "#F1F1F2",
 };
 type Pick = "ui.reveal.fgimg" | "ui.reveal.bgimg" | "ui.reveal.mask";
 const HEX = /^#[0-9A-Fa-f]{6}$/;
@@ -65,14 +66,17 @@ export default function AppearancePage() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     const errs: Record<string, string> = {};
-    (["ui.loader.bg", "ui.loader.fg", "ui.reveal.overlay", "ui.reveal.color"] as const).forEach((k) => { if (!HEX.test(v[k])) errs[k] = "Use a colour like #DA1F26."; });
+    (["ui.loader.bg", "ui.loader.fg", "ui.reveal.overlay", "ui.reveal.color", "ui.trans.color", "ui.trans.accent", "ui.trans.textcolor"] as const).forEach((k) => { if (!HEX.test(v[k])) errs[k] = "Use a colour like #DA1F26."; });
     const secs = parseFloat(v["ui.loader.secs"]);
     if (!(secs >= 1 && secs <= 8)) errs["ui.loader.secs"] = "Choose between 1 and 8 seconds.";
+    const tsecs = parseFloat(v["ui.trans.secs"]);
+    if (!(tsecs >= 0.2 && tsecs <= 2)) errs["ui.trans.secs"] = "Choose between 0.2 and 2 seconds.";
+    if (v["ui.trans.text"].length > 30 || /[<>"]/.test(v["ui.trans.text"])) errs["ui.trans.text"] = "Use up to 30 characters, without < > or quotes.";
     if (!v["ui.loader.name"].trim() || v["ui.loader.name"].length > 30 || /[<>"]/.test(v["ui.loader.name"])) errs["ui.loader.name"] = "Use 1 to 30 characters, without < > or quotes.";
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setSaving(true);
-    const rows = Object.keys(DEF).filter((k) => v[k] !== "" ).map((k) => ({ key: k, en: k === "ui.loader.secs" ? String(secs) : v[k].trim() }));
+    const rows = Object.keys(DEF).filter((k) => v[k] !== "" ).map((k) => ({ key: k, en: k === "ui.loader.secs" ? String(secs) : k === "ui.trans.secs" ? String(tsecs) : v[k].trim() }));
     const empty = Object.keys(DEF).filter((k) => v[k] === "");
     let err = "";
     const a = await supabase.from("site_content").upsert(rows, { onConflict: "key" });
@@ -137,6 +141,28 @@ export default function AppearancePage() {
               <Colour label="Revealed colour" value={v["ui.reveal.color"]} set={(x) => set("ui.reveal.color", x)} error={errors["ui.reveal.color"]} />
               <Field label={`Cut-out size: ${v["ui.reveal.size"]} px`}><input type="range" min={40} max={600} step={10} value={v["ui.reveal.size"]} onChange={(e) => set("ui.reveal.size", e.target.value)} className="h-11 w-full accent-[#DA1F26]" /></Field>
               {imgBox("ui.reveal.mask", "Cut-out shape (optional)", "A PNG with a transparent background. Leave empty for a circle.")}
+            </div>
+          </Card>
+
+          <Card title="Page transition" description="The animation that plays when a visitor moves from one page to another.">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2"><Toggle label="Use page transitions" hint="Turn off for instant page changes." on={on("ui.trans.on")} set={(b) => set("ui.trans.on", b ? "1" : "0")} /></div>
+              <Field label="Style">
+                <select value={v["ui.trans.style"]} onChange={(e) => set("ui.trans.style", e.target.value)} className={inp}>
+                  <option value="stacked">Stacked (two colours)</option><option value="curtain">Curtain</option><option value="fade">Fade</option>
+                  <option value="blinds">Blinds</option><option value="circle">Circle from the click</option><option value="split">Split</option>
+                </select>
+              </Field>
+              <Field label="Direction" hint="Not used by Fade and Circle.">
+                <select value={v["ui.trans.dir"]} onChange={(e) => set("ui.trans.dir", e.target.value)} className={inp}>
+                  <option value="up">Up</option><option value="down">Down</option><option value="left">Left</option><option value="right">Right</option>
+                </select>
+              </Field>
+              <Field label="Duration (seconds)" hint="0.2 to 2." error={errors["ui.trans.secs"]}><input type="number" min={0.2} max={2} step={0.1} value={v["ui.trans.secs"]} onChange={(e) => set("ui.trans.secs", e.target.value)} className={inp} /></Field>
+              <Colour label="Main colour" value={v["ui.trans.color"]} set={(x) => set("ui.trans.color", x)} error={errors["ui.trans.color"]} />
+              <Colour label="Second colour (Stacked only)" value={v["ui.trans.accent"]} set={(x) => set("ui.trans.accent", x)} error={errors["ui.trans.accent"]} />
+              <Field label="Text on the screen (optional)" hint="Shown in the middle while pages change." error={errors["ui.trans.text"]}><input value={v["ui.trans.text"]} onChange={(e) => set("ui.trans.text", e.target.value)} maxLength={30} className={inp} /></Field>
+              <Colour label="Text colour" value={v["ui.trans.textcolor"]} set={(x) => set("ui.trans.textcolor", x)} error={errors["ui.trans.textcolor"]} />
             </div>
           </Card>
 

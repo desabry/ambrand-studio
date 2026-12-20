@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap">
     <link rel="stylesheet" href="css/site.css">
     <script>document.documentElement.classList.remove('no-js');try{if(localStorage.getItem('ambrand-lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
+    <script>try{if(sessionStorage.getItem('ambrand-pt')){var u=JSON.parse(localStorage.getItem('ambrand-ui-v1')||'{}'),c=u['ui.trans.color'];document.documentElement.style.setProperty('--pt-bg',/^#[0-9a-f]{6}$/i.test(c||'')?c:'#010101');document.documentElement.classList.add('pt-in')}}catch(e){}</script>
 </head>
 <body class="tm-page">
     <a class="skip-link" href="#main"><span data-i18n="nav.skip">Skip to content</span></a>
@@ -125,5 +126,6 @@
     <script src="js/supabase-config.js"></script>
     <script src="js/site.js"></script>
     <script src="js/team.js"></script>
+    <script src="js/transition.js"></script>
 </body>
 </html>
