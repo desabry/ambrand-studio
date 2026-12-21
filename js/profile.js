@@ -33,7 +33,7 @@
         probe.onload = () => {
             const ratio = probe.naturalHeight / probe.naturalWidth || 1.414;
             const availW = Math.max(240, Math.floor(stage.clientWidth - 24)), availH = Math.max(300, Math.floor(book.clientHeight));
-            const single = availW < 700 || ratio < 1; /* phones and landscape (16:9) pages: one page at a time */
+            const single = availW < 700; /* phones: one page at a time */
             let H = Math.min(availH, Math.floor((single ? availW : availW / 2) * ratio));
             let W = Math.floor(H / ratio);
             flip = new St.PageFlip(book, { width: W, height: H, size: 'fixed', showCover: true, maxShadowOpacity: 0.45, mobileScrollSupport: false, usePortrait: true, flippingTime: 800 });
