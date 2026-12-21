@@ -12,7 +12,7 @@ const DEF: Record<string, string> = {
   "ui.loader.on": "1", "ui.loader.name": "ambrand®", "ui.loader.secs": "2.5", "ui.loader.bg": "#DA1F26", "ui.loader.fg": "#F1F1F2",
   "ui.reveal.on": "1", "ui.reveal.fgimg": "", "ui.reveal.bgimg": "", "ui.reveal.mask": "", "ui.reveal.size": "240",
   "ui.reveal.overlay": "#F1F1F2", "ui.reveal.overlayop": "100", "ui.reveal.color": "#010101",
-  "ui.draw.on": "1", "ui.site.icon": "",
+  "ui.site.icon": "",
   "ui.hero.mode": "none", "ui.hero.color": "#010101", "ui.hero.image": "", "ui.hero.video": "",
   "ui.hero.f3d.src": "", "ui.hero.f3d.depth": "", "ui.hero.f3d.str": "50", "ui.hero.f3d.inv": "0",
   "ui.trans.on": "1", "ui.trans.style": "stacked", "ui.trans.secs": "0.8", "ui.trans.color": "#010101", "ui.trans.accent": "#DA1F26", "ui.trans.dir": "up", "ui.trans.text": "", "ui.trans.textcolor": "#F1F1F2",
@@ -208,10 +208,6 @@ export default function AppearancePage() {
 
           <Card title="Site icon" description="The small picture in browser tabs, bookmarks and on phones when the site is saved to the home screen.">
             {imgBox("ui.site.icon", "Icon image", "Use a square PNG, at least 512 x 512 px. Leave empty to use the Ambrand icon. Browsers may take a while to refresh an old icon.")}
-          </Card>
-
-          <Card title="Sketch board" description="A drawing board on the home page where visitors can sketch an idea and download it.">
-            <Toggle label="Show the sketch board" hint="Its title and text are in Pages, under the Sketch board keys." on={on("ui.draw.on")} set={(b) => set("ui.draw.on", b ? "1" : "0")} />
           </Card>
 
           <div className="flex flex-wrap items-center justify-between gap-3">

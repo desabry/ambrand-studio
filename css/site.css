@@ -747,7 +747,7 @@ main#main, .site-footer { transition: translate .62s var(--pm-ease); }
 .ag-menu nav { display: grid; align-content: start; }
 .ag-menu nav a {
     display: block; width: fit-content; font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
-    font-size: clamp(28px, min(7.4vw, 6.4vh), 56px); white-space: nowrap; line-height: 1.04; letter-spacing: -0.045em; padding: 3px 0;
+    font-size: clamp(24px, min(7.4vw, 5.2vh), 52px); white-space: nowrap; line-height: 1.04; letter-spacing: -0.045em; padding: 3px 0;
     transform-origin: 0 80%; opacity: 0; translate: calc(var(--pm-dir) * 26px * -1) 0;
     transition: color .2s, transform .35s var(--pm-ease), opacity .5s var(--pm-ease), translate .6s var(--pm-ease);
 }
@@ -1341,3 +1341,21 @@ main > section.ag-section--contact{justify-content:flex-end}
 main > section.page-hero{min-height:56svh;display:flex;flex-direction:column;justify-content:flex-end}
 main > section.pf-section{min-height:100svh}
 main > section.ag-section > *,main > section.section > *,main > section.tm-section > *{width:100%}
+
+/* Services / Reviews / FAQ own pages */
+main > section.sv-page,main > section.rv-page,main > section.fq-page{padding-top:clamp(110px,14vh,150px);padding-bottom:clamp(40px,6vh,80px)}
+.sv-page .breadcrumb,.rv-page .breadcrumb,.fq-page .breadcrumb{margin-bottom:18px}
+.sv-page .ag-label,.rv-page .ag-label,.fq-page .ag-label{font-size:clamp(36px,5vw,72px)}
+.sv-page .ag-svc-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:clamp(24px,4vh,48px);border-top:1px solid rgba(1,1,1,.16);max-width:none;padding-inline:clamp(12px,1.6vw,24px)}
+.sv-page .ag-svc{grid-template-columns:1fr;gap:22px;align-content:start;padding:clamp(20px,3vh,36px) clamp(14px,1.6vw,28px) 28px;border-inline-start:1px solid rgba(1,1,1,.16);min-height:52vh}
+.sv-page .ag-svc:first-child{border-inline-start:0}
+.sv-page .ag-svc-num{position:static;margin:0}
+.sv-page .ag-svc-num span{font-size:clamp(64px,7vw,112px)}
+.sv-page .ag-svc-body{max-width:none}
+.sv-page .ag-svc-body h3{font-size:clamp(20px,1.9vw,30px)}
+.sv-page .ag-svc-body p{font-size:15px}
+@media(max-width:1100px){.sv-page .ag-svc-list{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;padding-bottom:12px}.sv-page .ag-svc{flex:0 0 min(78vw,360px);scroll-snap-align:start}}
+.rv-page .ag-spread{margin-top:clamp(16px,4vh,48px)}
+main > section.rv-page{justify-content:flex-start}
+.fq-page .ag-side{display:grid;gap:10px;align-content:start}
+main > section.fq-page{justify-content:flex-start}
