@@ -1320,3 +1320,15 @@ html.pt-in::after{content:"";position:fixed;inset:0;z-index:2147483000;backgroun
 .ag-bignav.ag-idx>a:hover,.ag-bignav.ag-idx>a:focus-visible{color:inherit}
 @media(max-width:900px){.ag-bignav.ag-idx{grid-template-columns:1fr}.ag-bignav.ag-idx>a{font-size:inherit}.ag-idx-t{font-size:clamp(24px,7.4vw,38px)}}
 @media(prefers-reduced-motion:reduce){.ag-idx>a *,.ag-idx>a::after{transition:none!important}}
+
+/* Hero without the link list; optional background (colour, image or video) from the dashboard */
+.ag-hero-grid{grid-template-columns:minmax(0,1fr) minmax(240px,340px)}
+.ag-hero-grid .ag-hero-intro{grid-column:2}
+@media(max-width:900px){.ag-hero-grid .ag-hero-intro{grid-column:1}}
+.ag-hero > div.ag-hero-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.ag-hero-bg video,.ag-hero-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ag-hero-bg::after{content:"";position:absolute;inset:0;background:rgba(1,1,1,.32);opacity:0}
+.ag-hero.hero-media .ag-hero-bg::after{opacity:1}
+.ag-hero.hero-dark .ag-hero-intro,.ag-hero.hero-dark .ag-hero-intro p{color:#F1F1F2}
+.ag-hero.hero-red .ag-wordmark--hero,.ag-hero.hero-red .ag-tt #techText{color:#F1F1F2}
+.ag-hero.hero-red .ag-square{background:#F1F1F2}

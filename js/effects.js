@@ -10,7 +10,7 @@
     const DEF = {
         'ui.loader.on': '1', 'ui.loader.name': 'ambrand®', 'ui.loader.secs': '2.5', 'ui.loader.bg': '#DA1F26', 'ui.loader.fg': '#F1F1F2',
         'ui.reveal.on': '1', 'ui.reveal.size': '240', 'ui.reveal.overlay': '#F1F1F2', 'ui.reveal.overlayop': '100', 'ui.reveal.color': '#010101',
-        'ui.draw.on': '1'
+        'ui.draw.on': '1', 'ui.hero.mode': 'none', 'ui.hero.color': '#010101'
     };
     let cfg = Object.assign({}, DEF);
     try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* ignore */ }
@@ -51,6 +51,39 @@
     }
     runLoader();
 
+
+    /* ---------------- Hero background (colour / image / video) ---------------- */
+    function heroBgOn() { const m = get('ui.hero.mode'); return m === 'color' || ((m === 'image' || m === 'video') && url(get('ui.hero.' + m))); }
+    function heroLogo() {
+        const img = document.querySelector('.ag-brand img, header img[src*="ambrand-horizontal"]'), sec = document.getElementById('home');
+        if (!img || !sec) return;
+        const red = 'images/brand/cases/ambrand-horizontal-red.svg', light = 'images/brand/cases/ambrand-horizontal-light.svg';
+        const want = sec.classList.contains('hero-red') && sec.getBoundingClientRect().bottom > 70 ? light : red;
+        if (!img.src.endsWith(want)) img.src = want;
+    }
+    window.addEventListener('scroll', () => heroLogo(), { passive: true });
+    function applyHeroBg() {
+        const el = document.getElementById('heroBg'), sec = document.getElementById('home');
+        if (!el || !sec) return;
+        el.innerHTML = ''; el.style.background = '';
+        sec.classList.remove('hero-dark', 'hero-media', 'hero-red'); heroLogo();
+        const m = get('ui.hero.mode');
+        if (m === 'color') {
+            const c = hex(get('ui.hero.color'), '#010101'); el.style.background = c;
+            const n = parseInt(c.slice(1), 16), L = (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
+            if (L < 0.5) sec.classList.add('hero-dark');
+            const r = (n >> 16) - 218, g = ((n >> 8) & 255) - 31, bl = (n & 255) - 38;
+            if (Math.sqrt(r * r + g * g + bl * bl) < 110) sec.classList.add('hero-dark', 'hero-red');
+        } else if (m === 'image' && url(get('ui.hero.image'))) {
+            const im = document.createElement('img'); im.alt = ''; im.src = url(get('ui.hero.image')); el.appendChild(im); sec.classList.add('hero-dark', 'hero-media');
+        } else if (m === 'video' && url(get('ui.hero.video'))) {
+            const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = url(get('ui.hero.video'));
+            el.appendChild(v); sec.classList.add('hero-dark', 'hero-media');
+            if (!reduce) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+        }
+        heroLogo();
+    }
+
     /* ---------------- Hero cursor reveal ---------------- */
     const hero = document.getElementById('home');
     const cv = document.getElementById('heroReveal');
@@ -65,7 +98,7 @@
     function startReveal() {
         if (!hero || !cv) return;
         if (rv) { rv.stop(); rv = null; }
-        const on = get('ui.reveal.on') !== '0';
+        const on = get('ui.reveal.on') !== '0' && !heroBgOn();
         cv.hidden = !on; hero.classList.toggle('has-reveal', on);
         if (!on) return;
         const ctx = cv.getContext('2d');
@@ -118,6 +151,7 @@
         resize();
         rv = { stop() { stopped = true; cancelAnimationFrame(raf); hero.removeEventListener('pointermove', move); hero.removeEventListener('pointerdown', move); hero.removeEventListener('pointerleave', leave); if (ro) ro.disconnect(); } };
     }
+    applyHeroBg();
     startReveal();
 
     /* ---------------- Settings from the dashboard ---------------- */
@@ -129,7 +163,7 @@
             const changed = JSON.stringify(next) !== JSON.stringify(cfg);
             try { localStorage.setItem(KEY, JSON.stringify(next)); } catch (e) { /* ignore */ }
             cfg = next; window.AmbrandUI.listeners.forEach((f) => f());
-            if (changed) startReveal();
+            if (changed) { applyHeroBg(); startReveal(); }
         }, () => {});
     }
     document.addEventListener('DOMContentLoaded', refresh);

@@ -13,9 +13,10 @@ const DEF: Record<string, string> = {
   "ui.reveal.on": "1", "ui.reveal.fgimg": "", "ui.reveal.bgimg": "", "ui.reveal.mask": "", "ui.reveal.size": "240",
   "ui.reveal.overlay": "#F1F1F2", "ui.reveal.overlayop": "100", "ui.reveal.color": "#010101",
   "ui.draw.on": "1", "ui.site.icon": "",
+  "ui.hero.mode": "none", "ui.hero.color": "#010101", "ui.hero.image": "", "ui.hero.video": "",
   "ui.trans.on": "1", "ui.trans.style": "stacked", "ui.trans.secs": "0.8", "ui.trans.color": "#010101", "ui.trans.accent": "#DA1F26", "ui.trans.dir": "up", "ui.trans.text": "", "ui.trans.textcolor": "#F1F1F2",
 };
-type Pick = "ui.site.icon" | "ui.reveal.fgimg" | "ui.reveal.bgimg" | "ui.reveal.mask";
+type Pick = "ui.hero.image" | "ui.hero.video" | "ui.site.icon" | "ui.reveal.fgimg" | "ui.reveal.bgimg" | "ui.reveal.mask";
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 
 function Toggle({ label, hint, on, set }: { label: string; hint: string; on: boolean; set: (v: boolean) => void }) {
@@ -66,7 +67,9 @@ export default function AppearancePage() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     const errs: Record<string, string> = {};
-    (["ui.loader.bg", "ui.loader.fg", "ui.reveal.overlay", "ui.reveal.color", "ui.trans.color", "ui.trans.accent", "ui.trans.textcolor"] as const).forEach((k) => { if (!HEX.test(v[k])) errs[k] = "Use a colour like #DA1F26."; });
+    (["ui.hero.color", "ui.loader.bg", "ui.loader.fg", "ui.reveal.overlay", "ui.reveal.color", "ui.trans.color", "ui.trans.accent", "ui.trans.textcolor"] as const).forEach((k) => { if (!HEX.test(v[k])) errs[k] = "Use a colour like #DA1F26."; });
+    if (v["ui.hero.mode"] === "image" && !v["ui.hero.image"]) errs["ui.hero.image"] = "Choose an image, or pick another background type.";
+    if (v["ui.hero.mode"] === "video" && !v["ui.hero.video"]) errs["ui.hero.video"] = "Choose a video, or pick another background type.";
     const secs = parseFloat(v["ui.loader.secs"]);
     if (!(secs >= 1 && secs <= 8)) errs["ui.loader.secs"] = "Choose between 1 and 8 seconds.";
     const tsecs = parseFloat(v["ui.trans.secs"]);
@@ -163,6 +166,34 @@ export default function AppearancePage() {
               <Colour label="Second colour (Stacked only)" value={v["ui.trans.accent"]} set={(x) => set("ui.trans.accent", x)} error={errors["ui.trans.accent"]} />
               <Field label="Text on the screen (optional)" hint="Shown in the middle while pages change." error={errors["ui.trans.text"]}><input value={v["ui.trans.text"]} onChange={(e) => set("ui.trans.text", e.target.value)} maxLength={30} className={inp} /></Field>
               <Colour label="Text colour" value={v["ui.trans.textcolor"]} set={(x) => set("ui.trans.textcolor", x)} error={errors["ui.trans.textcolor"]} />
+            </div>
+          </Card>
+
+          <Card title="Home page background" description="Behind the first screen of the home page. A photo or video gets a light dark layer so the text stays readable. When a background is set, the cursor reveal is paused.">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Background type">
+                <select value={v["ui.hero.mode"]} onChange={(e) => set("ui.hero.mode", e.target.value)} className={inp}>
+                  <option value="none">Default (plain, with cursor reveal)</option><option value="color">Colour</option><option value="image">Image</option><option value="video">Video</option>
+                </select>
+              </Field>
+              {v["ui.hero.mode"] === "color" && <Colour label="Background colour" value={v["ui.hero.color"]} set={(x) => set("ui.hero.color", x)} error={errors["ui.hero.color"]} />}
+              {v["ui.hero.mode"] === "image" && <div>{imgBox("ui.hero.image", "Background image", "A wide image, 1920 x 1080 px or larger.")}{errors["ui.hero.image"] && <p className="mt-1 text-[12px] text-red-600">{errors["ui.hero.image"]}</p>}</div>}
+              {v["ui.hero.mode"] === "video" && (
+                <div className="grid content-start gap-2">
+                  <span className="text-[13px] font-medium">Background video</span>
+                  <div className="flex items-center gap-3">
+                    <div className="h-16 w-24 shrink-0 overflow-hidden rounded-xl border border-line bg-panel-2">
+                      {v["ui.hero.video"] ? <video src={v["ui.hero.video"]} muted playsInline preload="metadata" className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-faint"><ImagePlus size={20} /></span>}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button size="sm" onClick={() => setPicker("ui.hero.video")}>{v["ui.hero.video"] ? "Change" : "Choose video"}</Button>
+                      {v["ui.hero.video"] && <Button size="sm" variant="ghost" onClick={() => set("ui.hero.video", "")}>Remove</Button>}
+                    </div>
+                  </div>
+                  <span className="text-[12px] text-faint">MP4, up to 50 MB. It plays muted and loops. Short and compressed loads fastest.</span>
+                  {errors["ui.hero.video"] && <p className="text-[12px] text-red-600">{errors["ui.hero.video"]}</p>}
+                </div>
+              )}
             </div>
           </Card>
 
