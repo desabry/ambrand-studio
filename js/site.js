@@ -122,6 +122,21 @@
         window.addEventListener('resize', () => { if (window.innerWidth > 960) setMenu(false); });
     }
 
+    /* ---------------- Work tabs (Projects / Logo Gallery) ---------------- */
+    const wkTabs = [].slice.call(document.querySelectorAll('.wk-tabs [data-wk]'));
+    if (wkTabs.length) {
+        const showWk = (key, push) => {
+            wkTabs.forEach((b) => { const on = b.getAttribute('data-wk') === key; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+            const pp = document.getElementById('wkPanelProjects'), pl = document.getElementById('wkPanelLogos');
+            if (pp) pp.hidden = key !== 'projects';
+            if (pl) pl.hidden = key !== 'logos';
+            if (push && window.history && history.replaceState) history.replaceState(null, '', key === 'logos' ? '#logos' : location.pathname + location.search);
+        };
+        wkTabs.forEach((b) => b.addEventListener('click', () => showWk(b.getAttribute('data-wk'), true)));
+        showWk(location.hash === '#logos' ? 'logos' : 'projects', false);
+        window.addEventListener('hashchange', () => showWk(location.hash === '#logos' ? 'logos' : 'projects', false));
+    }
+
     /* ---------------- Back to top ---------------- */
     document.querySelectorAll('[data-to-top]').forEach((a) => a.addEventListener('click', (e) => {
         e.preventDefault();

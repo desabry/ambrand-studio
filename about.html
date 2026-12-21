@@ -40,15 +40,9 @@
             <a href="index.html"><span data-i18n="nav.home">Home</span></a>
             <a href="about.html" aria-current="page"><span data-i18n="nav.about">About</span></a>
             <a href="works.html"><span data-i18n="nav.work">Work</span></a>
-            <a href="packages.html"><span data-i18n="nav.packages">Packages</span></a>
-            <a href="team.html"><span data-i18n="nav.team">Our Team</span></a>
-            <a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a>
-        </nav>
-        <nav class="ag-menu-more" aria-label="More">
-            <span class="ag-menu-label" data-i18n="nav.more">More</span>
             <a href="index.html#services"><span data-i18n="nav.services">Services</span></a>
-            <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
-            <a href="profile.html"><span data-i18n="nav.profile">Company Profile</span></a>
+            <a href="packages.html"><span data-i18n="nav.packages">Packages</span></a>
+            <a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a>
         </nav>
         <div class="ag-menu-meta">
             <a data-contact="email" href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a>
@@ -83,11 +77,43 @@
         </section>
         <section class="section" style="padding-top:0">
             <div class="container">
+                <a class="ag-btn" href="profile.html"><span data-i18n="ab.profile">Read our company profile</span> <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </div>
+        </section>
+        <section class="section" style="padding-top:0">
+            <div class="container">
                 <div class="mission-grid">
                     <div class="mission reveal"><h3><span data-i18n="ap.mission">Our mission</span></h3><p><span data-i18n="ap.mission.p">To create unique, professional visual identities that reflect the values and personality of every brand, and contribute to its success in a competitive market.</span></p></div>
                     <div class="mission reveal" style="--d:.1s"><h3><span data-i18n="ap.vision">Our vision</span></h3><p><span data-i18n="ap.vision.p">To be the first-choice studio for companies looking for innovative, professional design that achieves their goals and sets them apart.</span></p></div>
                 </div>
             </div>
+        </section>
+        <section class="tm-section" id="team" aria-labelledby="tm-title">
+            <canvas class="tm-stars" id="teamStars" aria-hidden="true"></canvas>
+            <div class="tm-space" aria-hidden="true">
+                <i class="tm-nebula"></i><i class="tm-orbit tm-orbit--a"></i><i class="tm-orbit tm-orbit--b"></i>
+                <i class="tm-planet"><b></b></i><i class="tm-moon"></i>
+            </div>
+            <div class="tm-head">
+                <p class="tm-eyebrow"><span data-i18n="team.eyebrow">Mission crew</span></p>
+                <h2 class="tm-title" id="tm-title"><span data-i18n="team.title">The crew behind the mission</span></h2>
+                <p class="tm-lead"><span data-i18n="team.lead">Drag, swipe or use the arrows to meet the people who build Ambrand.</span></p>
+            </div>
+            <div class="tm-stage" id="teamStage" hidden tabindex="0" aria-roledescription="carousel" aria-label="Team">
+                <ul class="tm-track" id="teamRail"></ul>
+                <div class="tm-cursor" id="teamCursor" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 2l7.5 19 2.7-8.1L21.5 10z" fill="#DA1F26" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                    <span class="tm-chip" id="teamChip"></span>
+                    <p class="tm-bubble" id="teamBubble"></p>
+                </div>
+            </div>
+            <p class="tm-empty" id="teamEmpty" hidden><span data-i18n="team.empty">Our team is being introduced soon.</span></p>
+            <div class="tm-controls" id="teamControls" hidden>
+                <button type="button" id="teamPrev"><span data-i18n="team.prev">Prev</span></button>
+                <button type="button" id="teamNext"><span data-i18n="team.next">Next</span></button>
+                <button type="button" id="teamReplay"><span data-i18n="team.replay">Replay</span></button>
+            </div>
+            <p class="tm-sr" id="teamLive" aria-live="polite"></p>
         </section>
     </main>
 
@@ -111,11 +137,9 @@
                     <span class="ag-label"><span data-i18n="sn.ft.links">Links</span></span>
                     <a href="about.html"><span data-i18n="nav.about">About</span></a>
                     <a href="works.html"><span data-i18n="nav.work">Work</span></a>
-                    <a href="packages.html"><span data-i18n="nav.packages">Packages</span></a>
-                    <a href="team.html"><span data-i18n="nav.team">Our Team</span></a>
                     <a href="index.html#services"><span data-i18n="nav.services">Services</span></a>
-                    <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
-                    <a href="profile.html"><span data-i18n="nav.profile">Company Profile</span></a>
+                    <a href="packages.html"><span data-i18n="nav.packages">Packages</span></a>
+                    <a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a>
                 </nav>
             </div>
             <div class="ag-footer-bottom">
@@ -131,6 +155,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-config.js"></script>
     <script src="js/site.js"></script>
+    <script src="js/team.js"></script>
     <script src="js/transition.js"></script>
 </body>
 </html>

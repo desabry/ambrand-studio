@@ -40,15 +40,9 @@
             <a href="index.html"><span data-i18n="nav.home">Home</span></a>
             <a href="about.html"><span data-i18n="nav.about">About</span></a>
             <a href="works.html" aria-current="page"><span data-i18n="nav.work">Work</span></a>
-            <a href="packages.html"><span data-i18n="nav.packages">Packages</span></a>
-            <a href="team.html"><span data-i18n="nav.team">Our Team</span></a>
-            <a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a>
-        </nav>
-        <nav class="ag-menu-more" aria-label="More">
-            <span class="ag-menu-label" data-i18n="nav.more">More</span>
             <a href="index.html#services"><span data-i18n="nav.services">Services</span></a>
-            <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
-            <a href="profile.html"><span data-i18n="nav.profile">Company Profile</span></a>
+            <a href="packages.html"><span data-i18n="nav.packages">Packages</span></a>
+            <a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a>
         </nav>
         <div class="ag-menu-meta">
             <a data-contact="email" href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a>
@@ -69,6 +63,13 @@
                 <p class="reveal" style="--d:.1s"><span data-i18n="wp.lead">Professional, diverse projects across every service we offer.</span></p>
             </div>
         </section>
+        <div class="container wk-tabs-wrap">
+            <div class="wk-tabs" role="tablist" aria-label="Work">
+                <button type="button" role="tab" id="wkTabProjects" aria-controls="wkPanelProjects" aria-selected="true" data-wk="projects"><span data-i18n="wk.projects">Projects</span></button>
+                <button type="button" role="tab" id="wkTabLogos" aria-controls="wkPanelLogos" aria-selected="false" tabindex="-1" data-wk="logos"><span data-i18n="nav.logos">Logo Gallery</span></button>
+            </div>
+        </div>
+        <div id="wkPanelProjects" role="tabpanel" aria-labelledby="wkTabProjects">
         <section class="section" style="padding-top:0">
             <div class="container">
                 <div class="filters" role="group" aria-label="Filter projects">
@@ -83,6 +84,19 @@
                 <div class="ag-stack" id="projectGrid" data-style="stack"></div>
             </div>
         </section>
+        </div>
+        <div id="wkPanelLogos" role="tabpanel" aria-labelledby="wkTabLogos" hidden>
+        <section class="section lg-section" style="padding-top:0">
+            <div class="container">
+                <div class="lg-tabs" role="tablist" aria-label="Logo gallery">
+                    <button type="button" role="tab" id="lgTabNew" aria-controls="lgPanelNew" aria-selected="true" data-tab="new"><span data-i18n="lg.new">New</span></button>
+                    <button type="button" role="tab" id="lgTabRe" aria-controls="lgPanelRe" aria-selected="false" tabindex="-1" data-tab="redesign"><span data-i18n="lg.redesign">Redesign</span></button>
+                </div>
+                <div id="lgPanelNew" role="tabpanel" aria-labelledby="lgTabNew"><ul class="lg-masonry" id="lgMasonry"></ul><p class="lg-empty" id="lgEmptyNew" hidden><span data-i18n="lg.empty">New logos are coming soon.</span></p></div>
+                <div id="lgPanelRe" role="tabpanel" aria-labelledby="lgTabRe" hidden><ul class="lg-compare-grid" id="lgCompare"></ul><p class="lg-empty" id="lgEmptyRe" hidden><span data-i18n="lg.empty2">Redesigns are coming soon.</span></p></div>
+            </div>
+        </section>
+        </div>
     </main>
 
     <footer class="site-footer ag-footer">
@@ -105,11 +119,9 @@
                     <span class="ag-label"><span data-i18n="sn.ft.links">Links</span></span>
                     <a href="about.html"><span data-i18n="nav.about">About</span></a>
                     <a href="works.html"><span data-i18n="nav.work">Work</span></a>
-                    <a href="packages.html"><span data-i18n="nav.packages">Packages</span></a>
-                    <a href="team.html"><span data-i18n="nav.team">Our Team</span></a>
                     <a href="index.html#services"><span data-i18n="nav.services">Services</span></a>
-                    <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
-                    <a href="profile.html"><span data-i18n="nav.profile">Company Profile</span></a>
+                    <a href="packages.html"><span data-i18n="nav.packages">Packages</span></a>
+                    <a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a>
                 </nav>
             </div>
             <div class="ag-footer-bottom">
@@ -126,6 +138,7 @@
     <script src="js/projects.js"></script>
     <script src="js/i18n.js"></script>
     <script src="js/site.js"></script>
+    <script src="js/logos.js"></script>
     <script src="js/transition.js"></script>
 </body>
 </html>
