@@ -53,7 +53,7 @@
 
 
     /* ---------------- Hero background (colour / image / video) ---------------- */
-    function heroBgOn() { const m = get('ui.hero.mode'); return m === 'color' || ((m === 'image' || m === 'video') && url(get('ui.hero.' + m))); }
+    function heroBgOn() { const m = get('ui.hero.mode'); return m === 'color' || (m === '3d' && url(get('ui.hero.f3d.src'))) || ((m === 'image' || m === 'video') && url(get('ui.hero.' + m))); }
     function heroLogo() {
         const img = document.querySelector('.ag-brand img, header img[src*="ambrand-horizontal"]'), sec = document.getElementById('home');
         if (!img || !sec) return;
@@ -62,7 +62,9 @@
         if (!img.src.endsWith(want)) img.src = want;
     }
     window.addEventListener('scroll', () => heroLogo(), { passive: true });
+    let f3d = null;
     function applyHeroBg() {
+        if (f3d) { f3d.destroy(); f3d = null; }
         const el = document.getElementById('heroBg'), sec = document.getElementById('home');
         if (!el || !sec) return;
         el.innerHTML = ''; el.style.background = '';
@@ -74,6 +76,15 @@
             if (L < 0.5) sec.classList.add('hero-dark');
             const r = (n >> 16) - 218, g = ((n >> 8) & 255) - 31, bl = (n & 255) - 38;
             if (Math.sqrt(r * r + g * g + bl * bl) < 110) sec.classList.add('hero-dark', 'hero-red');
+        } else if (m === '3d' && url(get('ui.hero.f3d.src'))) {
+            const src = url(get('ui.hero.f3d.src'));
+            el.style.background = hex(get('ui.hero.color'), '#010101'); sec.classList.add('hero-dark', 'hero-media');
+            const plain = () => {
+                if (/\.(mp4|webm|mov)(\?|#|$)/i.test(src)) { const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = !reduce; v.src = src; el.appendChild(v); }
+                else { const im = document.createElement('img'); im.alt = ''; im.src = src; el.appendChild(im); }
+            };
+            f3d = window.mountFake3d ? window.mountFake3d(el, { src: src, depth: url(get('ui.hero.f3d.depth')), strength: get('ui.hero.f3d.str'), invert: get('ui.hero.f3d.inv') === '1', listen: sec, onError: plain }) : null;
+            if (!f3d) plain();
         } else if (m === 'image' && url(get('ui.hero.image'))) {
             const im = document.createElement('img'); im.alt = ''; im.src = url(get('ui.hero.image')); el.appendChild(im); sec.classList.add('hero-dark', 'hero-media');
         } else if (m === 'video' && url(get('ui.hero.video'))) {

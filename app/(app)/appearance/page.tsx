@@ -14,9 +14,10 @@ const DEF: Record<string, string> = {
   "ui.reveal.overlay": "#F1F1F2", "ui.reveal.overlayop": "100", "ui.reveal.color": "#010101",
   "ui.draw.on": "1", "ui.site.icon": "",
   "ui.hero.mode": "none", "ui.hero.color": "#010101", "ui.hero.image": "", "ui.hero.video": "",
+  "ui.hero.f3d.src": "", "ui.hero.f3d.depth": "", "ui.hero.f3d.str": "50", "ui.hero.f3d.inv": "0",
   "ui.trans.on": "1", "ui.trans.style": "stacked", "ui.trans.secs": "0.8", "ui.trans.color": "#010101", "ui.trans.accent": "#DA1F26", "ui.trans.dir": "up", "ui.trans.text": "", "ui.trans.textcolor": "#F1F1F2",
 };
-type Pick = "ui.hero.image" | "ui.hero.video" | "ui.site.icon" | "ui.reveal.fgimg" | "ui.reveal.bgimg" | "ui.reveal.mask";
+type Pick = "ui.hero.f3d.src" | "ui.hero.f3d.depth" | "ui.hero.image" | "ui.hero.video" | "ui.site.icon" | "ui.reveal.fgimg" | "ui.reveal.bgimg" | "ui.reveal.mask";
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 
 function Toggle({ label, hint, on, set }: { label: string; hint: string; on: boolean; set: (v: boolean) => void }) {
@@ -70,6 +71,7 @@ export default function AppearancePage() {
     (["ui.hero.color", "ui.loader.bg", "ui.loader.fg", "ui.reveal.overlay", "ui.reveal.color", "ui.trans.color", "ui.trans.accent", "ui.trans.textcolor"] as const).forEach((k) => { if (!HEX.test(v[k])) errs[k] = "Use a colour like #DA1F26."; });
     if (v["ui.hero.mode"] === "image" && !v["ui.hero.image"]) errs["ui.hero.image"] = "Choose an image, or pick another background type.";
     if (v["ui.hero.mode"] === "video" && !v["ui.hero.video"]) errs["ui.hero.video"] = "Choose a video, or pick another background type.";
+    if (v["ui.hero.mode"] === "3d" && !v["ui.hero.f3d.src"]) errs["ui.hero.f3d.src"] = "Choose a photo or video, or pick another background type.";
     const secs = parseFloat(v["ui.loader.secs"]);
     if (!(secs >= 1 && secs <= 8)) errs["ui.loader.secs"] = "Choose between 1 and 8 seconds.";
     const tsecs = parseFloat(v["ui.trans.secs"]);
@@ -173,11 +175,18 @@ export default function AppearancePage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Background type">
                 <select value={v["ui.hero.mode"]} onChange={(e) => set("ui.hero.mode", e.target.value)} className={inp}>
-                  <option value="none">Default (plain, with cursor reveal)</option><option value="color">Colour</option><option value="image">Image</option><option value="video">Video</option>
+                  <option value="none">Default (plain, with cursor reveal)</option><option value="color">Colour</option><option value="image">Image</option><option value="video">Video</option><option value="3d">3D depth effect (follows the cursor)</option>
                 </select>
               </Field>
               {v["ui.hero.mode"] === "color" && <Colour label="Background colour" value={v["ui.hero.color"]} set={(x) => set("ui.hero.color", x)} error={errors["ui.hero.color"]} />}
               {v["ui.hero.mode"] === "image" && <div>{imgBox("ui.hero.image", "Background image", "A wide image, 1920 x 1080 px or larger.")}{errors["ui.hero.image"] && <p className="mt-1 text-[12px] text-red-600">{errors["ui.hero.image"]}</p>}</div>}
+              {v["ui.hero.mode"] === "3d" && (<>
+                <div>{imgBox("ui.hero.f3d.src", "Photo or video", "A photo, or an MP4/WebM video. Wide, 1920 x 1080 px or larger.")}{errors["ui.hero.f3d.src"] && <p className="mt-1 text-[12px] text-red-600">{errors["ui.hero.f3d.src"]}</p>}</div>
+                {imgBox("ui.hero.f3d.depth", "Depth map (optional)", "A grey picture of the same size: white is near, black is far. Without it, brightness is used as depth, which looks softer.")}
+                <Colour label="Behind the picture (hex)" value={v["ui.hero.color"]} set={(x) => set("ui.hero.color", x)} error={errors["ui.hero.color"]} />
+                <Field label={`Strength: ${v["ui.hero.f3d.str"]}`} hint="How far the picture moves with the cursor."><input type="range" min={0} max={150} step={5} value={v["ui.hero.f3d.str"]} onChange={(e) => set("ui.hero.f3d.str", e.target.value)} className="h-11 w-full accent-[#DA1F26]" /></Field>
+                <div className="sm:col-span-2"><Toggle label="Flip the depth" hint="Turn on if near things look far and far things look near." on={v["ui.hero.f3d.inv"] === "1"} set={(b) => set("ui.hero.f3d.inv", b ? "1" : "0")} /></div>
+              </>)}
               {v["ui.hero.mode"] === "video" && (
                 <div className="grid content-start gap-2">
                   <span className="text-[13px] font-medium">Background video</span>
