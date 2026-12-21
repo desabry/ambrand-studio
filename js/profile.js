@@ -36,7 +36,7 @@
             const single = availW < 700; /* phones: one page at a time */
             let H = Math.min(availH, Math.floor((single ? availW : availW / 2) * ratio));
             let W = Math.floor(H / ratio);
-            flip = new St.PageFlip(book, { width: W, height: H, size: 'fixed', showCover: true, maxShadowOpacity: 0.45, mobileScrollSupport: false, usePortrait: true, flippingTime: 800 });
+            flip = new St.PageFlip(book, { width: W, height: H, size: 'fixed', showCover: ratio >= 1, maxShadowOpacity: 0.45, mobileScrollSupport: false, usePortrait: true, flippingTime: 800 });
             lastW = window.innerWidth; lastH = window.innerHeight;
             flip.loadFromImages(pages);
             flip.on('flip', updateCount); flip.on('init', updateCount);
