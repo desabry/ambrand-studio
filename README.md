@@ -6,7 +6,7 @@ Website for Ambrand Studio, a branding and design studio. **Let's Make WOW.**
 
 | Part | Files | Run with |
 | --- | --- | --- |
-| Public website (static HTML) | `index.html`, `works.html`, `work-details.html`, `about.html`, `community.html`, `logo-gallery.html`, `404.html` | `npm run server` → http://localhost:3000 |
+| Public website (static HTML) | `index.html`, `works.html`, `work-details.html`, `about.html`, `logo-gallery.html`, `404.html` | `npm run server` → http://localhost:3000 |
 | Studio dashboard (hidden) | `auth.html`, `dashboard.html`, `js/dashboard.js` | same server, `/auth` |
 | Invoice module (Next.js) | `app/`, `components/invoices/`, `lib/` | `npm run dev` / `npm run build` |
 
