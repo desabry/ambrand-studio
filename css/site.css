@@ -775,14 +775,15 @@ main#main, .site-footer { transition: translate .62s var(--pm-ease); }
 
 /* ---------- Hero ---------- */
 .ag-hero { padding-top: 120px; overflow: hidden; }
-.ag-hero-grid { display: grid; grid-template-columns: 1fr minmax(260px, 360px); gap: 40px; align-items: start; }
-.ag-bignav { display: grid; justify-items: start; }
+.ag-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); gap: 40px; align-items: start; }
+.ag-bignav { display: grid; justify-items: start; grid-auto-flow: column; grid-template-rows: repeat(5, auto); column-gap: clamp(24px, 4vw, 64px); row-gap: 4px; }
 .ag-bignav > a {
     font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
-    font-size: clamp(44px, 5.2vw, 76px); line-height: 0.9; letter-spacing: -0.035em; transition: color .2s;
+    font-size: clamp(30px, 3.7vw, 56px); line-height: 1; white-space: nowrap; letter-spacing: -0.035em; transition: color .2s;
 }
 .ag-bignav > a { transform-origin: 0 80%; transition: transform .35s var(--pm-ease, ease), color .2s; }
-.ag-bignav > a:nth-child(even) { margin-inline-start: 28px; }
+.ag-bignav > a:nth-child(even) { margin-inline-start: 0; }
+.ag-bignav > a:nth-child(n+6) { margin-inline-start: 0; }
 .ag-bignav > a:hover, .ag-bignav > a:focus-visible { color: var(--red); transform: translateX(10px) rotate(-3deg); }
 [dir="rtl"] .ag-bignav > a { transform-origin: 100% 80%; }
 [dir="rtl"] .ag-bignav > a:hover, [dir="rtl"] .ag-bignav > a:focus-visible { transform: translateX(-10px) rotate(3deg); }
@@ -959,7 +960,7 @@ main#main, .site-footer { transition: translate .62s var(--pm-ease); }
     .ag-tile { height: 48px; min-width: 48px; padding: 0 14px; border-radius: 15px; font-size: 13px; }
     .ag-tile--brand img { height: 20px; }
     .ag-hero { padding-top: 100px; }
-    .ag-bignav > a { font-size: clamp(40px, 13vw, 56px); }
+    .ag-bignav { grid-auto-flow: row; grid-template-rows: none; } .ag-bignav > a { font-size: clamp(28px, 8.4vw, 40px); }
     .ag-about-text p + p { margin-inline-start: 0; }
     .ag-more { min-height: 260px; }
     .ag-more > span { font-size: 7.4vw; white-space: nowrap; }
