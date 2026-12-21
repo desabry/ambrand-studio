@@ -10,7 +10,7 @@
     const prev = document.getElementById('pfPrev'), next = document.getElementById('pfNext'), count = document.getElementById('pfCount'), dl = document.getElementById('pfDl');
     const CACHE = 'ambrand-profile-v1';
     const okUrl = (u) => (/^https:\/\/\S+$/.test(u || '') ? u : '');
-    let flip = null, shown = '', pages = [];
+    let flip = null, shown = '', pages = [], lastRow = null, lastW = 0, lastH = 0;
 
     function updateCount() {
         if (!flip) return;
@@ -20,6 +20,7 @@
     }
 
     function build(row) {
+        lastRow = row;
         const urls = (row && Array.isArray(row.pages) ? row.pages : []).map(okUrl).filter(Boolean);
         const has = urls.length > 0;
         emptyEl.hidden = has; stage.hidden = !has;
@@ -31,8 +32,12 @@
         const probe = new Image();
         probe.onload = () => {
             const ratio = probe.naturalHeight / probe.naturalWidth || 1.414;
-            const W = 560, H = Math.round(W * ratio);
-            flip = new St.PageFlip(book, { width: W, height: H, size: 'stretch', minWidth: 260, maxWidth: 760, minHeight: 300, maxHeight: 1100, showCover: true, maxShadowOpacity: 0.45, mobileScrollSupport: false, usePortrait: true, flippingTime: 800 });
+            const availW = Math.max(240, Math.floor(stage.clientWidth - 24)), availH = Math.max(300, Math.floor(book.clientHeight));
+            const single = availW < 700; /* phones: one page at a time */
+            let H = Math.min(availH, Math.floor((single ? availW : availW / 2) * ratio));
+            let W = Math.floor(H / ratio);
+            flip = new St.PageFlip(book, { width: W, height: H, size: 'fixed', showCover: true, maxShadowOpacity: 0.45, mobileScrollSupport: false, usePortrait: true, flippingTime: 800 });
+            lastW = window.innerWidth; lastH = window.innerHeight;
             flip.loadFromImages(pages);
             flip.on('flip', updateCount); flip.on('init', updateCount);
             updateCount();
@@ -41,6 +46,11 @@
         probe.src = urls[0];
     }
 
+    let rz = 0;
+    window.addEventListener('resize', () => {
+        clearTimeout(rz);
+        rz = setTimeout(() => { if (lastRow && flip && (Math.abs(window.innerWidth - lastW) > 40 || Math.abs(window.innerHeight - lastH) > 40)) { shown = ''; build(lastRow); } }, 300);
+    });
     prev.addEventListener('click', () => flip && flip.flipPrev());
     next.addEventListener('click', () => flip && flip.flipNext());
     document.addEventListener('keydown', (e) => {

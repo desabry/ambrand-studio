@@ -1290,3 +1290,12 @@ html.pt-in::after{content:"";position:fixed;inset:0;z-index:2147483000;backgroun
 .wk-tabs button:not([aria-selected=true]):hover{background:var(--bg-2)}
 .wk-tabs button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #team.tm-section { margin-top: 40px; }
+
+/* Company profile: magazine fills the screen */
+.pf-section{max-width:none;padding:84px 0 0}
+.pf-head{padding:0 var(--gutter);margin-bottom:10px}
+.pf-head .pk-title{font-size:clamp(28px,3.2vw,48px);margin:6px 0 0}
+.pf-stage{grid-template-rows:minmax(0,1fr) auto;height:calc(100vh - 170px);min-height:420px;border-radius:0;padding:12px 12px 10px;gap:10px;justify-items:stretch}
+.pf-book{max-width:none;width:auto;height:100%;justify-self:center}
+.pf-bar{justify-content:center}
+.pf-hint{display:none}
