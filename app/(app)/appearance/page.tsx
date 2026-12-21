@@ -12,10 +12,10 @@ const DEF: Record<string, string> = {
   "ui.loader.on": "1", "ui.loader.name": "ambrand®", "ui.loader.secs": "2.5", "ui.loader.bg": "#DA1F26", "ui.loader.fg": "#F1F1F2",
   "ui.reveal.on": "1", "ui.reveal.fgimg": "", "ui.reveal.bgimg": "", "ui.reveal.mask": "", "ui.reveal.size": "240",
   "ui.reveal.overlay": "#F1F1F2", "ui.reveal.overlayop": "100", "ui.reveal.color": "#010101",
-  "ui.draw.on": "1",
+  "ui.draw.on": "1", "ui.site.icon": "",
   "ui.trans.on": "1", "ui.trans.style": "stacked", "ui.trans.secs": "0.8", "ui.trans.color": "#010101", "ui.trans.accent": "#DA1F26", "ui.trans.dir": "up", "ui.trans.text": "", "ui.trans.textcolor": "#F1F1F2",
 };
-type Pick = "ui.reveal.fgimg" | "ui.reveal.bgimg" | "ui.reveal.mask";
+type Pick = "ui.site.icon" | "ui.reveal.fgimg" | "ui.reveal.bgimg" | "ui.reveal.mask";
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 
 function Toggle({ label, hint, on, set }: { label: string; hint: string; on: boolean; set: (v: boolean) => void }) {
@@ -164,6 +164,10 @@ export default function AppearancePage() {
               <Field label="Text on the screen (optional)" hint="Shown in the middle while pages change." error={errors["ui.trans.text"]}><input value={v["ui.trans.text"]} onChange={(e) => set("ui.trans.text", e.target.value)} maxLength={30} className={inp} /></Field>
               <Colour label="Text colour" value={v["ui.trans.textcolor"]} set={(x) => set("ui.trans.textcolor", x)} error={errors["ui.trans.textcolor"]} />
             </div>
+          </Card>
+
+          <Card title="Site icon" description="The small picture in browser tabs, bookmarks and on phones when the site is saved to the home screen.">
+            {imgBox("ui.site.icon", "Icon image", "Use a square PNG, at least 512 x 512 px. Leave empty to use the Ambrand icon. Browsers may take a while to refresh an old icon.")}
           </Card>
 
           <Card title="Sketch board" description="A drawing board on the home page where visitors can sketch an idea and download it.">

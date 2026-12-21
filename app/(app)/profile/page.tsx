@@ -11,7 +11,7 @@ type Profile = { id: string; title: string; pdf_url: string | null; pages: strin
 const BUCKET = "uploads";
 const MAX_PAGES = 120;
 const MAX_PDF = 50 * 1024 * 1024;
-const WIDTH = 1200; // rendered page width in px
+const WIDTH = 1920; // rendered page width in px (a 1920 x 1080 deck gives 16:9 pages)
 
 function pathOf(url: string) {
   const i = url.indexOf(`/${BUCKET}/`);

@@ -104,15 +104,25 @@
 
     arrive();
 
+    // site icon: uploaded in the dashboard (Appearance), falls back to the built-in icon
+    function applyIcon() {
+        let u = ''; try { u = (JSON.parse(localStorage.getItem(KEY) || '{}') || {})['ui.site.icon'] || ''; } catch (e) { /* ignore */ }
+        if (!/^https:\/\/\S+$/.test(u)) return;
+        document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"], link[rel="shortcut icon"]').forEach((l) => { l.href = u; l.removeAttribute('type'); });
+    }
+    applyIcon();
+    document.addEventListener('DOMContentLoaded', () => { if (window.AmbrandUI && window.AmbrandUI.listeners) window.AmbrandUI.listeners.push(applyIcon); });
+
     // keep the cache fresh on pages that do not load effects.js
     function refresh() {
         if (window.AmbrandUI || typeof supabaseClient === 'undefined' || !supabaseClient) return;
         supabaseClient.from('site_content').select('key,en').like('key', 'ui.%').then((res) => {
             if (res.error || !Array.isArray(res.data)) return;
             let all = {}; try { all = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { /* ignore */ }
-            Object.keys(all).forEach((k) => { if (/^ui\.trans\./.test(k)) delete all[k]; });
+            Object.keys(all).forEach((k) => { if (/^ui\.(trans\.|site\.)/.test(k)) delete all[k]; });
             res.data.forEach((r) => { if (r && r.key && r.en != null) all[r.key] = r.en; });
             try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* ignore */ }
+            applyIcon();
         }, () => {});
     }
     document.addEventListener('DOMContentLoaded', refresh);
