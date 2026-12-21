@@ -779,7 +779,7 @@ main#main, .site-footer { transition: translate .62s var(--pm-ease); }
 .ag-bignav { display: grid; justify-items: start; grid-auto-flow: column; grid-template-rows: repeat(3, auto); column-gap: clamp(24px, 4vw, 64px); row-gap: 4px; }
 .ag-bignav > a {
     font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
-    font-size: clamp(34px, 5.4vw, 84px); line-height: 1; white-space: nowrap; letter-spacing: -0.035em; transition: color .2s;
+    font-size: clamp(30px, 4.1vw, 64px); line-height: 1; white-space: nowrap; letter-spacing: -0.035em; transition: color .2s;
 }
 .ag-bignav > a { transform-origin: 0 80%; transition: transform .35s var(--pm-ease, ease), color .2s; }
 .ag-bignav > a:nth-child(even) { margin-inline-start: 0; }
