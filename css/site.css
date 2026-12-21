@@ -747,7 +747,7 @@ main#main, .site-footer { transition: translate .62s var(--pm-ease); }
 .ag-menu nav { display: grid; align-content: start; }
 .ag-menu nav a {
     display: block; width: fit-content; font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
-    font-size: clamp(26px, min(7vw, 5.2vh), 46px); white-space: nowrap; line-height: 1.04; letter-spacing: -0.045em; padding: 3px 0;
+    font-size: clamp(30px, min(8.4vw, 7.4vh), 64px); white-space: nowrap; line-height: 1.04; letter-spacing: -0.045em; padding: 3px 0;
     transform-origin: 0 80%; opacity: 0; translate: calc(var(--pm-dir) * 26px * -1) 0;
     transition: color .2s, transform .35s var(--pm-ease), opacity .5s var(--pm-ease), translate .6s var(--pm-ease);
 }
@@ -776,10 +776,10 @@ main#main, .site-footer { transition: translate .62s var(--pm-ease); }
 /* ---------- Hero ---------- */
 .ag-hero { padding-top: 120px; overflow: hidden; }
 .ag-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); gap: 40px; align-items: start; }
-.ag-bignav { display: grid; justify-items: start; grid-auto-flow: column; grid-template-rows: repeat(5, auto); column-gap: clamp(24px, 4vw, 64px); row-gap: 4px; }
+.ag-bignav { display: grid; justify-items: start; grid-auto-flow: column; grid-template-rows: repeat(3, auto); column-gap: clamp(24px, 4vw, 64px); row-gap: 4px; }
 .ag-bignav > a {
     font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
-    font-size: clamp(30px, 3.7vw, 56px); line-height: 1; white-space: nowrap; letter-spacing: -0.035em; transition: color .2s;
+    font-size: clamp(34px, 5.4vw, 84px); line-height: 1; white-space: nowrap; letter-spacing: -0.035em; transition: color .2s;
 }
 .ag-bignav > a { transform-origin: 0 80%; transition: transform .35s var(--pm-ease, ease), color .2s; }
 .ag-bignav > a:nth-child(even) { margin-inline-start: 0; }
@@ -960,7 +960,7 @@ main#main, .site-footer { transition: translate .62s var(--pm-ease); }
     .ag-tile { height: 48px; min-width: 48px; padding: 0 14px; border-radius: 15px; font-size: 13px; }
     .ag-tile--brand img { height: 20px; }
     .ag-hero { padding-top: 100px; }
-    .ag-bignav { grid-auto-flow: row; grid-template-rows: none; } .ag-bignav > a { font-size: clamp(28px, 8.4vw, 40px); }
+    .ag-bignav { grid-auto-flow: row; grid-template-rows: none; } .ag-bignav > a { font-size: clamp(34px, 12vw, 52px); }
     .ag-about-text p + p { margin-inline-start: 0; }
     .ag-more { min-height: 260px; }
     .ag-more > span { font-size: 7.4vw; white-space: nowrap; }
