@@ -48,6 +48,7 @@ export default function SettingsPage() {
   const [linksSaved, setLinksSaved] = useState<Record<string, string> | null>(null);
   const [linkErr, setLinkErr] = useState<Record<string, string>>({});
   const [savingLinks, setSavingLinks] = useState(false);
+  const [backingUp, setBackingUp] = useState(false);
 
   useEffect(() => { setName(profile?.full_name ?? ""); }, [profile]);
 
@@ -178,6 +179,29 @@ export default function SettingsPage() {
   }
 
   const inp = inputCls + " h-11";
+  async function downloadBackup() {
+    setBackingUp(true);
+    try {
+      const tables = ["projects", "packages", "team_members", "testimonials", "faqs", "logo_items", "company_profile", "site_content", "messages", "profiles", "activity_log", "page_views", "logos", "clients", "articles", "invoices"];
+      const out: Record<string, unknown> = { exported_at: new Date().toISOString(), note: "Images and files stay in the Supabase 'uploads' bucket; their links are inside the rows." };
+      const problems: string[] = [];
+      for (const t of tables) {
+        const { data, error } = await supabase.from(t).select("*");
+        if (error) { problems.push(t + ": " + error.message); out[t] = []; } else out[t] = data ?? [];
+      }
+      if (problems.length) out.problems = problems;
+      const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ambrand-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      if (problems.length) toast("error", "Backup saved, but some tables could not be read."); else toast("ok", "Backup downloaded.");
+    } catch (e) {
+      toast("error", "Backup failed: " + (e instanceof Error ? e.message : "unknown error"));
+    } finally { setBackingUp(false); }
+  }
+
   return (
     <Shell title="Settings">
       <div className="mx-auto grid min-w-0 max-w-[900px] grid-cols-[minmax(0,1fr)] gap-5">
@@ -265,6 +289,11 @@ export default function SettingsPage() {
                 })}
               </ul>
             )}
+          </Card>
+        )}
+        {isOwner && (
+          <Card title="Backup" description="Downloads all site data (projects, packages, team, reviews, texts, messages, accounts) as one JSON file. Keep it somewhere safe, it includes account emails.">
+            <div><Button type="button" variant="dark" disabled={backingUp} onClick={downloadBackup}>{backingUp ? "Preparing…" : "Download backup"}</Button></div>
           </Card>
         )}
       </div>
