@@ -43,7 +43,7 @@ export function BlocksCanvas({ blocks, onChange, lang, preview, selected, onSele
   const tool = "grid h-9 w-9 place-items-center rounded-lg text-white hover:bg-white/20 disabled:opacity-30";
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] overflow-hidden rounded-xl shadow-sm" style={{ background: bg || "var(--panel, #fff)", color: dark ? "#fff" : "#010101" }}>
+    <div className="mx-auto w-full max-w-[1100px] overflow-hidden rounded-xl shadow-sm" style={{ background: bg || "#FFFFFF", color: dark ? "#fff" : "#010101" }}>
       {blocks.length === 0 && (
         <p className="grid min-h-[360px] place-items-center px-6 text-center text-[15px] opacity-60">{t("Your page starts here. Add an image, text, photo grid, video or button from the panel.")}</p>
       )}

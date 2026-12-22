@@ -153,7 +153,7 @@ export default function MessagesPage() {
                   {open.status === "archived"
                     ? <button type="button" className={act} onClick={() => setStatus(open, "read")}><ArchiveRestore size={17} aria-hidden="true" />{t("Move to inbox")}</button>
                     : <button type="button" className={act} onClick={() => setStatus(open, "archived")}><Archive size={17} aria-hidden="true" />{t("Archive")}</button>}
-                  <button type="button" className={act + " ms-auto hover:!text-danger"} onClick={() => setToDelete(open)}><Trash2 size={17} aria-hidden="true" />{t("Delete")}</button>
+                  <button type="button" className={act + " ms-auto hover:!text-danger"} onClick={() => setToDelete(open)}><Trash2 size={17} aria-hidden="true" /><span className="max-sm:sr-only">{t("Delete")}</span></button>
                 </div>
                 <div className="flex-1 px-5 py-6 sm:px-8">
                   <h2 className="bidi break-words text-[24px] font-black leading-tight tracking-[-0.01em] sm:text-[28px]">{open.subject || t("(no subject)")}</h2>
