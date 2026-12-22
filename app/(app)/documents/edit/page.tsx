@@ -15,7 +15,10 @@ import {
   CURRENCIES, DOC_STATUS_LABEL, emptyItem, formTotals, fromRow, newForm, num, STATUSES, switchLang, toDocData, toRow, validateForm,
   type DocForm, type DocRow, type DocSettings, type DocStatus, type FormItem, type FormPart,
 } from "@/lib/documents/form";
+import { CLIENT_COLS, sameName, type Client } from "@/lib/documents/clients";
 import type { DocLang } from "@/lib/documents/types";
+
+const contactOf = (c: Client): DocForm["client"] => ({ name: c.name, contact: c.contact ?? "", phone: c.phone ?? "", email: c.email ?? "", address: c.address ?? "" });
 
 function Editor() {
   const supabase = createClient();
@@ -24,11 +27,13 @@ function Editor() {
   const { t, lang: uiLang } = useI18n();
   const params = useSearchParams();
   const id = params.get("id");
+  const forClient = params.get("client");
   const kind = params.get("kind") === "invoice" ? "invoice" : "quotation";
   const { profile } = useAuth();
   const allowed = profile?.role === "owner" || profile?.role === "finance";
 
   const [form, setForm] = useState<DocForm | null>(null);
+  const [clients, setClients] = useState<Client[]>([]);
   const [number, setNumber] = useState("");
   const [saved, setSaved] = useState("");
   const [settings, setSettings] = useState<DocSettings | null>(null);
@@ -43,9 +48,11 @@ function Editor() {
     let live = true;
     (async () => {
       try {
-        const s = await getDocSettings();
+        const [s, c] = await Promise.all([getDocSettings(), supabase.from("clients").select(CLIENT_COLS).order("name")]);
         if (!live) return;
+        const known = (c.data as Client[]) ?? [];
         setSettings(s);
+        setClients(known);
         if (id) {
           const { data, error } = await supabase.from("documents").select(DOC_COLS).eq("id", id).maybeSingle();
           if (!live) return;
@@ -56,13 +63,15 @@ function Editor() {
           setForm(f); setSaved(JSON.stringify(f)); setNumber(row.number);
         } else {
           const f = newForm(kind, document.documentElement.lang === "ar" ? "ar" : "en", Number(s.tax_rate));
+          const picked = known.find((x) => x.id === forClient);
+          if (picked) f.client = contactOf(picked);
           setForm(f); setSaved(JSON.stringify(f)); setNumber("");
         }
       } catch (e) { if (live) setProblem(e instanceof Error ? e.message : "Something went wrong."); }
     })();
     getLetterhead().then((b) => live && setSheet(b), (e) => { if (live) { setSheet(null); toast("error", e.message); } });
     return () => { live = false; };
-  }, [allowed, id, kind, supabase, toast]);
+  }, [allowed, id, kind, forClient, supabase, toast]);
 
   const dirty = !!form && JSON.stringify(form) !== saved;
   useEffect(() => {
@@ -72,6 +81,7 @@ function Editor() {
     return () => window.removeEventListener("beforeunload", h);
   }, [dirty]);
 
+  const savedName = useMemo(() => (saved ? (JSON.parse(saved) as DocForm).client.name : ""), [saved]);
   const invoice = (form?.kind ?? kind) === "invoice";
   const title = number || t(invoice ? "New invoice" : "New quotation");
   const data = useMemo(() => (form ? toDocData(form, number || "—", settings) : null), [form, number, settings]);
@@ -84,7 +94,17 @@ function Editor() {
     setForm((f) => (f ? { ...f, ...next } : f));
     if (clear.some((k) => errors[k])) setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !clear.includes(k))));
   };
-  const setClient = (k: keyof DocForm["client"], v: string) => change({ client: { ...form.client, [k]: v } }, k === "name" ? "client" : "");
+  const setClient = (k: keyof DocForm["client"], v: string) => change({ client: { ...form.client, [k]: v } });
+  // Choosing a saved client fills the boxes from their record; moving off them takes those details away again.
+  const setClientName = (name: string) => {
+    const hit = clients.find((c) => sameName(c.name, name));
+    const was = clients.find((c) => sameName(c.name, form.client.name));
+    const from = hit && contactOf(hit);
+    const old = was && contactOf(was);
+    const pick = (k: "contact" | "phone" | "email" | "address") => (!form.client[k].trim() || form.client[k] === old?.[k] ? from?.[k] ?? "" : form.client[k]);
+    change({ client: { name, contact: pick("contact"), phone: pick("phone"), email: pick("email"), address: pick("address") } }, "client");
+  };
+  const isNewClient = !!form.client.name.trim() && !clients.some((c) => sameName(c.name, form.client.name)) && !(id && sameName(form.client.name, savedName));
   const setItem = (i: number, next: Partial<FormItem>) => change({ items: form.items.map((x, n) => (n === i ? { ...x, ...next } : x)) }, ...Object.keys(next).map((k) => `item.${i}.${k}`));
   const setItems = (items: FormItem[]) => { change({ items: items.length ? items : [emptyItem()] }); setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !k.startsWith("item.")))); };
   const moveItem = (i: number, to: number) => { const next = [...form.items]; [next[i], next[to]] = [next[to], next[i]]; setItems(next); };
@@ -166,7 +186,10 @@ function Editor() {
 
             <Card title={t("Client")}>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label={t("Client name")} error={err("client")}><input dir={dir} value={form.client.name} onChange={(e) => setClient("name", e.target.value)} maxLength={160} className={cls("client")} /></Field>
+                <Field label={t("Client name")} error={err("client")} hint={t(isNewClient ? "New client. They are added to Clients when you save." : "Choose a saved client or write a new name.")}>
+                  <input dir={dir} list="saved-clients" autoComplete="off" value={form.client.name} onChange={(e) => setClientName(e.target.value)} maxLength={160} className={cls("client")} />
+                  <datalist id="saved-clients">{clients.map((c) => <option key={c.id} value={c.name}>{c.contact ?? ""}</option>)}</datalist>
+                </Field>
                 <Field label={t("Project")}><input dir={dir} value={form.project} onChange={(e) => change({ project: e.target.value })} maxLength={160} className={inp} /></Field>
                 <Field label={t("Contact person")}><input dir={dir} value={form.client.contact} onChange={(e) => setClient("contact", e.target.value)} maxLength={120} className={inp} /></Field>
                 <Field label={t("Address")}><input dir={dir} value={form.client.address} onChange={(e) => setClient("address", e.target.value)} maxLength={200} className={inp} /></Field>

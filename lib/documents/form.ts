@@ -31,7 +31,7 @@ export type DocForm = {
 
 export type DocRow = {
   id: string; kind: DocKind; number: string; lang: DocLang; status: DocStatus; issue_date: string; until_date: string;
-  client_name: string; currency: string; total: number; quotation_id: string | null; data: StoredData;
+  client_name: string; currency: string; total: number; quotation_id: string | null; client_id: string | null; data: StoredData;
 };
 type StoredData = Pick<DocForm, "client" | "project" | "items" | "discount" | "tax" | "taxRate" | "paid" | "schedule" | "terms" | "acceptance" | "reference">;
 
@@ -165,6 +165,7 @@ export function validateForm(f: DocForm): Record<string, string> {
   if (f.tax && (bad(f.taxRate) || num(f.taxRate) > 100)) e.taxRate = "Use a number from 0 to 100.";
   if (f.kind === "invoice" && bad(f.paid)) e.paid = "Use a number.";
   else if (f.kind === "invoice" && num(f.paid) > sums.total) e.paid = "This is more than the invoice total.";
+  else if (f.status === "paid" && sums.due > 0) e.paid = "A paid invoice needs the full amount. For part of it, keep the status on Sent to client.";
   if (f.schedule.length) {
     if (f.schedule.some((p) => !p.label.trim() || bad(p.percent))) e.schedule = "Every payment needs a description and a percentage.";
     else if (Math.abs(f.schedule.reduce((s, p) => s + num(p.percent), 0) - 100) > 0.001) e.schedule = "The percentages must add up to 100.";
@@ -176,7 +177,7 @@ export function toRow(f: DocForm) {
   const { client, project, items, discount, tax, taxRate, paid, schedule, terms, acceptance, reference } = f;
   return {
     kind: f.kind, lang: f.lang, status: f.status, issue_date: f.issueDate, until_date: f.untilDate,
-    client_name: client.name.trim(), currency: f.currency, total: formTotals(f).total,
+    client_name: client.name.trim(), currency: f.currency, total: formTotals(f).total, paid: f.kind === "invoice" ? formTotals(f).paid : 0,
     data: { client, project, items: filledItems({ ...f, items }), discount, tax, taxRate, paid, schedule, terms, acceptance, reference },
   };
 }

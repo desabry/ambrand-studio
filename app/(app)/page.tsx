@@ -9,6 +9,7 @@ import { useI18n } from "@/components/admin/i18n";
 import { Thumb } from "@/components/admin/MediaPicker";
 import { Segmented, StatusPill } from "@/components/admin/ui";
 import type { Status } from "@/lib/projects";
+import { SalesPanel } from "@/components/documents/SalesPanel";
 import { Shell } from "@/components/admin/Shell";
 import { ViewsChart, type DayPoint } from "@/components/admin/ViewsChart";
 
@@ -85,6 +86,7 @@ export default function OverviewPage() {
   const [activity, setActivity] = useState<Activity[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [work, setWork] = useState<Work[] | null>(null);
+  const [refreshes, setRefreshes] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [greeting, setGreeting] = useState("Good morning, {name}");
@@ -127,6 +129,7 @@ export default function OverviewPage() {
   const waiting = messages.filter((m) => m.status === "new").slice(0, 3);
   const rangeLabel = (r: number) => (r === 7 ? t("7 days") : t("{n} days", { n: r }));
 
+  if (profile?.role === "finance") return <Shell title={t("Overview")}><div className="mx-auto max-w-[1320px]"><SalesPanel /></div></Shell>;
   if (!isOwner) {
     return (
       <Shell title={t("Overview")}>
@@ -147,7 +150,7 @@ export default function OverviewPage() {
           </div>
           <div className="flex items-center gap-1">
             <Segmented label={t("Date range")} value={days} onChange={setDays} options={RANGES.map((r) => ({ value: r, label: rangeLabel(r) }))} />
-            <button type="button" onClick={load} aria-label={t("Refresh")} title={t("Refresh")} className="grid h-11 w-11 place-items-center rounded-xl text-muted hover:bg-panel hover:text-ink">
+            <button type="button" onClick={() => { load(); setRefreshes((n) => n + 1); }} aria-label={t("Refresh")} title={t("Refresh")} className="grid h-11 w-11 place-items-center rounded-xl text-muted hover:bg-panel hover:text-ink">
               <RefreshCw size={18} strokeWidth={1.9} className={loading ? "animate-spin" : ""} />
             </button>
           </div>
@@ -197,6 +200,8 @@ export default function OverviewPage() {
             )}
           </section>
         </div>
+
+        <SalesPanel key={refreshes} />
 
         <Panel
           title={t("Recent work")}

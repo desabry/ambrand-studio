@@ -4,7 +4,7 @@ import type { DocData } from "./types";
 
 export const STATIONERY_BUCKET = "stationery";
 export const LETTERHEAD_PATH = "letterhead.pdf";
-export const DOC_COLS = "id,kind,number,lang,status,issue_date,until_date,client_name,currency,total,quotation_id,data";
+export const DOC_COLS = "id,kind,number,lang,status,issue_date,until_date,client_name,currency,total,quotation_id,client_id,data";
 
 let letterhead: Promise<ArrayBuffer | null> | null = null;
 /** The official letterhead from private storage, or null when none is uploaded yet. */

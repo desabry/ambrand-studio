@@ -478,6 +478,23 @@ export const AR: Record<string, string> = {
   "Name this service.": "اكتب اسم الخدمة.", "Use a number above 0.": "اكتب رقمًا أكبر من 0.", "Use a number.": "اكتب رقمًا.", "The discount is more than the subtotal.": "الخصم أكبر من المجموع.",
   "This is more than the invoice total.": "المبلغ أكبر من إجمالي الفاتورة.", "Every payment needs a description and a percentage.": "كل دفعة تحتاج إلى وصف ونسبة.", "The percentages must add up to 100.": "يجب أن يكون مجموع النسب 100.",
   "The letterhead must be a PDF under 5 MB.": "يجب أن يكون الورق الرسمي ملف PDF أقل من 5 ميجابايت.", "This file isn't a PDF we can read.": "تعذّرت قراءة هذا الملف كملف PDF.", "The letterhead must be A4, portrait.": "يجب أن يكون الورق الرسمي بمقاس A4 طولي.",
+  // Clients and sales figures
+  Clients: "العملاء", "New client": "عميل جديد", Active: "نشط", Prospect: "محتمل", Prospects: "محتملون", "Type of client": "نوع العميل", Contact: "التواصل", Sales: "المبيعات", Notes: "ملاحظات",
+  "A client with this name already exists.": "يوجد عميل مسجل بهذا الاسم.", "Check this email address.": "راجع عنوان البريد الإلكتروني.", "Client saved.": "تم حفظ العميل.", "Client deleted.": "تم حذف العميل.",
+  "Clients are open to the studio owner and finance.": "صفحة العملاء متاحة لمالك الاستوديو والمالية فقط.", "No sales yet": "لا توجد مبيعات بعد", "Left to pay": "المتبقي",
+  "Search clients": "البحث في العملاء", "Name, phone or email": "الاسم أو الهاتف أو البريد",
+  "A client is active once they have an invoice. New names on quotations and invoices are added here by themselves.": "يصبح العميل نشطًا عندما تكون له فاتورة. الأسماء الجديدة في عروض الأسعار والفواتير تُضاف هنا تلقائيًا.",
+  "No clients yet": "لا يوجد عملاء بعد", "Add your first client, or write a quotation and the client is added for you.": "أضف أول عميل، أو اكتب عرض سعر وسيُضاف العميل تلقائيًا.", "No clients match this filter.": "لا يوجد عملاء يطابقون هذا البحث.",
+  "New quotation for {x}": "عرض سعر جديد إلى {x}", "Client or company name": "اسم العميل أو الشركة", "Second phone": "هاتف آخر", "Line of business": "النشاط التجاري", "Only the owner and finance see these.": "يراها المالك والمالية فقط.",
+  "Nothing for this client yet.": "لا يوجد شيء لهذا العميل بعد.", "Save client": "حفظ العميل", "Delete this client?": "حذف هذا العميل؟", "Delete client": "حذف العميل",
+  "{x} is removed from the client list for good. Their quotations and invoices stay.": "سيُحذف {x} نهائيًا من قائمة العملاء، وتبقى عروض الأسعار والفواتير الخاصة به.",
+  "Quotations waiting for an answer: {n}": "عروض أسعار في انتظار الرد: {n}", "All documents": "كل المستندات", "Couldn't load the sales figures. Check your connection and try again.": "تعذّر تحميل أرقام المبيعات. تحقق من الاتصال وحاول مرة أخرى.",
+  "The figures start with your first invoice that is marked as sent or paid.": "تبدأ الأرقام مع أول فاتورة حالتها «أُرسل للعميل» أو «مدفوعة».",
+  "Sales in {y}": "مبيعات {y}", "VAT included": "شاملة الضريبة", "Received of that": "المحصّل منها", "{n}% of sales": "{n}% من المبيعات", "Left to collect": "المتبقي للتحصيل",
+  "Unpaid invoices: {n}": "فواتير لم تُسدد: {n}", "Late invoices: {n}": "فواتير متأخرة: {n}", "Late invoices": "الفواتير المتأخرة", "No invoice is past its due date.": "لا توجد فواتير تجاوزت تاريخ الاستحقاق.", "Days late: {n}": "أيام التأخير: {n}",
+  "Last 6 months": "آخر 6 أشهر", Invoiced: "المبيعات", Received: "المحصّل", "Highest month": "أعلى شهر", Month: "الشهر",
+  "New client. They are added to Clients when you save.": "عميل جديد، وسيُضاف إلى صفحة العملاء عند الحفظ.", "Choose a saved client or write a new name.": "اختر عميلًا مسجلًا أو اكتب اسمًا جديدًا.",
+  "A paid invoice needs the full amount. For part of it, keep the status on Sent to client.": "الفاتورة المدفوعة يجب أن يكون مبلغها كاملًا. إذا استلمت جزءًا منه، اترك الحالة «أُرسل للعميل».",
 };
 
 type Vars = Record<string, string | number>;

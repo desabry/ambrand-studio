@@ -67,7 +67,7 @@ export default function DocumentsPage() {
       const fresh = newForm(r.kind, r.lang, 0);
       form = { ...fromRow(r), status: "draft", issueDate: fresh.issueDate, untilDate: fresh.untilDate, paid: "", reference: "" };
     }
-    const { data, error } = await supabase.from("documents").insert({ ...toRow(form), quotation_id: as === "invoice" ? r.id : null }).select("id,number").single();
+    const { data, error } = await supabase.from("documents").insert({ ...toRow(form), quotation_id: as === "invoice" ? r.id : null, client_id: r.client_id }).select("id,number").single();
     setBusyId(null);
     if (error) { toast("error", error.message); return; }
     toast("ok", t("{x} created as a draft.", { x: data.number }));
