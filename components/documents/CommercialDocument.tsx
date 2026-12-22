@@ -46,8 +46,8 @@ export function registerDocumentFonts(base: string) {
 
 /** Type sizes in points. Arabic runs half a point larger: Tajawal looks smaller than Stara at the same size. */
 const SIZES = {
-  en: { title: 28, total: 14, strong: 8.5, body: 8, meta: 7.5, small: 7, page: 6.5 },
-  ar: { title: 30, total: 14, strong: 9, body: 8.5, meta: 8, small: 7.5, page: 7 },
+  en: { title: 17, total: 14, strong: 8.5, body: 8, meta: 7.5, small: 7, page: 6.5 },
+  ar: { title: 18, total: 14, strong: 9, body: 8.5, meta: 8, small: 7.5, page: 7 },
 } as const;
 
 export function makeStyles(lang: DocLang) {
