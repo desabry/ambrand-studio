@@ -373,14 +373,7 @@ window.AMBRAND_I18N = {
   "ag.explore": "Explore",
   "nav.more": "More",
   "wk.projects": "Projects",
-  "ab.profile": "Read our company profile",
-  "mm.studio": "Studio",
-  "mm.know": "Get to know us",
-  "mm.clients": "For clients",
-  "mm.allwork": "All projects",
-  "mm.alllogos": "All logos",
-  "mm.latest": "Featured project",
-  "mm.start.text": "Tell us about your brand and we will plan the next step together."
+  "ab.profile": "Read our company profile"
  },
  "ar": {
   "nav.home": "الرئيسية",
@@ -755,13 +748,6 @@ window.AMBRAND_I18N = {
   "ag.explore": "استكشف",
   "nav.more": "المزيد",
   "wk.projects": "المشاريع",
-  "ab.profile": "اقرأ بروفايل الشركة",
-  "mm.studio": "الاستوديو",
-  "mm.know": "اعرفنا أكتر",
-  "mm.clients": "للعملاء",
-  "mm.allwork": "كل المشاريع",
-  "mm.alllogos": "كل الشعارات",
-  "mm.latest": "مشروع مميز",
-  "mm.start.text": "احكيلنا عن علامتك ونرتب الخطوة الجاية سوا."
+  "ab.profile": "اقرأ بروفايل الشركة"
  }
 };
