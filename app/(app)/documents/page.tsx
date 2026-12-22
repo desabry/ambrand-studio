@@ -74,7 +74,7 @@ export default function DocumentsPage() {
     let form = instalment == null ? invoiceFrom(r) : instalmentInvoice(r, instalment);
     if (as === "copy") {
       const fresh = newForm(r.kind, r.lang, 0);
-      form = { ...fromRow(r), status: "draft", issueDate: fresh.issueDate, untilDate: fresh.untilDate, paid: "", reference: "", instalment: undefined, contract: undefined };
+      form = { ...fromRow(r), status: "draft", issueDate: fresh.issueDate, untilDate: fresh.untilDate, paid: "", reference: "", instalment: undefined };
     }
     const { data, error } = await supabase.from("documents").insert({ ...toRow(form), quotation_id: as === "invoice" ? r.id : null, client_id: r.client_id }).select("id,number").single();
     setBusyId(null);

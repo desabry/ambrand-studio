@@ -1,5 +1,5 @@
 /** The tables that keep working without a connection, and the few queries the dashboard asks of them. */
-export const TABLES = ["clients", "client_projects", "documents", "document_payments", "leads", "project_tasks", "expenses", "document_messages"] as const;
+export const TABLES = ["clients", "client_projects", "documents", "document_payments", "leads", "project_tasks", "expenses", "document_messages", "contracts"] as const;
 export type Table = (typeof TABLES)[number];
 export const isTable = (s: string): s is Table => (TABLES as readonly string[]).includes(s);
 
@@ -19,7 +19,7 @@ export const same = (a: unknown, b: unknown): boolean => {
   return ka.length === kb.length && ka.every((k) => k in b && same((a as Row)[k], (b as Row)[k]));
 };
 
-export const labelOf = (t: Table, r: Row) => String((t === "documents" ? r.number || r.client_name : t === "document_payments" ? r.number : r.title ?? r.name) ?? "");
+export const labelOf = (t: Table, r: Row) => String((t === "documents" ? r.number || r.client_name : t === "document_payments" ? r.number : t === "contracts" ? r.number || r.party_name : r.title ?? r.name) ?? "");
 
 const DOC_CONTENT = ["lang", "issue_date", "client_name", "currency", "total"];
 /** Splits a saved row into the fields the database compares one by one (see sync_view in stage 21). */
@@ -63,6 +63,7 @@ const NEW_ROW: Record<Table, Record<string, unknown>> = {
   project_tasks: { kind: "task", member_id: null, due_date: null, done: false },
   expenses: { currency: "EGP", category: "other", method: null, project_id: null, note: null },
   document_messages: {},
+  contracts: { number: "", status: "draft", start_date: null, end_date: null, amount: 0, currency: "EGP", client_id: null, data: {} },
 };
 export const newRow = (t: Table, body: Record<string, unknown>): Row => ({ ...NEW_ROW[t], created_at: new Date().toISOString(), ...body }) as unknown as Row;
 
@@ -101,6 +102,7 @@ export const LINKS: { from: Table; field: string; to: Table; goes?: true }[] = [
   { from: "documents", field: "client_id", to: "clients" },
   { from: "client_projects", field: "client_id", to: "clients" },
   { from: "leads", field: "client_id", to: "clients" },
+  { from: "contracts", field: "client_id", to: "clients" },
   { from: "documents", field: "quotation_id", to: "documents" },
   { from: "client_projects", field: "quotation_id", to: "documents" },
   { from: "document_payments", field: "document_id", to: "documents", goes: true },

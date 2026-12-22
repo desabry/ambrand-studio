@@ -1,4 +1,3 @@
-import type { ContractForm } from "./contract";
 import type { DocData, DocKind, DocLang } from "./types";
 import { docTotals, splitTotal } from "./totals";
 
@@ -30,8 +29,6 @@ export type DocForm = {
   schedule: FormPart[]; terms: string; acceptance: boolean;
   /** Set on an invoice for one payment of its quotation: that payment's place in the schedule. */
   instalment?: number;
-  /** Set on a quotation once its contract is saved. */
-  contract?: ContractForm;
 };
 
 export type DocRow = {
@@ -39,9 +36,9 @@ export type DocRow = {
   client_name: string; currency: string; total: number; quotation_id: string | null; client_id: string | null; data: StoredData;
   _pending?: boolean; // saved on this device, not sent yet
 };
-type StoredData = Pick<DocForm, "client" | "project" | "items" | "discount" | "tax" | "taxRate" | "paid" | "schedule" | "terms" | "acceptance" | "reference" | "instalment" | "contract">;
+type StoredData = Pick<DocForm, "client" | "project" | "items" | "discount" | "tax" | "taxRate" | "paid" | "schedule" | "terms" | "acceptance" | "reference" | "instalment">;
 
-export type DocSettings = { account_name: string | null; bank: string | null; account_number: string | null; instapay: string | null; tax_number: string | null; tax_rate: number; contract_ar: string | null; contract_en: string | null };
+export type DocSettings = { account_name: string | null; bank: string | null; account_number: string | null; instapay: string | null; tax_number: string | null; tax_rate: number; contract_texts: Record<string, string> };
 
 const DEFAULTS: Record<DocLang, { schedule: FormPart[]; quotation: string; invoice: string }> = {
   ar: {
@@ -181,11 +178,11 @@ export function validateForm(f: DocForm): Record<string, string> {
 }
 
 export function toRow(f: DocForm) {
-  const { client, project, items, discount, tax, taxRate, paid, schedule, terms, acceptance, reference, instalment, contract } = f;
+  const { client, project, items, discount, tax, taxRate, paid, schedule, terms, acceptance, reference, instalment } = f;
   return {
     kind: f.kind, lang: f.lang, status: f.status, issue_date: f.issueDate, until_date: f.untilDate,
     client_name: client.name.trim(), currency: f.currency, total: formTotals(f).total, paid: f.kind === "invoice" ? formTotals(f).paid : 0,
-    data: { client, project, items: filledItems({ ...f, items }), discount, tax, taxRate, paid, schedule, terms, acceptance, reference, ...(instalment == null ? {} : { instalment }), ...(contract ? { contract } : {}) },
+    data: { client, project, items: filledItems({ ...f, items }), discount, tax, taxRate, paid, schedule, terms, acceptance, reference, ...(instalment == null ? {} : { instalment }) },
   };
 }
 
@@ -202,7 +199,7 @@ export function fromRow(r: DocRow): DocForm {
 export function invoiceFrom(r: DocRow): DocForm {
   const f = fromRow(r);
   const fresh = newForm("invoice", r.lang, 0);
-  return { ...f, kind: "invoice", status: "draft", issueDate: fresh.issueDate, untilDate: fresh.untilDate, reference: r.number, schedule: [], terms: fresh.terms, acceptance: false, paid: "", contract: undefined };
+  return { ...f, kind: "invoice", status: "draft", issueDate: fresh.issueDate, untilDate: fresh.untilDate, reference: r.number, schedule: [], terms: fresh.terms, acceptance: false, paid: "" };
 }
 
 const PART_TEXT = {

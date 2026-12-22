@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { buildPdf } from "@/lib/documents/client";
-import type { ContractData } from "@/lib/documents/contract";
+import type { ContractData } from "@/lib/documents/contracts";
 import type { DocData } from "@/lib/documents/types";
 import { useI18n } from "@/components/admin/i18n";
 import { BASE } from "@/lib/site";

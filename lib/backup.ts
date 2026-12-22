@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/client";
 
 /** In the order they go back: a record comes after the ones it points at. Accounts are never restored from a file. */
 const RESTORED = ["clients", "projects", "packages", "team_members", "testimonials", "faqs", "logo_items", "logos", "company_profile", "site_content", "messages", "articles", "invoices",
-  "documents", "document_payments", "client_projects", "project_tasks", "expenses", "leads", "document_messages", "document_settings"] as const;
+  "documents", "document_payments", "client_projects", "project_tasks", "expenses", "leads", "contracts", "document_messages", "document_settings"] as const;
 type Table = (typeof RESTORED)[number];
 type Row = Record<string, unknown>;
 export type Backup = Partial<Record<Table, Row[]>> & { exported_at: string };
@@ -14,6 +14,7 @@ export const BACKUP_GROUPS: { label: string; tables: Table[] }[] = [
   { label: "Client projects and tasks", tables: ["client_projects", "project_tasks"] },
   { label: "Expenses", tables: ["expenses"] },
   { label: "Leads", tables: ["leads"] },
+  { label: "Contracts", tables: ["contracts"] },
   { label: "Messages", tables: ["messages"] },
   { label: "Website content", tables: ["projects", "packages", "team_members", "testimonials", "faqs", "logo_items", "logos", "company_profile", "site_content", "articles"] },
 ];

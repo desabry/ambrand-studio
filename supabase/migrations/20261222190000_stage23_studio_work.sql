@@ -1,4 +1,4 @@
--- Stage 23: leads, expenses and profit, tasks and revision rounds, a log of what was sent, the contract text,
+-- Stage 23: leads, expenses and profit, tasks and revision rounds, a log of what was sent, contracts,
 -- and work access for designers without any money or private notes.
 
 -- 1. Leads: people who asked and haven't bought yet ---------------------------
@@ -70,14 +70,59 @@ create table if not exists public.document_messages (
 );
 create index if not exists document_messages_document_idx on public.document_messages (document_id);
 
--- 5. The studio's own contract text. Empty: the text that comes with the dashboard.
-alter table public.document_settings add column if not exists contract_ar text check (char_length(contract_ar) <= 20000);
-alter table public.document_settings add column if not exists contract_en text check (char_length(contract_en) <= 20000);
+-- 5. Contracts with clients and with the people who work for the studio ----------
+-- Each stands on its own: it may start from a quotation, but keeps its own copy of the details.
+create table if not exists public.contracts (
+  id uuid primary key default gen_random_uuid(),
+  number text not null default '',
+  template text not null check (template in ('service', 'retainer', 'client_nda', 'handover', 'employment', 'freelance', 'training', 'staff_nda')),
+  lang text not null default 'ar' check (lang in ('ar', 'en')),
+  status text not null default 'draft' check (status in ('draft', 'sent', 'signed', 'ended')),
+  party_name text not null check (char_length(btrim(party_name)) between 1 and 160),
+  contract_date date not null default (now() at time zone 'Africa/Cairo')::date,
+  start_date date,
+  end_date date,
+  amount numeric(14, 2) not null default 0 check (amount >= 0),
+  currency text not null default 'EGP' check (char_length(currency) between 2 and 8),
+  client_id uuid references public.clients (id) on delete set null,
+  data jsonb not null default '{}'::jsonb check (jsonb_typeof(data) = 'object' and pg_column_size(data) < 200000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (end_date is null or start_date is null or end_date >= start_date)
+);
+create unique index if not exists contracts_number_idx on public.contracts (number);
+create index if not exists contracts_client_idx on public.contracts (client_id) where client_id is not null;
+-- The studio's own wording, by template and language. Nothing here: the wording that comes with the dashboard.
+alter table public.document_settings add column if not exists contract_texts jsonb not null default '{}'::jsonb check (jsonb_typeof(contract_texts) = 'object' and pg_column_size(contract_texts) < 400000);
+
+-- Numbers: CT-2026-0001, from the same counters as quotations and invoices.
+create or replace function public.contracts_before_write()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+declare
+  y int := extract(year from now() at time zone 'Africa/Cairo')::int;
+  n int;
+begin
+  if tg_op = 'INSERT' and coalesce(current_setting('ambrand.restore', true), '') = '1' and new.number <> '' then return new; end if; -- a restored copy keeps its number
+  if tg_op = 'INSERT' then
+    insert into public.document_counters as c (kind, year, last) values ('contract', y, 1)
+    on conflict (kind, year) do update set last = c.last + 1
+    returning last into n;
+    new.number := 'CT-' || y || '-' || lpad(n::text, greatest(4, char_length(n::text)), '0');
+  else
+    new.number := old.number;
+    new.updated_at := now();
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function public.contracts_before_write() from public, anon, authenticated;
+create trigger contracts_before_write before insert or update on public.contracts for each row execute function public.contracts_before_write();
 
 do $$
 declare t text;
 begin
-  foreach t in array array['leads', 'project_tasks', 'expenses', 'document_messages'] loop
+  foreach t in array array['leads', 'project_tasks', 'expenses', 'document_messages', 'contracts'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
     execute format('grant select, insert, update, delete on public.%I to authenticated', t);
@@ -157,11 +202,11 @@ $$;
 
 -- 7. The sync and the Google Sheet know the new records ---------------------------
 alter table public.sync_conflicts drop constraint if exists sync_conflicts_entity_check;
-alter table public.sync_conflicts add constraint sync_conflicts_entity_check check (entity in ('clients', 'client_projects', 'documents', 'leads', 'expenses', 'project_tasks'));
+alter table public.sync_conflicts add constraint sync_conflicts_entity_check check (entity in ('clients', 'client_projects', 'documents', 'leads', 'expenses', 'project_tasks', 'contracts'));
 
 create or replace function public.sync_label(p_entity text, r jsonb)
 returns text language sql immutable set search_path = ''
-as $$ select coalesce(case when p_entity = 'documents' then r ->> 'number' when p_entity in ('clients', 'leads') then r ->> 'name' else r ->> 'title' end, '') $$;
+as $$ select coalesce(case when p_entity in ('documents', 'contracts') then r ->> 'number' when p_entity in ('clients', 'leads') then r ->> 'name' else r ->> 'title' end, '') $$;
 
 create or replace function public.sync_log_change()
 returns trigger language plpgsql security definer set search_path = ''
@@ -183,10 +228,10 @@ begin
   end if;
   o := public.sync_view(tg_table_name, to_jsonb(old));
   for f in select k from jsonb_object_keys(n) k
-    where k not in ('updated_at', 'done_at', 'data', 'client_id', 'lang', 'issue_date', 'client_name', 'currency', 'total', 'quotation_id') and n -> k is distinct from o -> k
+    where (k <> 'data' or tg_table_name = 'contracts') and k not in ('updated_at', 'done_at', 'client_id', 'lang', 'issue_date', 'client_name', 'currency', 'total', 'quotation_id') and n -> k is distinct from o -> k
   loop
     insert into public.sync_log (source, entity, row_id, label, field, value)
-    values (src, tg_table_name, new.id, public.sync_label(tg_table_name, n), f, case when f = 'content' then n -> 'total' else n -> f end);
+    values (src, tg_table_name, new.id, public.sync_label(tg_table_name, n), f, case when f = 'content' then n -> 'total' when f <> 'data' then n -> f end);
   end loop;
   return null;
 end;
@@ -224,6 +269,7 @@ begin
      or (p_entity = 'client_projects' and p_field in ('title', 'client_id', 'stage', 'progress', 'due_date', 'team', 'files_url', 'notes', 'quotation_id', 'revisions_included'))
      or (p_entity = 'leads' and p_field in ('name', 'contact', 'phone', 'email', 'source', 'need', 'value', 'currency', 'stage', 'follow_on', 'lost_reason', 'notes', 'client_id'))
      or (p_entity = 'expenses' and p_field in ('title', 'amount', 'currency', 'spent_on', 'category', 'method', 'project_id', 'note'))
+     or (p_entity = 'contracts' and p_field in ('template', 'lang', 'status', 'party_name', 'contract_date', 'start_date', 'end_date', 'amount', 'currency', 'client_id', 'data'))
      or (p_entity = 'project_tasks' and p_field in ('kind', 'title', 'member_id', 'due_date', 'done')) then
     execute format('update public.%1$I set %2$I = (jsonb_populate_record(null::public.%1$I, jsonb_build_object(%2$L, $1))).%2$I where id = $2', p_entity, p_field)
       using p_value, p_id;
@@ -244,7 +290,7 @@ begin
   if p_entity = 'clients' then select to_jsonb(x) into r from public.clients x where id = p_id for update;
   elsif p_entity = 'client_projects' then select to_jsonb(x) into r from public.client_projects x where id = p_id for update;
   elsif p_entity = 'documents' then select to_jsonb(x) into r from public.documents x where id = p_id for update;
-  elsif p_entity in ('leads', 'expenses', 'project_tasks') then execute format('select to_jsonb(x) from public.%I x where id = $1 for update', p_entity) into r using p_id;
+  elsif p_entity in ('leads', 'expenses', 'project_tasks', 'contracts') then execute format('select to_jsonb(x) from public.%I x where id = $1 for update', p_entity) into r using p_id;
   else raise exception 'invalid';
   end if;
   if r is null then raise exception 'gone'; end if;
@@ -294,12 +340,14 @@ begin
     if not exists (select 1 from public.documents where id = p.document_id) then raise exception 'gone'; end if;
     insert into public.document_payments (id, document_id, amount, paid_on, method, note)
     values (p.id, p.document_id, p.amount, p.paid_on, p.method, p.note);
-  elsif p_entity in ('leads', 'expenses', 'project_tasks', 'document_messages') then
+  elsif p_entity in ('leads', 'expenses', 'project_tasks', 'document_messages', 'contracts') then
+    if p_entity = 'contracts' and exists (select 1 from public.contracts where id = (p_row ->> 'id')::uuid) then return; end if; -- sent twice: don't use up a number
     if p_entity in ('project_tasks', 'document_messages') and not exists (select 1 from public.client_projects where id = (p_row ->> 'project_id')::uuid
         union all select 1 from public.documents where id = (p_row ->> 'document_id')::uuid) then raise exception 'gone'; end if;
     select string_agg(format('%I', k), ', ') into cols from jsonb_object_keys(jsonb_strip_nulls(p_row)) k
     where k in ('id', 'name', 'contact', 'phone', 'email', 'source', 'need', 'value', 'currency', 'stage', 'follow_on', 'lost_reason', 'notes', 'client_id', 'message_id',
-                'title', 'amount', 'spent_on', 'category', 'method', 'project_id', 'note', 'kind', 'member_id', 'due_date', 'done', 'document_id', 'channel')
+                'title', 'amount', 'spent_on', 'category', 'method', 'project_id', 'note', 'kind', 'member_id', 'due_date', 'done', 'document_id', 'channel',
+                'template', 'lang', 'status', 'party_name', 'contract_date', 'start_date', 'end_date', 'data')
       and exists (select 1 from pg_catalog.pg_attribute a where a.attrelid = format('public.%I', p_entity)::regclass and a.attname::text = k and not a.attisdropped);
     execute format('insert into public.%1$I (%2$s) select %2$s from jsonb_populate_record(null::public.%1$I, $1) on conflict (id) do nothing', p_entity, cols) using p_row;
   else raise exception 'invalid';
@@ -326,7 +374,7 @@ begin
         if c ->> 'entity' = 'clients' then delete from public.clients where id = (c ->> 'id')::uuid;
         elsif c ->> 'entity' = 'client_projects' then delete from public.client_projects where id = (c ->> 'id')::uuid;
         elsif c ->> 'entity' = 'documents' then delete from public.documents where id = (c ->> 'id')::uuid;
-        elsif c ->> 'entity' in ('leads', 'expenses', 'project_tasks') then execute format('delete from public.%I where id = $1', c ->> 'entity') using (c ->> 'id')::uuid;
+        elsif c ->> 'entity' in ('leads', 'expenses', 'project_tasks', 'contracts') then execute format('delete from public.%I where id = $1', c ->> 'entity') using (c ->> 'id')::uuid;
         elsif c ->> 'entity' = 'document_payments' then delete from public.document_payments where id = (c ->> 'id')::uuid;
         else raise exception 'invalid';
         end if;
@@ -385,6 +433,7 @@ end;
 $$;
 
 create trigger sync_log_change after insert or update or delete on public.leads for each row execute function public.sync_log_change();
+create trigger sync_log_change after insert or update or delete on public.contracts for each row execute function public.sync_log_change();
 create trigger sync_log_change after insert or update or delete on public.expenses for each row execute function public.sync_log_change();
 create trigger sync_log_change after insert or update or delete on public.project_tasks for each row execute function public.sync_log_change();
 
@@ -415,7 +464,7 @@ returns jsonb language plpgsql stable security definer set search_path = ''
 as $$
 declare t text; r jsonb; res jsonb := jsonb_build_object('exported_at', now());
 begin
-  foreach t in array array['clients', 'documents', 'document_payments', 'client_projects', 'project_tasks', 'expenses', 'leads', 'document_messages', 'member_accounts', 'document_settings', 'projects', 'packages', 'team_members', 'testimonials', 'faqs',
+  foreach t in array array['clients', 'documents', 'document_payments', 'client_projects', 'project_tasks', 'expenses', 'leads', 'contracts', 'document_messages', 'member_accounts', 'document_settings', 'projects', 'packages', 'team_members', 'testimonials', 'faqs',
     'logo_items', 'logos', 'company_profile', 'site_content', 'messages', 'articles', 'invoices', 'profiles'] loop
     execute format('select coalesce(jsonb_agg(to_jsonb(x)), ''[]''::jsonb) from public.%I x', t) into r;
     res := res || jsonb_build_object(t, r);
@@ -437,7 +486,7 @@ begin
     where d.kind = 'invoice' and d.paid > 0 and not exists (select 1 from public.document_payments p where p.document_id = d.id);
     insert into public.document_counters as c (kind, year, last)
     select x.kind, (regexp_match(x.number, '^[A-Z]+-(\d{4})-\d+$'))[1]::int as y, max((regexp_match(x.number, '^[A-Z]+-\d{4}-(\d{1,9})$'))[1]::int)
-    from (select kind, number from public.documents union all select 'project', number from public.client_projects union all select 'receipt', number from public.document_payments) x
+    from (select kind, number from public.documents union all select 'project', number from public.client_projects union all select 'receipt', number from public.document_payments union all select 'contract', number from public.contracts) x
     where x.number ~ '^[A-Z]+-\d{4}-\d{1,9}$' group by 1, 2
     on conflict (kind, year) do update set last = greatest(c.last, excluded.last);
     return jsonb_build_object('added', 0, 'failed', 0);
@@ -446,10 +495,10 @@ begin
     r := p_rows -> 0;
     update public.document_settings set account_name = coalesce(account_name, r ->> 'account_name'), bank = coalesce(bank, r ->> 'bank'),
       account_number = coalesce(account_number, r ->> 'account_number'), instapay = coalesce(instapay, r ->> 'instapay'), tax_number = coalesce(tax_number, r ->> 'tax_number'),
-      contract_ar = coalesce(contract_ar, r ->> 'contract_ar'), contract_en = coalesce(contract_en, r ->> 'contract_en') where id;
+      contract_texts = coalesce(nullif(r -> 'contract_texts', 'null'::jsonb), '{}'::jsonb) || contract_texts where id;
     return jsonb_build_object('added', 0, 'failed', 0);
   end if;
-  if p_table not in ('clients', 'documents', 'document_payments', 'client_projects', 'project_tasks', 'expenses', 'leads', 'document_messages', 'projects', 'packages', 'team_members', 'testimonials', 'faqs',
+  if p_table not in ('clients', 'documents', 'document_payments', 'client_projects', 'project_tasks', 'expenses', 'leads', 'contracts', 'document_messages', 'projects', 'packages', 'team_members', 'testimonials', 'faqs',
     'logo_items', 'logos', 'company_profile', 'site_content', 'messages', 'articles', 'invoices') or jsonb_typeof(p_rows) <> 'array' then raise exception 'invalid'; end if;
   perform set_config('ambrand.restore', '1', true);
   for r in select value from jsonb_array_elements(p_rows) loop

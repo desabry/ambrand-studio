@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowDown, ArrowLeft, ArrowUp, Download, FileSignature, KanbanSquare, Plus, Send, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Download, KanbanSquare, Plus, Send, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/admin/auth";
 import { useI18n } from "@/components/admin/i18n";
@@ -293,10 +293,9 @@ function Editor() {
             {!invoice && id && (
               <Card title={t("After the client agrees")}>
                 <div className="flex flex-wrap gap-2">
-                  <Link href={`/documents/contract/?id=${id}`} className={next}><FileSignature size={17} aria-hidden="true" />{t(savedForm?.contract ? "Open the contract" : "Write the contract")}</Link>
                   <Link href={`/work/?quote=${id}`} className={next}><KanbanSquare size={17} aria-hidden="true" />{t("Open its project")}</Link>
                 </div>
-                <p className="mt-3 text-[14px] text-muted">{t("The contract and the project start from the saved quotation.")}</p>
+                <p className="mt-3 text-[14px] text-muted">{t("The project starts from the saved quotation. Contracts have their own page.")}</p>
               </Card>
             )}
             <button type="submit" className="sr-only" tabIndex={-1}>{t("Save")}</button>

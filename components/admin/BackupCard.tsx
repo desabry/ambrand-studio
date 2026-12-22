@@ -49,7 +49,7 @@ export function BackupCard() {
 
   const late = weekly?.last_backup_at && Date.now() - Date.parse(weekly.last_backup_at) > 9 * 864e5;
   return (
-    <Card id="backup" title={t("Backup")} description={t("One file with your clients, quotations, invoices, payments, expenses, leads, client projects, messages and website content. It holds private details, so keep it somewhere safe. Pictures and the letterhead aren't in it.")}>
+    <Card id="backup" title={t("Backup")} description={t("One file with your clients, quotations, invoices, payments, contracts, expenses, leads, client projects, messages and website content. It holds private details, so keep it somewhere safe. Pictures and the letterhead aren't in it.")}>
       <div className="flex flex-wrap gap-2">
         <Button variant="dark" disabled={!!busy} onClick={download}><Download size={17} aria-hidden="true" />{busy === "download" ? t("Preparing…") : t("Download a copy")}</Button>
         <Button disabled={!!busy} onClick={() => file.current?.click()}><RotateCcw size={17} aria-hidden="true" />{t("Restore from a copy")}</Button>

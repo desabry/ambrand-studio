@@ -12,6 +12,7 @@ import { useI18n } from "./i18n";
 
 type Doc = { id: string; kind: string; status: string; number: string; client_name: string; currency: string; total: number; paid: number; until_date: string };
 type Project = { id: string; number: string; title: string; stage: Stage; due_date: string | null };
+type Contract = { id: string; number: string; status: string; party_name: string; end_date: string | null };
 type Item = { key: string; href: string; what: string; name: string; note: string; on: string };
 const SHOWN = 6;
 
@@ -25,9 +26,9 @@ export function FollowUps() {
     const now = today(), soon = addDays(now, 3);
     const supabase = createClient();
     try {
-      const [docs, leads, projects, tasks] = await Promise.all([
+      const [docs, leads, projects, tasks, contracts] = await Promise.all([
         supabase.from("documents").select("id,kind,status,number,client_name,currency,total,paid,until_date").eq("status", "sent").then(({ data, error }) => { if (error) throw error; return data as Doc[]; }),
-        fetchAll<Lead>("leads", LEAD_COLS), fetchAll<Project>("client_projects", "id,number,title,stage,due_date"), fetchAll<Task>("project_tasks", TASK_COLS),
+        fetchAll<Lead>("leads", LEAD_COLS), fetchAll<Project>("client_projects", "id,number,title,stage,due_date"), fetchAll<Task>("project_tasks", TASK_COLS), fetchAll<Contract>("contracts", "id,number,status,party_name,end_date"),
       ]);
       const open = new Map(projects.filter((p) => !isDone(p.stage)).map((p) => [p.id, p]));
       setItems([
@@ -36,6 +37,7 @@ export function FollowUps() {
         ...leads.filter((l) => isOpenLead(l) && l.follow_on && l.follow_on <= now).map((l) => ({ key: l.id, href: "/leads/", what: "Follow up with a lead", name: l.name, note: l.need ?? "", on: l.follow_on! })),
         ...[...open.values()].filter((p) => p.due_date && p.due_date <= addDays(now, 2)).map((p) => ({ key: p.id, href: `/work/?project=${p.id}`, what: "Project delivery", name: p.title, note: p.number, on: p.due_date! })),
         ...tasks.filter((x) => !x.done && x.due_date && x.due_date <= now && open.has(x.project_id)).map((x) => ({ key: x.id, href: `/work/?project=${x.project_id}`, what: "Task", name: x.title, note: open.get(x.project_id)!.title, on: x.due_date! })),
+        ...contracts.filter((c) => c.status === "signed" && c.end_date && c.end_date <= addDays(now, 30)).map((c) => ({ key: c.id, href: `/contracts/edit/?id=${c.id}`, what: "Contract ending", name: c.party_name, note: c.number, on: c.end_date! })),
       ].sort((a, b) => a.on.localeCompare(b.on)));
     } catch { setItems([]); } // the panels below say when there is no connection
   }, [lang]);

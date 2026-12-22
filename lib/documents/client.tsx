@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
-import type { ContractData } from "./contract";
+import type { ContractData } from "./contracts";
 import type { DocSettings } from "./form";
 import type { ReceiptData } from "./payments";
 import type { DocData } from "./types";
@@ -38,7 +38,7 @@ export async function saveLetterhead(file: File) {
 }
 
 export async function getDocSettings(): Promise<DocSettings> {
-  const { data, error } = await createClient().from("document_settings").select("account_name,bank,account_number,instapay,tax_number,tax_rate,contract_ar,contract_en").single();
+  const { data, error } = await createClient().from("document_settings").select("account_name,bank,account_number,instapay,tax_number,tax_rate,contract_texts").single();
   if (error) throw new Error(error.message);
   return data as DocSettings;
 }
