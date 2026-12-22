@@ -3,6 +3,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
+import { listMembers } from "@/lib/clientProjects";
+import { getDocSettings, getLetterhead } from "@/lib/documents/client";
+import { forget, start } from "@/lib/offline/engine";
+import { BASE } from "@/lib/site";
 
 export type Role = "owner" | "finance" | "designer" | "pending";
 export type Profile = { id: string; email: string | null; full_name: string | null; role: Role; avatar_url?: string | null };
@@ -59,7 +63,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => sub.subscription.unsubscribe();
   }, [supabase, load]);
 
+  // The dashboard's files are kept on the device, so it opens without a connection.
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) navigator.serviceWorker.register(BASE + "/sw.js", { scope: BASE + "/", updateViaCache: "none" }).catch(() => {});
+  }, []);
+
+  const role = profile?.role;
+  useEffect(() => {
+    if (status === "ready" && (role === "owner" || role === "finance")) return start(() => Promise.all([getDocSettings(), getLetterhead(), listMembers()]));
+  }, [status, role]);
+
   const signOut = useCallback(async () => {
+    await forget();
     await supabase.auth.signOut();
   }, [supabase]);
 

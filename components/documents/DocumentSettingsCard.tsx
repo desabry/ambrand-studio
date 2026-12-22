@@ -13,6 +13,7 @@ const FIELDS = [
   { key: "bank", label: "Bank", max: 160, dir: undefined },
   { key: "account_number", label: "Account number or IBAN", max: 60, dir: "ltr" },
   { key: "instapay", label: "InstaPay address", max: 80, dir: "ltr" },
+  { key: "tax_number", label: "The studio's tax number", max: 40, dir: "ltr" },
 ] as const;
 
 export function DocumentSettingsCard() {
@@ -26,7 +27,7 @@ export function DocumentSettingsCard() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    getDocSettings().then((s) => setForm({ account_name: s.account_name ?? "", bank: s.bank ?? "", account_number: s.account_number ?? "", instapay: s.instapay ?? "", tax_rate: String(s.tax_rate) }), (e) => setProblem(e.message));
+    getDocSettings().then((s) => setForm({ account_name: s.account_name ?? "", bank: s.bank ?? "", account_number: s.account_number ?? "", instapay: s.instapay ?? "", tax_number: s.tax_number ?? "", tax_rate: String(s.tax_rate) }), (e) => setProblem(e.message));
     getLetterhead().then((b) => setSheet(b ? "ready" : "none"), () => setSheet("none"));
   }, []);
 
@@ -52,7 +53,7 @@ export function DocumentSettingsCard() {
 
   const inp = inputCls + " h-11";
   return (
-    <Card id="documents" title={t("Quotations and invoices")} description={t("Payment details appear on every invoice. Only the owner and finance can see them, and empty boxes are left out.")}>
+    <Card id="documents" title={t("Quotations and invoices")} description={t("Payment details appear on every invoice, and the tax number on every document. Only the owner and finance can see them here, and empty boxes are left out.")}>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line p-4">
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-[14px] font-semibold">{sheet === "ready" && <FileCheck2 size={17} className="text-good" aria-hidden="true" />}{t("Official letterhead")}</p>

@@ -7,6 +7,7 @@ export interface DocParty {
   phone?: string;
   email?: string;
   address?: string;
+  taxNumber?: string;
 }
 
 export interface DocItem {
@@ -27,6 +28,8 @@ export interface DocData {
   /** Invoice only: the quotation it follows. */
   reference?: string;
   client: DocParty;
+  /** The studio's own tax number. */
+  taxNumber?: string;
   project?: string;
   /** Shown after amounts, already in the document's language (e.g. "ج.م" or "EGP"). */
   currency: string;

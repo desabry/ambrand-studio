@@ -3,6 +3,7 @@ import { Document, Font, Page, StyleSheet, Text, View } from "@react-pdf/rendere
 import type { DocData, DocLang } from "@/lib/documents/types";
 import { LETTERHEAD } from "@/lib/documents/letterhead";
 import { docTotals, lineTotal, splitTotal } from "@/lib/documents/totals";
+import { longDate, money } from "@/lib/documents/text";
 
 const RED = "#DA1F26";
 const INK = "#010101";
@@ -13,7 +14,7 @@ const COPY = {
   en: {
     quotation: "Quotation", invoice: "Invoice", number: "Number", date: "Date",
     validUntil: "Valid until", dueDate: "Due date", reference: "Quotation",
-    preparedFor: "Prepared for", billTo: "Bill to", project: "Project",
+    preparedFor: "Prepared for", billTo: "Bill to", taxNumber: "Tax number", project: "Project",
     item: "Service", qty: "Qty", price: "Unit price", amount: "Amount",
     subtotal: "Subtotal", discount: "Discount", tax: "VAT", total: "Total", paid: "Paid", due: "Amount due",
     schedule: "Payment schedule", payment: "Payment details", terms: "Terms",
@@ -23,7 +24,7 @@ const COPY = {
   ar: {
     quotation: "عرض سعر", invoice: "فاتورة", number: "الرقم", date: "التاريخ",
     validUntil: "ساري حتى", dueDate: "تاريخ الاستحقاق", reference: "عرض السعر",
-    preparedFor: "مقدم إلى", billTo: "فاتورة إلى", project: "المشروع",
+    preparedFor: "مقدم إلى", billTo: "فاتورة إلى", taxNumber: "الرقم الضريبي", project: "المشروع",
     item: "الخدمة", qty: "الكمية", price: "سعر الوحدة", amount: "الإجمالي",
     subtotal: "الإجمالي الفرعي", discount: "الخصم", tax: "ضريبة القيمة المضافة", total: "الإجمالي", paid: "المدفوع", due: "المبلغ المستحق",
     schedule: "جدول الدفعات", payment: "بيانات الدفع", terms: "الشروط",
@@ -43,22 +44,13 @@ export function registerDocumentFonts(base: string) {
   Font.registerHyphenationCallback((word) => [word]);
 }
 
-const money = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-function longDate(iso: string, lang: DocLang) {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
-    day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
-  }).format(new Date(Date.UTC(y, m - 1, d)));
-}
-
 /** Type sizes in points. Arabic runs half a point larger: Tajawal looks smaller than Stara at the same size. */
 const SIZES = {
-  en: { title: 28, total: 14, strong: 8.5, body: 8, meta: 7.5, small: 7, page: 6.5 },
-  ar: { title: 30, total: 14, strong: 9, body: 8.5, meta: 8, small: 7.5, page: 7 },
+  en: { title: 17, total: 14, strong: 8.5, body: 8, meta: 7.5, small: 7, page: 6.5 },
+  ar: { title: 18, total: 14, strong: 9, body: 8.5, meta: 8, small: 7.5, page: 7 },
 } as const;
 
-function makeStyles(lang: DocLang) {
+export function makeStyles(lang: DocLang) {
   const rtl = lang === "ar";
   const size = SIZES[lang];
   const row = rtl ? ("row-reverse" as const) : ("row" as const);
@@ -142,6 +134,7 @@ export function CommercialDocument({ data }: { data: DocData }) {
     [invoice ? t.dueDate : t.validUntil, longDate(data.untilDate, data.lang)],
   ];
   if (data.reference) meta.push([t.reference, data.reference]);
+  if (data.taxNumber) meta.push([t.taxNumber, data.taxNumber]);
 
   const sumRow = (label: string, value: string, percent?: number) => (
     <View style={s.totalRow}>
@@ -186,6 +179,12 @@ export function CommercialDocument({ data }: { data: DocData }) {
             <Text style={[s.start, s.lead]}>{data.client.name}</Text>
             {[data.client.contact, data.client.address].filter(Boolean).map((line) => <Text key={line} style={s.start}>{line}</Text>)}
             {[data.client.phone, data.client.email].filter(Boolean).map((line) => <Text key={line} style={s.ltrAtStart}>{line}</Text>)}
+            {data.client.taxNumber ? (
+              <View style={s.sumLabel}>
+                <Text style={[s.start, s.muted]}>{t.taxNumber}</Text>
+                <Text style={s.ltrAtStart}>{data.client.taxNumber}</Text>
+              </View>
+            ) : null}
           </View>
           {data.project ? (
             <View style={s.party}>

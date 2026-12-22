@@ -1,10 +1,12 @@
 import { createClient } from "@/lib/supabase/client";
+import type { ContractData } from "./contracts";
 import type { DocSettings } from "./form";
+import type { ReceiptData } from "./payments";
 import type { DocData } from "./types";
 
 export const STATIONERY_BUCKET = "stationery";
 export const LETTERHEAD_PATH = "letterhead.pdf";
-export const DOC_COLS = "id,kind,number,lang,status,issue_date,until_date,client_name,currency,total,quotation_id,data";
+export const DOC_COLS = "id,kind,number,lang,status,issue_date,until_date,client_name,currency,total,quotation_id,client_id,data";
 
 let letterhead: Promise<ArrayBuffer | null> | null = null;
 /** The official letterhead from private storage, or null when none is uploaded yet. */
@@ -36,19 +38,20 @@ export async function saveLetterhead(file: File) {
 }
 
 export async function getDocSettings(): Promise<DocSettings> {
-  const { data, error } = await createClient().from("document_settings").select("account_name,bank,account_number,instapay,tax_rate").single();
+  const { data, error } = await createClient().from("document_settings").select("account_name,bank,account_number,instapay,tax_number,tax_rate,contract_texts").single();
   if (error) throw new Error(error.message);
   return data as DocSettings;
 }
 
 let fontsReady = false;
 /** Builds the PDF in the browser. Without a letterhead it returns the content on a blank page, for preview only. */
-export async function buildPdf(data: DocData, sheet: ArrayBuffer | null): Promise<Uint8Array<ArrayBuffer>> {
-  const [{ pdf }, doc, { placeOnLetterhead }] = await Promise.all([
-    import("@react-pdf/renderer"), import("@/components/documents/CommercialDocument"), import("./letterhead"),
+export async function buildPdf(data: DocData | ReceiptData | ContractData, sheet: ArrayBuffer | null): Promise<Uint8Array<ArrayBuffer>> {
+  const [{ pdf }, doc, { ReceiptDocument }, { ContractDocument }, { placeOnLetterhead }] = await Promise.all([
+    import("@react-pdf/renderer"), import("@/components/documents/CommercialDocument"), import("@/components/documents/ReceiptDocument"), import("@/components/documents/ContractDocument"), import("./letterhead"),
   ]);
   if (!fontsReady) { doc.registerDocumentFonts("/fonts"); fontsReady = true; }
-  const content = await (await pdf(<doc.CommercialDocument data={data} />).toBlob()).arrayBuffer();
+  const page = data.kind === "receipt" ? <ReceiptDocument data={data} /> : data.kind === "contract" ? <ContractDocument data={data} /> : <doc.CommercialDocument data={data} />;
+  const content = await (await pdf(page).toBlob()).arrayBuffer();
   return sheet ? new Uint8Array(await placeOnLetterhead(content, sheet)) : new Uint8Array(content);
 }
 

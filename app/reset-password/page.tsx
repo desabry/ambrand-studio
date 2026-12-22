@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Wordmark } from "@/components/admin/Mark";
 import { LangToggle, useI18n } from "@/components/admin/i18n";
 import { ThemeToggle } from "@/components/admin/ThemeToggle";
+import { BASE } from "@/lib/site";
 
 type Stage = "checking" | "form" | "invalid" | "done";
 
@@ -93,7 +94,7 @@ export default function ResetPasswordPage() {
             <p className="mt-4 text-[15px] text-muted">
               {t("This reset link has expired or was already used. Request a new one from the sign-in page.")}
             </p>
-            <a href="/admin/login/" className="mt-6 flex h-12 items-center justify-center rounded-xl bg-ink text-[15px] font-semibold text-bg">
+            <a href={BASE + "/login/"} className="mt-6 flex h-12 items-center justify-center rounded-xl bg-ink text-[15px] font-semibold text-bg">
               {t("Back to sign in")}
             </a>
           </>

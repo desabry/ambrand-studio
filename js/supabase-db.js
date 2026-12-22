@@ -196,6 +196,7 @@ async function dbSendMessage(msgData) {
       .insert({
         name: msgData.name,
         email: msgData.email,
+        phone: msgData.phone || null,
         subject: msgData.subject || '',
         message: msgData.message
       })
