@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { AR } from "@/lib/adminAr";
+import { lookup } from "@/lib/adminAr";
 
 export type UiLang = "en" | "ar";
 type Vars = Record<string, string | number>;
@@ -34,10 +34,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     try { localStorage.setItem(LANG_KEY, l); } catch {}
   }, []);
 
-  const t = useCallback((en: string, vars?: Vars) => {
-    const s = lang === "ar" ? AR[en] ?? en : en;
-    return vars ? s.replace(/\{(\w+)\}/g, (m, k) => String(vars[k] ?? m)) : s;
-  }, [lang]);
+  const t = useCallback((en: string, vars?: Vars) => lookup(lang, en, vars), [lang]);
 
   const value = useMemo(() => ({ lang, setLang, t, locale: lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB" }), [lang, setLang, t]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

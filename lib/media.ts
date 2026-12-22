@@ -1,3 +1,4 @@
+import { tr } from "@/lib/adminAr";
 import { createClient } from "@/lib/supabase/client";
 
 // All site media lives in the public "uploads" bucket under media/.
@@ -28,8 +29,8 @@ export function prettyBytes(n: number) {
 }
 
 export function validateFile(f: File): string | null {
-  if (!ACCEPT.includes(f.type)) return `${f.name}: use JPG, PNG, WebP, AVIF, GIF, MP4 or WebM.`;
-  if (f.size > MAX_BYTES) return `${f.name} is ${prettyBytes(f.size)}. The limit is 50 MB.`;
+  if (!ACCEPT.includes(f.type)) return tr("{x}: use JPG, PNG, WebP, AVIF, GIF, MP4 or WebM.", { x: f.name });
+  if (f.size > MAX_BYTES) return tr("{x} is {size}. The limit is 50 MB.", { x: f.name, size: prettyBytes(f.size) });
   return null;
 }
 
@@ -99,17 +100,17 @@ async function cropSquare(file: File, size = 320): Promise<Blob> {
     const img = await new Promise<HTMLImageElement>((res, rej) => {
       const i = new Image();
       i.onload = () => res(i);
-      i.onerror = () => rej(new Error("That file couldn't be read as an image."));
+      i.onerror = () => rej(new Error(tr("That file couldn't be read as an image.")));
       i.src = url;
     });
     const side = Math.min(img.naturalWidth, img.naturalHeight);
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = size;
     const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Your browser can't process images.");
+    if (!ctx) throw new Error(tr("Your browser can't process images."));
     ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
     const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/webp", 0.88));
-    if (!blob) throw new Error("Couldn't prepare the photo.");
+    if (!blob) throw new Error(tr("Couldn't prepare the photo."));
     return blob;
   } finally {
     URL.revokeObjectURL(url);
@@ -120,13 +121,13 @@ const AVATAR_MAX = 10 * 1024 * 1024;
 
 /** Uploads a profile picture (cropped square) and returns its public URL. */
 export async function uploadAvatar(file: File, userId: string): Promise<string> {
-  if (!/^image\/(jpeg|png|webp|avif|gif)$/.test(file.type)) throw new Error("Choose a JPG, PNG, WebP, AVIF or GIF image.");
-  if (file.size > AVATAR_MAX) throw new Error("The photo is larger than 10 MB. Choose a smaller one.");
+  if (!/^image\/(jpeg|png|webp|avif|gif)$/.test(file.type)) throw new Error(tr("Choose a JPG, PNG, WebP, AVIF or GIF image."));
+  if (file.size > AVATAR_MAX) throw new Error(tr("The photo is larger than 10 MB. Choose a smaller one."));
   const blob = await cropSquare(file);
   const supabase = createClient();
   const path = `avatars/${userId}-${Date.now().toString(36)}.webp`;
   const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
-  if (error) throw new Error(error.message.includes("row-level security") ? "Your account can't upload photos yet. Ask the owner to give you the Designer role." : error.message);
+  if (error) throw new Error(error.message.includes("row-level security") ? tr("Your account can't upload photos yet. Ask the owner to give you the Designer role.") : error.message);
   return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
 

@@ -70,6 +70,17 @@ export function StatusPill({ status }: { status: Status }) {
   );
 }
 
+/* ---------- Visibility: on the site or hidden ---------- */
+export function VisibilityPill({ published, className = "" }: { published: boolean; className?: string }) {
+  const { t } = useI18n();
+  return (
+    <span className={"flex w-fit items-center gap-2 whitespace-nowrap text-[13px] font-semibold " + (published ? "text-ink" : "text-muted") + " " + className}>
+      <span className={"h-2.5 w-2.5 shrink-0 rounded-full " + (published ? "bg-good" : "border-2 border-faint")} aria-hidden="true" />
+      {published ? t("Published") : t("Hidden")}
+    </span>
+  );
+}
+
 /* ---------- Segmented control: filters and ranges ---------- */
 export function Segmented<T extends string | number>({ label, value, options, onChange, className = "" }: { label: string; value: T; options: { value: T; label: string; count?: number }[]; onChange: (v: T) => void; className?: string }) {
   return (
