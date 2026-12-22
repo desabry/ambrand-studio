@@ -110,12 +110,12 @@ export default function ResetPasswordPage() {
               <span className="relative">
                 <input
                   type={show ? "text" : "password"} autoComplete="new-password" value={password}
-                  onChange={(e) => setPassword(e.target.value)} className={`${field} pr-12`}
+                  onChange={(e) => setPassword(e.target.value)} className={`${field} pe-12`}
                 />
                 <button
                   type="button" onClick={() => setShow((v) => !v)}
                   aria-label={show ? "Hide password" : "Show password"}
-                  className="absolute right-1 top-1 grid h-10 w-10 place-items-center rounded-lg text-muted hover:text-ink"
+                  className="absolute end-1 top-1 grid h-10 w-10 place-items-center rounded-lg text-muted hover:text-ink"
                 >
                   {show ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>

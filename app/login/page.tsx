@@ -94,12 +94,12 @@ export default function LoginPage() {
                 <input
                   type={show ? "text" : "password"} autoComplete="current-password" required value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-12 w-full rounded-xl border border-line-strong bg-panel px-4 pr-12 text-[15px] outline-none transition-colors focus:border-ink"
+                  className="h-12 w-full rounded-xl border border-line-strong bg-panel px-4 pe-12 text-[15px] outline-none transition-colors focus:border-ink"
                 />
                 <button
                   type="button" onClick={() => setShow((v) => !v)}
                   aria-label={show ? "Hide password" : "Show password"}
-                  className="absolute right-1 top-1 grid h-10 w-10 place-items-center rounded-lg text-muted hover:text-ink"
+                  className="absolute end-1 top-1 grid h-10 w-10 place-items-center rounded-lg text-muted hover:text-ink"
                 >
                   {show ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>

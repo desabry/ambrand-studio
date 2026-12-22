@@ -91,14 +91,14 @@ export default function PagesEditor() {
             {GROUPS.map((g) => (
               <button key={g} role="tab" type="button" aria-selected={!q && group === g} onClick={() => { setQ(""); setGroup(g); }}
                 className={"h-8 shrink-0 whitespace-nowrap rounded-lg px-3 text-[13px] font-medium transition-colors " + (!q && group === g ? "bg-ink text-bg" : "text-muted hover:text-ink")}>
-                {g} <span className="ml-1 opacity-60">{SITE_TEXTS.filter((t) => t.group === g).length}</span>
+                {g} <span className="ms-1 opacity-60">{SITE_TEXTS.filter((t) => t.group === g).length}</span>
               </button>
             ))}
           </div>
           <label className="relative md:w-72">
             <span className="sr-only">Search texts</span>
-            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search all texts" className={inputCls + " h-10 pl-9"} />
+            <Search size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-faint" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search all texts" className={inputCls + " h-10 ps-9"} />
           </label>
         </div>
 
@@ -139,7 +139,7 @@ export default function PagesEditor() {
 
         <div className="sticky bottom-0 z-20 -mx-4 border-t border-line bg-bg/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           <div className="flex items-center justify-end gap-2">
-            <span className="mr-auto text-[13px] text-muted" role="status">{saving ? "Saving…" : dirtyKeys.length ? `${dirtyKeys.length} unsaved change${dirtyKeys.length === 1 ? "" : "s"}` : "All changes saved"}</span>
+            <span className="me-auto text-[13px] text-muted" role="status">{saving ? "Saving…" : dirtyKeys.length ? `${dirtyKeys.length} unsaved change${dirtyKeys.length === 1 ? "" : "s"}` : "All changes saved"}</span>
             <Button variant="ghost" disabled={!dirtyKeys.length || saving} onClick={() => saved && setVals(JSON.parse(JSON.stringify(saved)))}>Discard</Button>
             <Button variant="primary" disabled={!dirtyKeys.length || saving} onClick={save}>Save changes</Button>
           </div>

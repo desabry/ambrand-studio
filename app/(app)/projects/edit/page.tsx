@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ExternalLink, Eye, EyeOff, Film, Grid2x2, ImagePlus, Image as ImageIcon, MousePointerClick, Paintbrush, Settings2, Trash2, Type, X } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, Eye, EyeOff, Film, Grid2x2, ImagePlus, Image as ImageIcon, MousePointerClick, Trash2, Type, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/admin/auth";
-import { Mark } from "@/components/admin/Mark";
+import { useI18n } from "@/components/admin/i18n";
 import { MediaPicker, Thumb } from "@/components/admin/MediaPicker";
 import { BlocksCanvas, newKey, stripKeys, withKeys, type Keyed, type Lang, type PickerReq } from "@/components/admin/BlocksEditor";
-import { Button, ConfirmDialog, Field, StatusPill, inputCls, useToast } from "@/components/admin/ui";
+import { Button, ConfirmDialog, Field, Segmented, StatusPill, inputCls, useToast } from "@/components/admin/ui";
 import { CATEGORIES, EMPTY_PROJECT, PAGE_BGS, STATUSES, STATUS_LABEL, categoryKey, galleryFromBlocks, videoEmbed, type Block, type Project, type Status } from "@/lib/projects";
 
 type Form = Omit<typeof EMPTY_PROJECT, "blocks"> & { blocks: Keyed[] };
@@ -36,6 +36,7 @@ function Builder() {
   const supabase = createClient();
   const router = useRouter();
   const toast = useToast();
+  const { t, lang: uiLang } = useI18n();
   const params = useSearchParams();
   const id = params.get("id");
   const { profile, session } = useAuth();
@@ -55,6 +56,8 @@ function Builder() {
   const [selected, setSelected] = useState<number | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  // Start editing in the language the dashboard is in.
+  useEffect(() => { setLang(uiLang); }, [uiLang]);
   const formRef = useRef(form);
   formRef.current = form;
 
@@ -125,7 +128,7 @@ function Builder() {
     const errs = validate(f);
     setErrors(errs);
     if (Object.keys(errs).length) {
-      toast("error", errs.blocks ?? "Check the highlighted fields.");
+      toast("error", t(errs.blocks ?? "Check the highlighted fields."));
       if (errs.title || errs.year || errs.project_url || errs.cover_url) setPanel("settings");
       return;
     }
@@ -149,7 +152,7 @@ function Builder() {
     if (res.error) { toast("error", res.error.message); return; }
     setForm(f);
     setSaved(snap(f));
-    toast("ok", f.status === "published" ? "Saved. It's live on the site." : "Saved.");
+    toast("ok", t(f.status === "published" ? "Saved. It's live on the site." : "Saved."));
     if (!id) router.replace(`/projects/edit/?id=${res.data.id}`);
   }
 
@@ -160,7 +163,7 @@ function Builder() {
     setDeleting(false);
     if (error) { toast("error", error.message); return; }
     setSaved(snap(form));
-    toast("ok", "Project deleted.");
+    toast("ok", t("Project deleted."));
     router.replace("/projects/");
   }
 
@@ -168,8 +171,9 @@ function Builder() {
     return (
       <div className="grid min-h-screen place-items-center px-6">
         <div className="max-w-md rounded-3xl border border-line bg-panel p-8 text-center">
-          <p className="text-[15px] text-muted">This project doesn&apos;t exist or you don&apos;t have access to it.</p>
-          <Link href="/projects/" className="mt-5 inline-flex h-11 items-center rounded-xl bg-ink px-4 text-[14px] font-semibold text-bg">Back to projects</Link>
+          <h1 className="text-[20px] font-bold">{t("Project not found")}</h1>
+          <p className="mt-2 text-[15px] text-muted">{t("It may have been deleted, or your account can't edit it.")}</p>
+          <Link href="/projects/" className="mt-5 inline-flex h-11 items-center rounded-xl bg-ink px-4 text-[14px] font-semibold text-bg">{t("Back to projects")}</Link>
         </div>
       </div>
     );
@@ -179,27 +183,31 @@ function Builder() {
   const ta = inputCls + " min-h-[96px] py-3 leading-relaxed";
   const err = (k: keyof Form) => (errors[k] ? " !border-accent" : "");
   const live = form.status === "published";
-  const tile = "flex h-[64px] flex-col items-center justify-center gap-1 border-line text-[12px] text-muted transition-colors hover:bg-panel-2 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#DA1F26] lg:h-[78px] lg:gap-1.5 lg:border-b lg:border-r lg:text-[13px]";
+  const tile = "flex h-[72px] flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-panel text-[13px] font-semibold text-ink transition-colors hover:border-ink lg:h-[84px]";
+  const group = "grid gap-4 border-b border-line pb-6 last:border-0 last:pb-0";
+  const h2 = "text-[16px] font-bold";
+  const langPicker = (cls: string) => (
+    <Segmented<Lang> label={t("Content language")} value={lang} onChange={setLang} className={cls} options={[{ value: "en", label: "English" }, { value: "ar", label: "عربي" }]} />
+  );
 
   return (
-    <div className="flex h-screen flex-col bg-bg">
+    <div className="flex h-dvh flex-col bg-bg">
       {/* Top bar */}
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-panel px-3 sm:px-5">
-        <Link href="/projects/" aria-label="Back to projects" className="grid h-9 w-9 place-items-center rounded-full border border-line-strong text-muted hover:text-ink"><ArrowLeft size={16} /></Link>
-        <span className="hidden sm:block"><Mark size={26} /></span>
-        <span className="hidden max-w-[34vw] truncate text-[15px] font-semibold sm:block">{loading ? "Loading…" : form.title || "Untitled project"}</span>
-        <span className="hidden sm:block"><StatusPill status={form.status} /></span>
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-          <div role="group" aria-label="Editing language" className="hidden h-9 items-center rounded-lg border border-line-strong p-0.5 text-[13px] font-semibold sm:flex">
-            {(["en", "ar"] as const).map((l) => (
-              <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l} className={"h-8 rounded-md px-2.5 " + (lang === l ? "bg-ink text-bg" : "text-muted")}>{l === "en" ? "EN" : "عربي"}</button>
-            ))}
-          </div>
-          <span className="hidden text-[13px] text-muted md:block" role="status">{saving ? "Saving…" : dirty ? "Unsaved changes" : id ? "All changes saved" : ""}</span>
-          <Button size="sm" variant="ghost" onClick={() => { setPreview((v) => !v); setSelected(null); }}>{preview ? <><EyeOff size={16} /> Edit</> : <><Eye size={16} /> Preview</>}</Button>
-          <Button size="sm" variant="outline" disabled={saving || loading || (!dirty && !!id)} onClick={() => save()}>Save</Button>
-          {isOwner && !live && <Button size="sm" variant="primary" disabled={saving || loading} onClick={() => save("published")}>Publish</Button>}
-          {isOwner && live && <Button size="sm" variant="primary" disabled={saving || loading || !dirty} onClick={() => save()}><span className="sm:hidden">Update</span><span className="hidden sm:inline">Update project</span></Button>}
+      <header className="flex h-16 shrink-0 items-center gap-2 border-b border-line bg-panel px-3 sm:gap-3 sm:px-5">
+        <Link href="/projects/" aria-label={t("Back to projects")} title={t("Back to projects")} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-muted hover:bg-panel-2 hover:text-ink"><ArrowLeft size={19} className="rtl:-scale-x-100" /></Link>
+        <div className="min-w-0 flex-1">
+          <h1 className="bidi truncate text-[16px] font-bold sm:text-[18px]">{loading ? t("Loading…") : (uiLang === "ar" && form.title_ar) || form.title || t("Untitled project")}</h1>
+          <p className="flex items-center gap-3 text-[13px] text-muted">
+            <StatusPill status={form.status} />
+            <span className="hidden sm:inline" role="status">{saving ? t("Saving…") : dirty ? t("Unsaved changes") : id ? t("All changes saved") : ""}</span>
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {langPicker("!hidden md:!flex")}
+          <Button variant="ghost" className="!px-3" aria-label={t(preview ? "Edit" : "Preview")} onClick={() => { setPreview((v) => !v); setSelected(null); }}>{preview ? <EyeOff size={18} /> : <Eye size={18} />}<span className="hidden lg:inline">{t(preview ? "Edit" : "Preview")}</span></Button>
+          {!(isOwner && live) && <Button disabled={saving || loading || (!dirty && !!id)} onClick={() => save()}>{t("Save")}</Button>}
+          {isOwner && !live && <Button variant="primary" disabled={saving || loading} onClick={() => save("published")}>{t("Publish")}</Button>}
+          {isOwner && live && <Button variant="primary" disabled={saving || loading || !dirty} onClick={() => save()}><span className="sm:hidden">{t("Update")}</span><span className="hidden sm:inline">{t("Update project")}</span></Button>}
         </div>
       </header>
 
@@ -208,113 +216,108 @@ function Builder() {
       ) : (
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
           {/* Canvas */}
-          <main className="min-w-0 flex-1 bg-panel-2/60 p-3 sm:p-6 lg:overflow-y-auto" onClick={() => setSelected(null)}>
-            {errors.blocks && <p role="alert" className="mx-auto mb-3 max-w-[1100px] rounded-xl bg-accent-soft px-4 py-3 text-[14px] text-accent">{errors.blocks}</p>}
+          <main className="min-w-0 flex-1 bg-bg p-3 sm:p-8 lg:overflow-y-auto" onClick={() => setSelected(null)}>
+            {errors.blocks && <p role="alert" className="mx-auto mb-3 max-w-[1100px] rounded-xl bg-accent-soft px-4 py-3 text-[14px] text-danger">{t(errors.blocks)}</p>}
             <BlocksCanvas blocks={form.blocks} onChange={(b) => set("blocks", b)} lang={lang} preview={preview} selected={selected} onSelect={setSelected} onPicker={(r) => setPick(r)} bg={form.page_bg ?? ""} />
           </main>
 
           {/* Right panel */}
           {!preview && (
-            <aside className="order-first w-full shrink-0 border-b border-line bg-bg p-3 lg:order-none lg:w-[320px] lg:overflow-y-auto lg:border-b-0 lg:border-l lg:p-4">
+            <aside aria-label={t("Editor panel")} className="order-first w-full shrink-0 border-b border-line bg-panel p-4 lg:order-none lg:w-[348px] lg:overflow-y-auto lg:border-b-0 lg:border-s lg:p-5">
+              <div className="mb-5 flex items-center justify-between gap-2 md:block">
+                <Segmented<Panel> label={t("Editor panel")} value={panel} onChange={setPanel} className="md:w-full md:[&>button]:flex-1"
+                  options={[{ value: "add", label: t("Add") }, { value: "styles", label: t("Style") }, { value: "settings", label: t("Details") }]} />
+                {langPicker("md:!hidden")}
+              </div>
               {panel === "add" && (
-                <div className="grid gap-4">
-                  <section className="overflow-hidden rounded-2xl border border-line bg-panel">
-                    <h2 className="border-b border-line bg-panel-2/60 px-4 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-muted">Add content</h2>
-                    <div className="grid grid-cols-5 lg:grid-cols-2">
-                      <button type="button" className={tile} onClick={() => setPick("add-image")}><ImageIcon size={22} />Image</button>
-                      <button type="button" className={tile + " lg:border-r-0"} onClick={() => { insertAt([{ type: "text", heading: "", heading_ar: "", body: "", body_ar: "" }]); }}><Type size={22} />Text</button>
-                      <button type="button" className={tile} onClick={() => setPick("add-grid")}><Grid2x2 size={22} />Photo grid</button>
-                      <button type="button" className={tile + " lg:border-r-0"} onClick={() => insertAt([{ type: "video", url: "" }])}><Film size={22} />Video</button>
-                      <button type="button" className={tile + " lg:border-b-0"} onClick={() => insertAt([{ type: "button", label: "", label_ar: "", url: "" }])}><MousePointerClick size={22} />Button</button>
-                    </div>
-                  </section>
-                  <section className="overflow-hidden rounded-2xl border border-line bg-panel">
-                    <h2 className="border-b border-line bg-panel-2/60 px-4 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-muted">Edit project</h2>
-                    <div className="grid grid-cols-2">
-                      <button type="button" className={tile + " lg:border-b-0"} onClick={() => setPanel("styles")}><Paintbrush size={22} />Styles</button>
-                      <button type="button" className={tile + " lg:border-b-0 lg:border-r-0"} onClick={() => setPanel("settings")}><Settings2 size={22} />Settings</button>
-                    </div>
-                  </section>
-                  <p className="hidden px-1 text-[12px] text-faint lg:block">New content goes after the block you selected, or at the end. Click a block to select it.</p>
+                <div className="grid gap-3">
+                  <div className="grid grid-cols-5 gap-2 lg:grid-cols-2">
+                    <button type="button" className={tile} onClick={() => setPick("add-image")}><ImageIcon size={21} strokeWidth={1.8} aria-hidden="true" />{t("Image")}</button>
+                    <button type="button" className={tile} onClick={() => { insertAt([{ type: "text", heading: "", heading_ar: "", body: "", body_ar: "" }]); }}><Type size={21} strokeWidth={1.8} aria-hidden="true" />{t("Text")}</button>
+                    <button type="button" className={tile} onClick={() => setPick("add-grid")}><Grid2x2 size={21} strokeWidth={1.8} aria-hidden="true" />{t("Photo grid")}</button>
+                    <button type="button" className={tile} onClick={() => insertAt([{ type: "video", url: "" }])}><Film size={21} strokeWidth={1.8} aria-hidden="true" />{t("Video")}</button>
+                    <button type="button" className={tile + " lg:col-span-2 lg:!h-14 lg:!flex-row"} onClick={() => insertAt([{ type: "button", label: "", label_ar: "", url: "" }])}><MousePointerClick size={21} strokeWidth={1.8} aria-hidden="true" />{t("Button")}</button>
+                  </div>
+                  <p className="hidden text-[13px] leading-relaxed text-muted lg:block">{t("New content goes after the block you selected, or at the end. Click a block to select it.")}</p>
                 </div>
               )}
 
               {panel === "styles" && (
-                <div className="grid gap-4">
-                  <button type="button" onClick={() => setPanel("add")} className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted hover:text-ink"><ArrowLeft size={14} /> Add content</button>
-                  <section className="rounded-2xl border border-line bg-panel p-4">
-                    <h2 className="text-[15px] font-semibold">Page background</h2>
-                    <p className="mt-0.5 text-[13px] text-muted">Colour behind the blocks on the project page.</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {PAGE_BGS.map((c) => (
-                        <button key={c.hex || "d"} type="button" onClick={() => set("page_bg", c.hex)} aria-pressed={(form.page_bg ?? "") === c.hex}
-                          className={"flex h-10 items-center gap-2 rounded-full border px-3 text-[13px] " + ((form.page_bg ?? "") === c.hex ? "border-ink bg-panel-2 font-semibold" : "border-line text-muted hover:text-ink")}>
-                          <span className="h-4 w-4 rounded-full border border-line-strong" style={{ background: c.hex || "transparent" }} />{c.label}
+                <section>
+                  <h2 className={h2}>{t("Page background")}</h2>
+                  <p className="mt-1 text-[13px] text-muted">{t("Colour behind the blocks on the project page.")}</p>
+                  <div className="mt-4 grid gap-1.5">
+                    {PAGE_BGS.map((c) => {
+                      const on = (form.page_bg ?? "") === c.hex;
+                      return (
+                        <button key={c.hex || "d"} type="button" onClick={() => set("page_bg", c.hex)} aria-pressed={on}
+                          className={"flex h-12 items-center gap-3 rounded-xl border px-3 text-[14px] font-semibold transition-colors " + (on ? "border-ink" : "border-line text-muted hover:border-line-strong hover:text-ink")}>
+                          <span className="h-7 w-7 rounded-lg border border-line-strong" style={{ background: c.hex || "#fff" }} />{t(c.label)}
+                          {on && <Check size={17} className="ms-auto" aria-hidden="true" />}
                         </button>
-                      ))}
-                    </div>
-                  </section>
-                </div>
+                      );
+                    })}
+                  </div>
+                </section>
               )}
 
               {panel === "settings" && (
-                <div className="grid gap-4">
-                  <button type="button" onClick={() => setPanel("add")} className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted hover:text-ink"><ArrowLeft size={14} /> Add content</button>
-                  <section className="grid gap-3 rounded-2xl border border-line bg-panel p-4">
-                    <h2 className="text-[15px] font-semibold">Project details</h2>
-                    <Field label="Title (English)" error={errors.title}><input {...txt("title")} className={inp + err("title")} maxLength={160} /></Field>
-                    <Field label="العنوان (عربي)" dir="rtl"><input {...txt("title_ar")} className={inp} maxLength={160} /></Field>
-                    <Field label="Client"><input {...txt("client")} className={inp} maxLength={120} /></Field>
-                    <Field label="العميل (عربي)" dir="rtl"><input {...txt("client_ar")} className={inp} maxLength={120} /></Field>
+                <div className="grid gap-6">
+                  <section className={group}>
+                    <h2 className={h2}>{t("Project details")}</h2>
+                    <Field label={t("Title (English)")} error={errors.title && t(errors.title)}><input {...txt("title")} dir="ltr" className={inp + err("title")} maxLength={160} /></Field>
+                    <Field label={t("Title (Arabic)")}><input {...txt("title_ar")} dir="rtl" lang="ar" className={inp} maxLength={160} /></Field>
+                    <Field label={t("Client (English)")}><input {...txt("client")} dir="ltr" className={inp} maxLength={120} /></Field>
+                    <Field label={t("Client (Arabic)")}><input {...txt("client_ar")} dir="rtl" lang="ar" className={inp} maxLength={120} /></Field>
                     <div className="grid grid-cols-2 gap-3">
-                      <Field label="Category"><select {...txt("category")} className={inp}>{CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select></Field>
-                      <Field label="Year" error={errors.year}><input {...txt("year")} inputMode="numeric" maxLength={4} placeholder="2026" className={inp + err("year")} /></Field>
+                      <Field label={t("Category")}><select {...txt("category")} className={inp}>{CATEGORIES.map((c) => <option key={c.key} value={c.key}>{t(c.label)}</option>)}</select></Field>
+                      <Field label={t("Year")} error={errors.year && t(errors.year)}><input {...txt("year")} inputMode="numeric" maxLength={4} placeholder="2026" className={inp + err("year")} /></Field>
                     </div>
-                    <Field label="Services" hint="Separate with commas"><input {...txt("services")} className={inp} /></Field>
-                    <Field label="الخدمات" dir="rtl"><input {...txt("services_ar")} className={inp} /></Field>
+                    <Field label={t("Services (English)")} hint={t("Separate with commas")}><input {...txt("services")} dir="ltr" className={inp} /></Field>
+                    <Field label={t("Services (Arabic)")}><input {...txt("services_ar")} dir="rtl" lang="ar" className={inp} /></Field>
                   </section>
-                  <section className="grid gap-3 rounded-2xl border border-line bg-panel p-4">
-                    <h2 className="text-[15px] font-semibold">Case study text</h2>
-                    <Field label="The challenge"><textarea {...txt("challenge")} className={ta} /></Field>
-                    <Field label="التحدي" dir="rtl"><textarea {...txt("challenge_ar")} className={ta} /></Field>
-                    <Field label="Our solution"><textarea {...txt("solution")} className={ta} /></Field>
-                    <Field label="الحل" dir="rtl"><textarea {...txt("solution_ar")} className={ta} /></Field>
+                  <section className={group}>
+                    <h2 className={h2}>{t("Case study text")}</h2>
+                    <Field label={t("Challenge (English)")}><textarea {...txt("challenge")} dir="ltr" className={ta} /></Field>
+                    <Field label={t("Challenge (Arabic)")}><textarea {...txt("challenge_ar")} dir="rtl" lang="ar" className={ta} /></Field>
+                    <Field label={t("Solution (English)")}><textarea {...txt("solution")} dir="ltr" className={ta} /></Field>
+                    <Field label={t("Solution (Arabic)")}><textarea {...txt("solution_ar")} dir="rtl" lang="ar" className={ta} /></Field>
                   </section>
-                  <section className="rounded-2xl border border-line bg-panel p-4">
-                    <h2 className="text-[15px] font-semibold">Cover image</h2>
-                    <p className="mt-0.5 text-[13px] text-muted">Shown on the home and work pages.</p>
+                  <section className={group + " !gap-1"}>
+                    <h2 className={h2}>{t("Cover image")}</h2>
+                    <p className="mt-0.5 text-[13px] text-muted">{t("Shown on the home and work pages.")}</p>
                     <div className="mt-3">
                       {form.cover_url ? (
                         <div className="relative overflow-hidden rounded-2xl bg-panel-2">
                           <Thumb url={form.cover_url} className="aspect-[4/3] w-full" />
                           <div className="absolute inset-x-2 bottom-2 flex justify-end gap-1">
-                            <Button size="sm" onClick={() => setPick("cover")}>Replace</Button>
-                            <button type="button" onClick={() => set("cover_url", "")} aria-label="Remove cover" className="grid h-9 w-9 place-items-center rounded-lg bg-panel text-accent"><X size={16} /></button>
+                            <Button size="sm" onClick={() => setPick("cover")}>{t("Replace")}</Button>
+                            <button type="button" onClick={() => set("cover_url", "")} aria-label={t("Remove cover")} className="grid h-9 w-9 place-items-center rounded-lg bg-panel text-accent"><X size={16} /></button>
                           </div>
                         </div>
                       ) : (
                         <button type="button" onClick={() => setPick("cover")} className={"grid aspect-[4/3] w-full place-items-center rounded-2xl border-2 border-dashed text-[14px] text-muted hover:border-ink hover:text-ink " + (errors.cover_url ? "border-accent" : "border-line-strong")}>
-                          <span className="grid justify-items-center gap-2"><ImagePlus size={22} /> Choose cover</span>
+                          <span className="grid justify-items-center gap-2"><ImagePlus size={22} /> {t("Choose cover")}</span>
                         </button>
                       )}
-                      {errors.cover_url && <p className="mt-2 text-[12px] font-medium text-accent">{errors.cover_url}</p>}
+                      {errors.cover_url && <p className="mt-2 text-[12px] font-medium text-accent">{t(errors.cover_url)}</p>}
                     </div>
                   </section>
-                  <section className="grid gap-3 rounded-2xl border border-line bg-panel p-4">
-                    <h2 className="text-[15px] font-semibold">Publishing</h2>
+                  <section className={group}>
+                    <h2 className={h2}>{t("Publishing")}</h2>
                     {isOwner ? (
-                      <Field label="Status" hint="Only Published projects appear on the site.">
-                        <select {...txt("status")} className={inp}>{STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select>
+                      <Field label={t("Status")} hint={t("Only Published projects appear on the site.")}>
+                        <select {...txt("status")} className={inp}>{STATUSES.map((s) => <option key={s} value={s}>{t(STATUS_LABEL[s])}</option>)}</select>
                       </Field>
-                    ) : <p className="text-[13px] text-muted">Designers save drafts. The owner publishes.</p>}
-                    <label className="flex items-center justify-between gap-3"><span className="text-[14px] font-medium">Feature on home page</span><input type="checkbox" checked={form.featured} onChange={(e) => set("featured", e.target.checked)} className="h-5 w-5 accent-[#DA1F26]" /></label>
-                    <Field label="Order" hint="Lower numbers show first."><input type="number" value={form.sort_order} onChange={(e) => set("sort_order", Number(e.target.value))} className={inp} /></Field>
-                    <Field label="External link (optional)" error={errors.project_url} hint="If the project also lives on Behance or a live site."><input {...txt("project_url")} type="url" placeholder="https://" className={inp + err("project_url")} /></Field>
+                    ) : <p className="text-[13px] text-muted">{t("Designers save drafts. The owner publishes.")}</p>}
+                    <label className="flex items-center justify-between gap-3"><span className="text-[14px] font-medium">{t("Feature on home page")}</span><input type="checkbox" checked={form.featured} onChange={(e) => set("featured", e.target.checked)} className="h-5 w-5 accent-[#DA1F26]" /></label>
+                    <Field label={t("Order")} hint={t("Lower numbers show first.")}><input type="number" value={form.sort_order} onChange={(e) => set("sort_order", Number(e.target.value))} className={inp} /></Field>
+                    <Field label={t("External link (optional)")} error={errors.project_url && t(errors.project_url)} hint={t("If the project also lives on Behance or a live site.")}><input {...txt("project_url")} dir="ltr" type="url" placeholder="https://" className={inp + err("project_url")} /></Field>
                   </section>
                   {id && isOwner && (
                     <div className="flex items-center justify-between gap-2 px-1">
-                      {live && <a href={`/work-details.html?id=${id}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted hover:text-ink"><ExternalLink size={14} /> View on site</a>}
-                      <button type="button" onClick={() => setConfirmDel(true)} className="ml-auto inline-flex items-center gap-1.5 text-[13px] font-medium text-accent hover:underline"><Trash2 size={14} /> Delete project</button>
+                      {live && <a href={`/work-details.html?id=${id}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted hover:text-ink"><ExternalLink size={14} /> {t("View on site")}</a>}
+                      <button type="button" onClick={() => setConfirmDel(true)} className="ms-auto inline-flex items-center gap-1.5 text-[13px] font-medium text-accent hover:underline"><Trash2 size={14} /> {t("Delete project")}</button>
                     </div>
                   )}
                 </div>
@@ -330,7 +333,7 @@ function Builder() {
         onClose={() => setPick(null)}
         onPick={onPicked}
       />
-      <ConfirmDialog open={confirmDel} title="Delete this project?" body={<>&quot;{form.title}&quot; will be removed from the dashboard and the site. This can&apos;t be undone.</>} confirmLabel="Delete project" busy={deleting} onConfirm={remove} onCancel={() => setConfirmDel(false)} />
+      <ConfirmDialog open={confirmDel} title={t("Delete this project?")} body={t('"{x}" will be removed from the dashboard and the site. This can\'t be undone.', { x: form.title })} confirmLabel={t("Delete project")} busy={deleting} onConfirm={remove} onCancel={() => setConfirmDel(false)} />
     </div>
   );
 }
