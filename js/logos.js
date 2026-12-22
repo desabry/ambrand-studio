@@ -1,13 +1,13 @@
 /**
- * Logo gallery: "New" = masonry with a popup viewer, "Redesign" = before/after compare sliders.
+ * Logo gallery: "New" = Bento mosaic (js/bento.js) with a popup viewer, "Redesign" = before/after compare sliders.
  * Items come from the dashboard (Supabase `logo_items`, published only). Until something is
  * published, the page shows Ambrand's own logo set and its own old-to-new redesign.
  */
 (function () {
     'use strict';
-    const masonry = document.getElementById('lgMasonry');
+    const bento = document.getElementById('lgBento');
     const compare = document.getElementById('lgCompare');
-    if (!masonry || !compare) return;
+    if (!bento || !compare) return;
     const CACHE = 'ambrand-logos-v1';
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const lang = () => (document.documentElement.lang === 'ar' ? 'ar' : 'en');
@@ -31,13 +31,16 @@
 
     let data = null; // {news, redesigns}
 
-    /* ---------------- New: masonry + popup ---------------- */
+    /* ---------------- New: Bento + popup ---------------- */
     let news = [];
+    // Dark tiles get a light name chip, light tiles a black one
+    const isDark = (c) => { const h = okBg(c); if (!h) return false; const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return v[0] * 0.299 + v[1] * 0.587 + v[2] * 0.114 < 140; };
     function renderNew() {
         const list = data.news.length ? data.news : OWN_NEW;
         news = list;
-        masonry.innerHTML = list.map((it, i) =>
-            '<li><button type="button" class="lg-item" data-i="' + i + '" style="--lg-bg:' + (okBg(it.bg) || '#FFFFFF') + '" aria-label="' + esc(pick(it.title, it.title_ar)) + '">' +
+        const areas = window.AmbrandBento.areas(list.length);
+        bento.innerHTML = list.map((it, i) =>
+            '<li style="' + areas[i] + '"><button type="button" class="lg-item' + (isDark(it.bg) ? ' is-dark' : '') + '" data-i="' + i + '" style="--lg-bg:' + (okBg(it.bg) || '#FFFFFF') + '" aria-label="' + esc(pick(it.title, it.title_ar)) + '">' +
             '<img src="' + esc(okUrl(it.image_url)) + '" alt="" loading="lazy" decoding="async">' +
             '<span class="lg-cap"><b>' + esc(pick(it.title, it.title_ar)) + '</b>' + (pick(it.category, it.category_ar) ? '<i>' + esc(pick(it.category, it.category_ar)) + '</i>' : '') + '</span></button></li>'
         ).join('');
@@ -98,7 +101,7 @@
         pop.classList.remove('is-open'); pop.hidden = true; document.documentElement.classList.remove('lg-lock');
         if (lastBtn && document.contains(lastBtn)) lastBtn.focus();
     }
-    masonry.addEventListener('click', (e) => { const b = e.target.closest('.lg-item'); if (b) openPop(+b.dataset.i, b); });
+    bento.addEventListener('click', (e) => { const b = e.target.closest('.lg-item'); if (b) openPop(+b.dataset.i, b); });
 
     /* ---------------- Redesign: before/after compare ---------------- */
     function renderRe() {
