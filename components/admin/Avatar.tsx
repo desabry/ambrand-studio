@@ -3,12 +3,12 @@
 import { useState } from "react";
 
 /** Round profile picture. Falls back to initials when there is no image or it fails to load. */
-export function Avatar({ url, initials, name, size = 36 }: { url?: string | null; initials: string; name?: string; size?: number }) {
+export function Avatar({ url, initials, name, size = 36, onRail = false }: { url?: string | null; initials: string; name?: string; size?: number; onRail?: boolean }) {
   const [failed, setFailed] = useState<string | null>(null);
   const showImg = !!url && failed !== url;
   return (
     <span
-      className="relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-ink font-semibold text-bg"
+      className={"relative grid shrink-0 place-items-center overflow-hidden rounded-full font-bold " + (onRail ? "bg-rail-active text-rail-active-ink" : "bg-ink text-bg")}
       style={{ width: size, height: size, fontSize: Math.round(size / 3) }}
       title={name}
     >

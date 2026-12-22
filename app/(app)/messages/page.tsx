@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Inbox, Mail, Phone, ArrowLeft, Archive, ArchiveRestore, Trash2, CheckCheck, Reply, Search } from "lucide-react";
+import { Inbox, ArrowLeft, Archive, ArchiveRestore, Trash2, CheckCheck, Reply } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/admin/auth";
-import { Shell } from "@/components/admin/Shell";
-import { Button, ConfirmDialog, Empty, inputCls, useToast } from "@/components/admin/ui";
+import { useI18n } from "@/components/admin/i18n";
+import { MESSAGES_CHANGED, Shell } from "@/components/admin/Shell";
+import { Button, ConfirmDialog, Empty, SearchBox, Segmented, useToast } from "@/components/admin/ui";
 
 type Status = "new" | "read" | "replied" | "archived";
 type Msg = { id: string; name: string; email: string; phone: string | null; subject: string | null; message: string; status: Status; created_at: string; read_at: string | null };
@@ -17,18 +18,19 @@ const TABS: { key: "inbox" | Status; label: string }[] = [
   { key: "archived", label: "Archived" },
 ];
 
-function when(iso: string) {
+function when(iso: string, locale: string) {
   const d = new Date(iso);
   const today = new Date();
   const same = d.toDateString() === today.toDateString();
   return same
-    ? d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
-    : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: d.getFullYear() === today.getFullYear() ? undefined : "numeric" });
+    ? d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleDateString(locale, { day: "numeric", month: "short", year: d.getFullYear() === today.getFullYear() ? undefined : "numeric" });
 }
 
 export default function MessagesPage() {
   const supabase = createClient();
   const toast = useToast();
+  const { t, locale } = useI18n();
   const { profile } = useAuth();
   const isOwner = profile?.role === "owner";
   const [rows, setRows] = useState<Msg[] | null>(null);
@@ -69,7 +71,8 @@ export default function MessagesPage() {
     const { error } = await supabase.from("messages").update(patch).eq("id", m.id);
     if (error) { toast("error", error.message); return; }
     setRows((xs) => (xs || []).map((x) => (x.id === m.id ? { ...x, ...patch } : x)));
-    if (!quiet) toast("ok", status === "archived" ? "Archived." : status === "replied" ? "Marked as replied." : status === "read" ? "Marked as read." : "Moved back to inbox.");
+    window.dispatchEvent(new Event(MESSAGES_CHANGED));
+    if (!quiet) toast("ok", t(status === "archived" ? "Archived." : status === "replied" ? "Marked as replied." : m.status === "archived" ? "Moved back to inbox." : "Marked as read."));
   }
 
   function select(m: Msg) {
@@ -86,95 +89,105 @@ export default function MessagesPage() {
     setRows((xs) => (xs || []).filter((x) => x.id !== toDelete.id));
     if (openId === toDelete.id) setOpenId(null);
     setToDelete(null);
-    toast("ok", "Message deleted.");
+    window.dispatchEvent(new Event(MESSAGES_CHANGED));
+    toast("ok", t("Message deleted."));
   }
 
   if (profile && !isOwner) {
     return (
-      <Shell title="Messages">
-        <div className="mx-auto max-w-md rounded-3xl border border-line bg-panel p-8 text-center text-[15px] text-muted">Messages from the contact form are visible to the studio owner only.</div>
+      <Shell title={t("Messages")}>
+        <div className="mx-auto max-w-md rounded-3xl border border-line bg-panel p-8 text-center text-[15px] text-muted">{t("Messages from the contact form are visible to the studio owner only.")}</div>
       </Shell>
     );
   }
 
   const mailto = (m: Msg) => `mailto:${m.email}?subject=${encodeURIComponent("Re: " + (m.subject || "Your message to Ambrand Studio"))}`;
 
+  const act = "inline-flex h-10 items-center gap-2 rounded-xl px-3 text-[14px] font-semibold text-muted transition-colors hover:bg-panel-2 hover:text-ink";
+  const initial = (n: string) => n.trim().slice(0, 1).toUpperCase() || "?";
+
   return (
-    <Shell title="Messages" actions={counts.new > 0 ? <span className="rounded-full bg-accent px-2.5 py-1 text-[12px] font-semibold text-accent-ink">{counts.new} new</span> : undefined}>
-      <div className="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-4">
-        <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div role="tablist" aria-label="Filter messages" className="flex min-w-0 max-w-full gap-1 overflow-x-auto rounded-xl border border-line bg-panel p-1">
-            {TABS.map((t) => (
-              <button key={t.key} role="tab" type="button" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
-                className={"h-8 shrink-0 rounded-lg px-3 text-[13px] font-medium transition-colors " + (tab === t.key ? "bg-ink text-bg" : "text-muted hover:text-ink")}>
-                {t.label} <span className="ml-1 opacity-60">{counts[t.key]}</span>
-              </button>
-            ))}
-          </div>
-          <label className="relative md:w-72">
-            <span className="sr-only">Search messages</span>
-            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or text" className={inputCls + " h-10 pl-9"} />
-          </label>
+    <Shell title={t("Messages")}>
+      <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,1fr)] gap-4">
+        <div className={"min-w-0 flex-col gap-3 md:flex md:flex-row md:items-center md:justify-between " + (open ? "hidden" : "flex")}>
+          <Segmented label={t("Filter messages")} value={tab} onChange={setTab} options={TABS.map((x) => ({ value: x.key, label: t(x.label), count: counts[x.key] }))} />
+          <SearchBox label={t("Search messages")} placeholder={t("Search name, email or text")} value={q} onChange={setQ} className="md:w-80" />
         </div>
 
-        {error && <p role="alert" className="rounded-xl bg-accent-soft px-4 py-3 text-[14px] text-accent">{error}</p>}
+        {error && <p role="alert" className="rounded-xl bg-accent-soft px-4 py-3 text-[14px] text-danger">{error}</p>}
 
         {!rows ? (
-          <div className="grid gap-3" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="h-20 animate-pulse rounded-3xl bg-panel" />)}</div>
+          <div className="grid gap-3 rounded-3xl border border-line bg-panel p-4" aria-busy="true">{[0, 1, 2, 3].map((i) => <div key={i} className="h-16 animate-pulse rounded-xl bg-panel-2" />)}</div>
         ) : rows.length === 0 ? (
-          <Empty icon={<Inbox size={22} />} title="No messages yet" body="When someone sends the contact form on your site, it shows up here." />
+          <Empty icon={<Inbox size={22} />} title={t("No messages yet")} body={t("When someone sends the contact form on your site, it shows up here.")} />
         ) : (
-          <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-            <ul className={"min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-2 " + (open ? "hidden lg:grid" : "grid")}>
-              {shown.length === 0 && <li className="rounded-3xl border border-line bg-panel px-6 py-10 text-center text-[14px] text-muted">Nothing here.</li>}
-              {shown.map((m) => (
-                <li key={m.id}>
-                  <button type="button" onClick={() => select(m)} aria-current={openId === m.id}
-                    className={"block w-full min-w-0 rounded-2xl border bg-panel p-4 text-left transition-colors " + (openId === m.id ? "border-ink" : "border-line hover:border-line-strong")}>
-                    <div className="flex items-center gap-2">
-                      {m.status === "new" && <span className="h-2 w-2 shrink-0 rounded-full bg-accent" aria-label="New" />}
-                      <span className={"min-w-0 flex-1 truncate text-[15px] " + (m.status === "new" ? "font-bold" : "font-medium")}>{m.name}</span>
-                      <span className="shrink-0 text-[12px] text-faint">{when(m.created_at)}</span>
-                    </div>
-                    <p className="mt-0.5 truncate text-[13px] font-medium">{m.subject || "(no subject)"}</p>
-                    <p className="mt-0.5 truncate text-[13px] text-muted">{m.message}</p>
-                  </button>
-                </li>
-              ))}
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] overflow-hidden rounded-3xl border border-line bg-panel lg:h-[calc(100vh-13rem)] lg:min-h-[460px] lg:grid-cols-[minmax(0,372px)_minmax(0,1fr)]">
+            <ul className={"min-w-0 divide-y divide-line overflow-y-auto lg:block lg:border-e lg:border-line " + (open ? "hidden" : "block")}>
+              {shown.length === 0 && <li className="px-6 py-12 text-center text-[15px] text-muted">{t("Nothing here.")}</li>}
+              {shown.map((m) => {
+                const isNew = m.status === "new";
+                const on = openId === m.id;
+                return (
+                  <li key={m.id}>
+                    <button type="button" onClick={() => select(m)} aria-current={on || undefined}
+                      className={"relative block w-full min-w-0 px-5 py-4 text-start transition-colors focus-visible:-outline-offset-2 " + (on ? "bg-panel-2" : "hover:bg-panel-2/60")}>
+                      {(isNew || on) && <span className={"absolute inset-y-0 start-0 w-1 " + (isNew ? "bg-accent" : "bg-ink")} aria-hidden="true" />}
+                      <span className="flex items-baseline gap-2">
+                        <span className={"bidi min-w-0 flex-1 truncate text-[15px] " + (isNew ? "font-black" : "font-semibold")}>{m.name}</span>
+                        {isNew && <span className="text-[13px] font-bold text-danger">{t("New")}</span>}
+                        <span className="shrink-0 text-[13px] text-faint">{when(m.created_at, locale)}</span>
+                      </span>
+                      <span className={"bidi mt-1 block truncate text-[14px] " + (isNew ? "font-bold" : "")}>{m.subject || t("(no subject)")}</span>
+                      <span className="bidi mt-0.5 block truncate text-[14px] text-muted">{m.message}</span>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
 
             {open ? (
-              <article className="min-w-0 rounded-3xl border border-line bg-panel p-5 sm:p-6">
-                <button type="button" onClick={() => setOpenId(null)} className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-muted hover:text-ink lg:hidden"><ArrowLeft size={15} /> Back</button>
-                <h2 className="break-words text-[20px] font-semibold tracking-[-0.01em]">{open.subject || "(no subject)"}</h2>
-                <dl className="mt-4 grid gap-2 text-[14px]">
-                  <div className="flex gap-2"><dt className="w-16 shrink-0 text-muted">From</dt><dd className="min-w-0 break-words font-medium">{open.name}</dd></div>
-                  <div className="flex gap-2"><dt className="w-16 shrink-0 text-muted">Email</dt><dd className="min-w-0 break-all"><a className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline" href={`mailto:${open.email}`}><Mail size={14} />{open.email}</a></dd></div>
-                  {open.phone && <div className="flex gap-2"><dt className="w-16 shrink-0 text-muted">Phone</dt><dd><a className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline" href={`tel:${open.phone}`}><Phone size={14} />{open.phone}</a></dd></div>}
-                  <div className="flex gap-2"><dt className="w-16 shrink-0 text-muted">Sent</dt><dd>{new Date(open.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</dd></div>
-                </dl>
-                <p dir="auto" className="mt-5 whitespace-pre-wrap break-words rounded-2xl bg-panel-2 p-4 text-[15px] leading-relaxed">{open.message}</p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <a href={mailto(open)} onClick={() => open.status !== "replied" && setStatus(open, "replied", true)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-4 text-[14px] font-semibold text-accent-ink hover:bg-[#BD1E24]"><Reply size={16} /> Reply by email</a>
-                  {open.status !== "replied" && <Button onClick={() => setStatus(open, "replied")}><CheckCheck size={16} /> Mark replied</Button>}
+              <article className="flex min-w-0 flex-col overflow-y-auto">
+                <div className="flex flex-wrap items-center gap-1 border-b border-line px-3 py-2 sm:px-5">
+                  <button type="button" onClick={() => setOpenId(null)} aria-label={t("Back to messages")} className={act + " lg:hidden"}><ArrowLeft size={18} className="rtl:-scale-x-100" /></button>
+                  {open.status !== "replied" && <button type="button" className={act} onClick={() => setStatus(open, "replied")}><CheckCheck size={17} aria-hidden="true" />{t("Mark replied")}</button>}
                   {open.status === "archived"
-                    ? <Button onClick={() => setStatus(open, "read")}><ArchiveRestore size={16} /> Move to inbox</Button>
-                    : <Button onClick={() => setStatus(open, "archived")}><Archive size={16} /> Archive</Button>}
-                  <Button variant="ghost" onClick={() => setToDelete(open)} className="ml-auto text-accent"><Trash2 size={16} /> Delete</Button>
+                    ? <button type="button" className={act} onClick={() => setStatus(open, "read")}><ArchiveRestore size={17} aria-hidden="true" />{t("Move to inbox")}</button>
+                    : <button type="button" className={act} onClick={() => setStatus(open, "archived")}><Archive size={17} aria-hidden="true" />{t("Archive")}</button>}
+                  <button type="button" className={act + " ms-auto hover:!text-danger"} onClick={() => setToDelete(open)}><Trash2 size={17} aria-hidden="true" /><span className="max-sm:sr-only">{t("Delete")}</span></button>
+                </div>
+                <div className="flex-1 px-5 py-6 sm:px-8">
+                  <h2 className="bidi break-words text-[24px] font-black leading-tight tracking-[-0.01em] sm:text-[28px]">{open.subject || t("(no subject)")}</h2>
+                  <div className="mt-5 flex items-start gap-3">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink text-[17px] font-bold text-bg" aria-hidden="true">{initial(open.name)}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[15px] font-bold"><bdi>{open.name}</bdi></p>
+                      <p className="mt-0.5 flex flex-wrap gap-x-4 gap-y-1 text-[14px] text-muted">
+                        <a className="break-all underline decoration-line-strong underline-offset-4 hover:text-ink" href={`mailto:${open.email}`} aria-label={`${t("Email")}: ${open.email}`}><bdi>{open.email}</bdi></a>
+                        {open.phone && <a className="underline decoration-line-strong underline-offset-4 hover:text-ink" href={`tel:${open.phone}`} aria-label={`${t("Phone")}: ${open.phone}`}><bdi>{open.phone}</bdi></a>}
+                      </p>
+                    </div>
+                    <time dateTime={open.created_at} className="hidden shrink-0 text-[13px] text-faint sm:block">{new Date(open.created_at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })}</time>
+                  </div>
+                  <p className="bidi mt-7 max-w-[68ch] whitespace-pre-wrap break-words text-[16px] leading-[1.75]">{open.message}</p>
+                </div>
+                <div className="border-t border-line px-5 py-4 sm:px-8">
+                  <a href={mailto(open)} onClick={() => open.status !== "replied" && setStatus(open, "replied", true)} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 text-[15px] font-bold text-accent-ink transition-colors hover:bg-[#BD1E24] sm:w-auto"><Reply size={18} className="rtl:-scale-x-100" aria-hidden="true" />{t("Reply by email")}</a>
                 </div>
               </article>
             ) : (
-              <div className="hidden place-items-center rounded-3xl border border-dashed border-line-strong p-10 text-[14px] text-muted lg:grid">Select a message to read it.</div>
+              <div className="hidden place-content-center justify-items-center gap-1 p-10 text-center lg:grid">
+                <p className="text-[17px] font-bold">{t("Select a message to read it")}</p>
+                <p className="text-[14px] text-muted">{t("Opening a new message marks it as read.")}</p>
+              </div>
             )}
           </div>
         )}
       </div>
 
       <ConfirmDialog
-        open={!!toDelete} title="Delete this message?"
-        body={<>The message from {toDelete?.name} will be removed for good. Archive it instead if you may need it later.</>}
-        confirmLabel="Delete message" busy={busy} onConfirm={confirmDelete} onCancel={() => setToDelete(null)}
+        open={!!toDelete} title={t("Delete this message?")}
+        body={t("The message from {x} will be removed for good. Archive it instead if you may need it later.", { x: toDelete?.name ?? "" })}
+        confirmLabel={t("Delete message")} busy={busy} onConfirm={confirmDelete} onCancel={() => setToDelete(null)}
       />
     </Shell>
   );

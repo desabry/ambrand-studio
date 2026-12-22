@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Images, Copy, Trash2, Search } from "lucide-react";
+import { Images, Copy, Trash2 } from "lucide-react";
 import { useAuth } from "@/components/admin/auth";
+import { useI18n } from "@/components/admin/i18n";
 import { Shell } from "@/components/admin/Shell";
 import { Dropzone, Thumb } from "@/components/admin/MediaPicker";
-import { ConfirmDialog, Empty, inputCls, useToast } from "@/components/admin/ui";
+import { ConfirmDialog, Empty, SearchBox, Segmented, useToast } from "@/components/admin/ui";
 import { deleteMedia, displayName, isVideo, listMedia, prettyBytes, type MediaItem } from "@/lib/media";
 import { createClient } from "@/lib/supabase/client";
 
@@ -13,6 +14,7 @@ type Kind = "all" | "image" | "video";
 
 export default function MediaPage() {
   const toast = useToast();
+  const { t } = useI18n();
   const { profile } = useAuth();
   const canDelete = profile?.role === "owner";
   const [items, setItems] = useState<MediaItem[] | null>(null);
@@ -51,69 +53,56 @@ export default function MediaPage() {
     try {
       await deleteMedia(toDelete.path);
       setItems((xs) => (xs || []).filter((x) => x.path !== toDelete.path));
-      toast("ok", "File deleted.");
+      toast("ok", t("File deleted."));
       setToDelete(null);
     } catch (e) {
-      toast("error", e instanceof Error ? e.message : "Couldn't delete the file.");
+      toast("error", e instanceof Error ? e.message : t("Couldn't delete the file."));
     }
     setBusy(false);
   }
 
   async function copy(url: string) {
-    try { await navigator.clipboard.writeText(url); toast("ok", "Link copied."); }
-    catch { toast("error", "Couldn't copy. Select the link manually."); }
+    try { await navigator.clipboard.writeText(url); toast("ok", t("Link copied.")); }
+    catch { toast("error", t("Couldn't copy. Select the link manually.")); }
   }
 
+  const grid = "grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
   const total = (items || []).reduce((n, m) => n + (m.size || 0), 0);
 
   return (
-    <Shell title="Media">
-      <div className="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-5">
+    <Shell title={t("Media")}>
+      <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,1fr)] gap-5">
         <Dropzone onUploaded={(up) => setItems((xs) => [...up, ...(xs || [])])} />
 
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-3">
-            <div role="tablist" aria-label="Filter by type" className="flex gap-1 rounded-xl border border-line bg-panel p-1">
-              {(["all", "image", "video"] as Kind[]).map((k) => (
-                <button key={k} role="tab" type="button" aria-selected={kind === k} onClick={() => setKind(k)}
-                  className={"h-8 rounded-lg px-3 text-[13px] font-medium capitalize transition-colors " + (kind === k ? "bg-ink text-bg" : "text-muted hover:text-ink")}>
-                  {k === "all" ? "All" : k + "s"}
-                </button>
-              ))}
-            </div>
-            {items && <span className="text-[13px] text-muted">{items.length} files / {prettyBytes(total)}</span>}
-          </div>
-          <label className="relative md:w-72">
-            <span className="sr-only">Search files</span>
-            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search file name" className={inputCls + " h-10 pl-9"} />
-          </label>
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+          <Segmented<Kind> label={t("Filter by type")} value={kind} onChange={setKind} className="self-start"
+            options={[{ value: "all", label: t("All") }, { value: "image", label: t("Images") }, { value: "video", label: t("Videos") }]} />
+          {items && <p className="flex-1 text-[14px] text-muted">{t("{n} files, {size}", { n: items.length, size: "\u2066" + prettyBytes(total) + "\u2069" })}</p>}
+          <SearchBox label={t("Search files")} placeholder={t("Search file name")} value={q} onChange={setQ} className="md:w-72" />
         </div>
 
-        {error && <p role="alert" className="rounded-xl bg-accent-soft px-4 py-3 text-[14px] text-accent">{error}</p>}
+        {error && <p role="alert" className="rounded-xl bg-accent-soft px-4 py-3 text-[14px] text-danger">{error}</p>}
 
         {!items ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4" aria-busy="true">
-            {Array.from({ length: 8 }).map((_, i) => <div key={i} className="aspect-square animate-pulse rounded-3xl bg-panel" />)}
-          </div>
+          <div className={grid} aria-busy="true">{Array.from({ length: 10 }).map((_, i) => <div key={i} className="aspect-[4/3] animate-pulse rounded-2xl bg-panel" />)}</div>
         ) : items.length === 0 ? (
-          <Empty icon={<Images size={22} />} title="No media yet" body="Upload images and videos here, then use them as project covers and galleries." />
+          <Empty icon={<Images size={22} />} title={t("No media yet")} body={t("Upload images and videos here, then use them as project covers and galleries.")} />
         ) : shown.length === 0 ? (
-          <p className="rounded-3xl border border-line bg-panel px-6 py-10 text-center text-[14px] text-muted">No files match.</p>
+          <p className="rounded-3xl border border-line bg-panel px-6 py-12 text-center text-[15px] text-muted">{t("No files match.")}</p>
         ) : (
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <ul className={grid}>
             {shown.map((m) => (
-              <li key={m.path} className="min-w-0 overflow-hidden rounded-3xl border border-line bg-panel">
-                <a href={m.url} target="_blank" rel="noopener" className="block aspect-square bg-panel-2">
+              <li key={m.path} className="min-w-0">
+                <a href={m.url} target="_blank" rel="noopener" className="block aspect-[4/3] overflow-hidden rounded-2xl bg-panel ring-1 ring-line transition-shadow hover:ring-2 hover:ring-ink">
                   <Thumb url={m.url} alt={displayName(m.name)} className="h-full w-full" />
                 </a>
-                <div className="flex items-center gap-2 p-3">
+                <div className="mt-1.5 flex items-center">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-medium" title={displayName(m.name)}>{displayName(m.name)}</p>
-                    <p className="text-[12px] text-faint">{m.size ? prettyBytes(m.size) : ""}</p>
+                    <p className="truncate text-[14px] font-semibold" title={displayName(m.name)}><bdi>{displayName(m.name)}</bdi></p>
+                    <p className="text-[13px] text-muted"><bdi>{m.size ? prettyBytes(m.size) : ""}</bdi></p>
                   </div>
-                  <button type="button" onClick={() => copy(m.url)} aria-label={`Copy link to ${displayName(m.name)}`} title="Copy link" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-panel-2 hover:text-ink"><Copy size={15} /></button>
-                  {canDelete && <button type="button" onClick={() => askDelete(m)} aria-label={`Delete ${displayName(m.name)}`} title="Delete" className="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-accent-soft hover:text-accent"><Trash2 size={15} /></button>}
+                  <button type="button" onClick={() => copy(m.url)} aria-label={t("Copy link to {x}", { x: displayName(m.name) })} title={t("Copy link")} className="grid h-10 w-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-panel hover:text-ink"><Copy size={16} /></button>
+                  {canDelete && <button type="button" onClick={() => askDelete(m)} aria-label={t("Delete {x}", { x: displayName(m.name) })} title={t("Delete")} className="grid h-10 w-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-panel hover:text-danger"><Trash2 size={16} /></button>}
                 </div>
               </li>
             ))}
@@ -123,14 +112,14 @@ export default function MediaPage() {
 
       <ConfirmDialog
         open={!!toDelete}
-        title="Delete this file?"
+        title={t("Delete this file?")}
         body={
           <>
-            <span className="block">{toDelete ? displayName(toDelete.name) : ""} will be deleted permanently.</span>
-            {usedBy.length > 0 && <span className="mt-2 block font-medium text-accent">It&apos;s still used by: {usedBy.join(", ")}. Those pages will show an empty space.</span>}
+            <span className="block">{t("{x} will be deleted permanently.", { x: toDelete ? displayName(toDelete.name) : "" })}</span>
+            {usedBy.length > 0 && <span className="mt-2 block font-semibold text-danger">{t("It's still used by: {x}. Those pages will show an empty space.", { x: usedBy.join(", ") })}</span>}
           </>
         }
-        confirmLabel="Delete file"
+        confirmLabel={t("Delete file")}
         busy={busy}
         onConfirm={confirmDelete}
         onCancel={() => setToDelete(null)}
