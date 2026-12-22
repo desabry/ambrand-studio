@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Claude skills are docs, not UI: keep their class names out of the admin CSS. */
+@source not "../.claude";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
