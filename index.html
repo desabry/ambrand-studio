@@ -14,222 +14,107 @@
     <link rel="apple-touch-icon" href="images/brand/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&family=Geist+Mono:wght@400;500&family=Tajawal:wght@400;500;700;800&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap">
-    <link rel="stylesheet" href="css/site.css">
-    <link rel="stylesheet" href="css/scroll-float.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&display=swap">
+    <link rel="stylesheet" href="css/site.css?v=c161f362">
     <script>document.documentElement.classList.remove('no-js');try{if(localStorage.getItem('ambrand-lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
+    <script>try{var u=JSON.parse(localStorage.getItem('ambrand-ui-v1')||'{}');if(u['ui.loader.on']!=='0'&&!sessionStorage.getItem('ambrand-loaded')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('ld-on')}catch(e){}</script>
+    <script>try{if(sessionStorage.getItem('ambrand-pt')){var u=JSON.parse(localStorage.getItem('ambrand-ui-v1')||'{}'),c=u['ui.trans.color'];document.documentElement.style.setProperty('--pt-bg',/^#[0-9a-f]{6}$/i.test(c||'')?c:'#010101');document.documentElement.classList.add('pt-in')}}catch(e){}</script>
 </head>
 <body class="is-home">
+    <div class="ld" id="ldr" aria-hidden="true"><div class="ld-in"><p class="ld-name" id="ldName">ambrand®</p><div class="ld-bar"><i id="ldBar"></i></div><p class="ld-count"><b id="ldNum">0</b><sup>%</sup></p></div></div>
     <a class="skip-link" href="#main"><span data-i18n="nav.skip">Skip to content</span></a>
 
-    <header class="site-header" id="siteHeader">
-        <div class="container header-inner">
-            <a href="index.html" class="brand" aria-label="Ambrand Studio home">
-                <img src="images/brand/cases/ambrand-horizontal-light.svg" alt="Ambrand Studio" width="445" height="96">
-            </a>
-            <nav class="main-nav" aria-label="Main">
-                <a href="index.html" class="is-active" aria-current="page"><span data-i18n="nav.home">Home</span></a>
-                <a href="index.html#services"><span data-i18n="nav.services">Services</span></a>
-                <a href="works.html"><span data-i18n="nav.work">Work</span></a>
-                <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
-                <a href="about.html"><span data-i18n="nav.about">About</span></a>
-                <a href="community.html"><span data-i18n="nav.community">Community</span></a>
-            </nav>
-            <div class="header-actions">
-                <button class="lang-toggle" type="button" data-lang-toggle aria-label="Switch language">
-                    <span data-lang-label="ar">ع</span><span data-lang-label="en" hidden>EN</span>
-                </button>
-                <a href="index.html#contact" class="btn btn--sm"><span data-i18n="nav.cta">Start a project</span></a>
-                <button class="menu-toggle" type="button" id="menuToggle" aria-controls="mobileMenu" aria-expanded="false" aria-label="Menu"><span></span></button>
-            </div>
+    <header class="site-header ag-header" id="siteHeader">
+        <a href="index.html" class="ag-tile ag-tile--brand" aria-label="Ambrand Studio home">
+            <img src="images/brand/cases/ambrand-horizontal-red.svg" alt="Ambrand Studio" width="445" height="96">
+        </a>
+        <div class="ag-header-actions">
+            <button class="ag-tile ag-tile--text" type="button" data-lang-toggle aria-label="Switch language">
+                <span data-lang-label="ar">عربي</span><span data-lang-label="en" hidden>EN</span>
+            </button>
+            <button class="ag-tile ag-tile--text ag-menu-btn" type="button" id="menuToggle" aria-controls="mobileMenu" aria-expanded="false"><span class="ag-menu-open" data-i18n="nav.menu">Menu</span><span class="ag-menu-close" data-i18n="ag.close">Close</span></button>
         </div>
     </header>
 
-    <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
-        <nav aria-label="Mobile">
-            <a href="index.html" class="is-active"><small>01</small><span data-i18n="nav.home">Home</span></a>
-            <a href="index.html#services"><small>02</small><span data-i18n="nav.services">Services</span></a>
-            <a href="works.html"><small>03</small><span data-i18n="nav.work">Work</span></a>
-            <a href="logo-gallery.html"><small>04</small><span data-i18n="nav.logos">Logo Gallery</span></a>
-            <a href="about.html"><small>05</small><span data-i18n="nav.about">About</span></a>
-            <a href="community.html"><small>06</small><span data-i18n="nav.community">Community</span></a>
-            <a href="index.html#contact"><small>07</small><span data-i18n="nav.contact">Contact</span></a>
+    <div class="ag-menu" id="mobileMenu" aria-hidden="true">
+        <p class="ag-menu-label" data-i18n="ag.explore">Explore</p>
+        <nav aria-label="Main">
+            <a href="index.html" aria-current="page"><span data-i18n="nav.home">Home</span></a>
+            <a href="about.html"><span data-i18n="nav.about">About</span></a>
+            <a href="works.html"><span data-i18n="nav.work">Work</span></a>
+            <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
+            <a href="services.html"><span data-i18n="nav.services">Services</span></a>
+            <a href="reviews.html"><span data-i18n="nav.reviews">Reviews</span></a>
+            <a href="faq.html"><span data-i18n="nav.faq">FAQ</span></a>
+            <a href="packages.html"><span data-i18n="nav.packages">Packages</span></a>
+            <a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a>
         </nav>
-        <div class="mobile-meta">
-            <a href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a>
-            <a href="tel:+201202123666" dir="ltr">+20 120 2123 666</a>
+        <div class="ag-menu-meta">
+            <a data-contact="email" href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a>
+            <a data-contact="phone1" href="tel:+201202123666" dir="ltr">+20 120 2123 666</a>
+            <a href="#" data-social="instagram" hidden>Instagram</a>
+            <a href="#" data-social="behance" hidden>Behance</a>
+            <a href="#" data-social="linkedin" hidden>LinkedIn</a>
+            <a href="#" data-social="facebook" hidden>Facebook</a>
         </div>
     </div>
 
     <main id="main">
-        <section class="khero" id="home">
-            <div class="khero-card">
-                <div class="khero-glow" aria-hidden="true"><span></span><span></span><span></span></div>
-                <div class="khero-inner">
-                    <div class="khero-top">
-                        <div class="khero-head">
-                            <span class="klabel"><span data-i18n="kh.label">Branding & design studio</span></span>
-                            <h1 class="khero-title"><span data-i18n="kh.title">Let's make WOW</span><i class="kdot">.</i></h1>
-                        </div>
-                        <div class="khero-side">
-                            <p><span data-i18n="kh.lead">We build brands people remember — uniting strategy, identity, packaging, motion and digital into one system.</span></p>
-                            <a href="#works" class="kbtn kbtn--glass"><span data-i18n="kh.cta">View projects</span><span class="kbtn-ico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 8v9H8"/></svg></span></a>
-                        </div>
-                    </div>
-                    <div class="khero-row">
-                        <span data-i18n="tag.1">Strategy</span><span data-i18n="tag.2">Identity</span><span data-i18n="tag.3">Packaging</span><span data-i18n="kh.web">Web &amp; Motion</span><span data-i18n="kh.loc">Egypt</span><span class="khero-scroll"><span data-i18n="kh.scroll">(Scroll to explore ↓)</span></span>
-                    </div>
-                    <div class="kword" aria-hidden="true">ambrand<sup>®</sup></div>
+        <section class="ag-hero" id="home">
+            <div class="ag-hero-bg" id="heroBg" aria-hidden="true"></div>
+            <canvas class="rv-canvas" id="heroReveal" aria-hidden="true" hidden></canvas>
+            <div class="ag-wrap ag-hero-grid">
+                <div class="ag-hero-intro">
+                    <p class="ag-hero-title"><span data-i18n="hero.title">Let's Make WOW</span></p>
+                    <p><span data-i18n="about.lead">We specialize in branding and development, delivering complete creative solutions that help businesses build strong, distinctive identities.</span></p>
+                    <i class="ag-square" aria-hidden="true"></i>
+                </div>
+            </div>
+            <h1 class="ag-wordmark ag-wordmark--hero ag-tt" id="heroWordmark" aria-label="Ambrand Studio"><span class="ag-tt-fallback">AMBRAND<sup>®</sup></span><div id="techText"></div></h1>
+        </section>
+
+        <section class="ag-works" id="works" aria-label="Selected work">
+            <div class="ag-stack" id="projectGrid" data-limit="3" data-style="stack"></div>
+            <a class="ag-more" href="works.html"><span><span data-i18n="ag.more">More projects</span>(…)</span></a>
+        </section>
+
+        <section class="ag-section" id="about" aria-labelledby="about-label">
+            <div class="ag-wrap ag-split">
+                <div class="ag-side">
+                    <h2 class="ag-label" id="about-label"><span data-i18n="sn.about.label">About us</span></h2>
+                    <i class="ag-diamond" aria-hidden="true"></i>
+                </div>
+                <div class="ag-about-text">
+                    <p><span data-i18n="about.p1">From strategy to execution, we turn ideas into clear visual systems that reflect your values and support your growth.</span></p>
+                    <p><span data-i18n="ap.who.p2">With more than 15 years in the field, we've helped hundreds of companies and projects build strong visual identities.</span></p>
                 </div>
             </div>
         </section>
 
-        <section class="kclients" aria-label="Clients">
-            <p class="kclients-label"><span class="klabel"><span data-i18n="kc.label">Trusted by 200+ ambitious brands</span></span></p>
-            <div class="kclients-track"><div class="kclients-group"><span class="kclient">Qahwa<i>.</i></span><span class="kclient">TechSolutions</span><span class="kclient">Organic<i>Beauty</i></span><span class="kclient">FITNESS PRO</span><span class="kclient">Luxury Hotels</span><span class="kclient">Essentials<i>.</i></span><span class="kclient">StartUp Hub</span><span class="kclient">Luxury Scents</span></div><div class="kclients-group" aria-hidden="true"><span class="kclient">Qahwa<i>.</i></span><span class="kclient">TechSolutions</span><span class="kclient">Organic<i>Beauty</i></span><span class="kclient">FITNESS PRO</span><span class="kclient">Luxury Hotels</span><span class="kclient">Essentials<i>.</i></span><span class="kclient">StartUp Hub</span><span class="kclient">Luxury Scents</span></div></div>
-        </section>
-
-        <section class="ksection kintro" id="about" aria-labelledby="about-title">
-            <div class="kwrap">
-                <span class="klabel"><span data-i18n="ki.label">Hey, just an intro</span></span>
-                <h2 class="kbig" id="about-title"><span data-i18n="ki.title" data-scroll-float>Ambrand</span><i class="kdot">.</i></h2>
-                <div class="kintro-body">
-                    <p class="kintro-text reveal"><span data-i18n-html="ki.text">A branding studio building <em>brands that last.</em> We turn ideas into identities, packaging, websites and motion that people remember.</span></p>
-                    <div class="kintro-cta reveal" style="--d:.1s"><a href="#contact" class="kbtn kbtn--red"><span data-i18n="ki.cta">Get in touch</span><span class="kbtn-ico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 8v9H8"/></svg></span></a></div>
-                </div>
+        <section class="ag-section" id="process" aria-labelledby="process-label">
+            <div class="ag-wrap">
+                <h2 class="ag-label" id="process-label"><span data-i18n="kp.title">How we work</span></h2>
+                <ol class="ag-rows">
+                    <li><span class="ag-row-key">.01</span><h3 data-i18n="kp.1">Discover</h3><p data-i18n="kp.1.d">We listen first: your business, audience, competitors and goals.</p></li>
+                    <li><span class="ag-row-key">.02</span><h3 data-i18n="kp.2">Strategy</h3><p data-i18n="kp.2.d">We define positioning, personality and the message your brand should own.</p></li>
+                    <li><span class="ag-row-key">.03</span><h3 data-i18n="kp.3">Design</h3><p data-i18n="kp.3.d">Logo, identity system and key applications, refined together with you.</p></li>
+                    <li><span class="ag-row-key">.04</span><h3 data-i18n="kp.4">Build</h3><p data-i18n="kp.4.d">Guidelines, packaging, website and motion — everything ready to use.</p></li>
+                    <li><span class="ag-row-key">.05</span><h3 data-i18n="kp.5">Launch</h3><p data-i18n="kp.5.d">We hand over every file and stay with you as the brand goes live.</p></li>
+                </ol>
             </div>
         </section>
 
-        <section class="ksection" id="works" aria-labelledby="works-title">
-            <div class="kwrap">
-                <div class="khead">
-                    <div>
-                        <span class="klabel"><span data-i18n="kw.label">Selected work — 2025/26</span></span>
-                        <h2 class="kbig" id="works-title"><span data-i18n="kw.title" data-scroll-float>Featured work</span><i class="kdot">.</i></h2>
-                    </div>
-                    <div class="khead-side">
-                        <p><span data-i18n="kw.lead">Identity systems, packaging, campaigns and websites for brands that refuse to blend in.</span></p>
-                        <a href="works.html" class="kbtn kbtn--dark"><span data-i18n="kw.all">All work</span><span class="kbtn-ico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 8v9H8"/></svg></span></a>
-                    </div>
+        <section class="ag-section ag-section--contact" id="contact" aria-labelledby="contact-title">
+            <div class="ag-contact">
+                <div class="ag-contact-info">
+                    <span class="ag-label"><span data-i18n="nav.contact">Contact</span></span>
+                    <h2 class="ag-contact-title" id="contact-title"><span data-i18n="sn.contact.title">Start a project</span></h2>
+                    <p><span data-i18n="ct.lead">Share a few details and we'll get back to you within one business day.</span></p>
+                    <a data-contact="email" href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a>
+                    <a data-contact="phone1" href="tel:+201202123666" dir="ltr">+20 120 2123 666</a>
+                    <a data-contact="phone2" href="tel:+201550347809" dir="ltr">+20 155 034 7809</a>
                 </div>
-            </div>
-            <div class="kwork-grid" id="projectGrid" data-limit="5" data-style="feature"></div>
-        </section>
-
-        <section class="kpanel kpanel--red" id="services" aria-labelledby="services-title">
-            <div class="kpanel-inner">
-                <span class="klabel"><span data-i18n="svc.eyebrow">What we do</span></span>
-                <h2 class="kbig" id="services-title"><span data-i18n="ks.title" data-scroll-float>Services</span><i class="kdot kdot--ink">.</i></h2>
-                <div class="ksvc">
-                    <div class="ksvc-list" role="group" aria-label="Services"><button type="button" class="ksvc-item is-active" data-svc="0" aria-pressed="true"><span data-i18n="svc.b">Branding</span></button><button type="button" class="ksvc-item" data-svc="1" aria-pressed="false"><span data-i18n="svc.d">Digital</span></button><button type="button" class="ksvc-item" data-svc="2" aria-pressed="false"><span data-i18n="svc.m">Motion</span></button><button type="button" class="ksvc-item" data-svc="3" aria-pressed="false"><span data-i18n="svc.s">Strategy</span></button></div>
-                    <div class="ksvc-panels"><div class="ksvc-panel is-active" data-svc-panel="0">
-                            <div class="ksvc-visual ksvc-visual--b"><span class="ksvc-num">01</span><span class="ksvc-cap">01 — <span data-i18n="svc.b">Branding</span></span></div>
-                            <div class="ksvc-info"><p><span data-i18n="ksvc.b.desc">Brand strategy, logo design, visual identity and brand guidelines — the system your whole team can repeat with confidence.</span></p><div class="ktags"><span class="ktag"><span data-i18n="svc.b1">Brand Strategy</span></span><span class="ktag"><span data-i18n="svc.b2">Logo Design</span></span><span class="ktag"><span data-i18n="svc.b3">Visual Identity</span></span><span class="ktag"><span data-i18n="svc.b4">Brand Guidelines</span></span></div>
-                            <div class="ksvc-foot"><span class="kmono"><span data-i18n="ksvc.quote">Fixed quote after a short call</span></span><a href="#contact" class="kbtn kbtn--dark"><span data-i18n="ksvc.cta">Start</span><span class="kbtn-ico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 8v9H8"/></svg></span></a></div></div>
-                        </div><div class="ksvc-panel" data-svc-panel="1" hidden>
-                            <div class="ksvc-visual ksvc-visual--d"><span class="ksvc-num">02</span><span class="ksvc-cap">02 — <span data-i18n="svc.d">Digital</span></span></div>
-                            <div class="ksvc-info"><p><span data-i18n="ksvc.d.desc">Websites, landing pages and UX/UI that turn your brand into an experience people enjoy using.</span></p><div class="ktags"><span class="ktag"><span data-i18n="svc.d1">Web Design</span></span><span class="ktag"><span data-i18n="svc.d2">Web Development</span></span><span class="ktag"><span data-i18n="svc.d3">UX/UI Design</span></span><span class="ktag"><span data-i18n="svc.d4">Landing Pages</span></span></div>
-                            <div class="ksvc-foot"><span class="kmono"><span data-i18n="ksvc.quote">Fixed quote after a short call</span></span><a href="#contact" class="kbtn kbtn--dark"><span data-i18n="ksvc.cta">Start</span><span class="kbtn-ico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 8v9H8"/></svg></span></a></div></div>
-                        </div><div class="ksvc-panel" data-svc-panel="2" hidden>
-                            <div class="ksvc-visual ksvc-visual--m"><span class="ksvc-num">03</span><span class="ksvc-cap">03 — <span data-i18n="svc.m">Motion</span></span></div>
-                            <div class="ksvc-info"><p><span data-i18n="ksvc.m.desc">Motion graphics, video and animation that give your brand rhythm on every screen.</span></p><div class="ktags"><span class="ktag"><span data-i18n="svc.m1">Motion Graphics</span></span><span class="ktag"><span data-i18n="svc.m2">Video Production</span></span><span class="ktag"><span data-i18n="svc.m3">Animations</span></span><span class="ktag"><span data-i18n="svc.m4">Branded Content</span></span></div>
-                            <div class="ksvc-foot"><span class="kmono"><span data-i18n="ksvc.quote">Fixed quote after a short call</span></span><a href="#contact" class="kbtn kbtn--dark"><span data-i18n="ksvc.cta">Start</span><span class="kbtn-ico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 8v9H8"/></svg></span></a></div></div>
-                        </div><div class="ksvc-panel" data-svc-panel="3" hidden>
-                            <div class="ksvc-visual ksvc-visual--s"><span class="ksvc-num">04</span><span class="ksvc-cap">04 — <span data-i18n="svc.s">Strategy</span></span></div>
-                            <div class="ksvc-info"><p><span data-i18n="ksvc.s.desc">Marketing strategy, content and community management that keep your brand showing up consistently.</span></p><div class="ktags"><span class="ktag"><span data-i18n="svc.s1">Marketing Strategy</span></span><span class="ktag"><span data-i18n="svc.s2">Content Creation</span></span><span class="ktag"><span data-i18n="svc.s3">Community Management</span></span><span class="ktag"><span data-i18n="svc.s4">Advertising</span></span></div>
-                            <div class="ksvc-foot"><span class="kmono"><span data-i18n="ksvc.quote">Fixed quote after a short call</span></span><a href="#contact" class="kbtn kbtn--dark"><span data-i18n="ksvc.cta">Start</span><span class="kbtn-ico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 8v9H8"/></svg></span></a></div></div>
-                        </div></div>
-                </div>
-            </div>
-        </section>
-
-        <section class="kpanel kpanel--dark" aria-labelledby="team-title">
-            <div class="kpanel-inner">
-                <div class="khead">
-                    <div>
-                        <span class="klabel"><span data-i18n="ka.label">About us</span></span>
-                        <h2 class="kbig kbig--md" id="team-title"><span data-i18n="ka.title" data-scroll-float>Small team. Big impact</span><i class="kdot">.</i></h2>
-                    </div>
-                    <span class="kmono"><span data-i18n="ka.meta">Egypt — working worldwide</span></span>
-                </div>
-                <div class="kabout">
-                    <div class="kstats">
-                        <div class="kstat"><b><span data-count="15">15</span>+</b><span data-i18n="stat.4">Years of experience</span></div>
-                        <div class="kstat"><b><span data-count="500">500</span>+</b><span data-i18n="stat.1">Projects delivered</span></div>
-                        <div class="kstat"><b><span data-count="200">200</span>+</b><span data-i18n="stat.2">Happy clients</span></div>
-                    </div>
-                    <figure class="kabout-photo"><img src="images/brand/about-team.jpg" alt="The Ambrand Studio team" width="640" height="640" loading="lazy"><figcaption><span data-i18n="ka.cap">The Ambrand team</span></figcaption></figure>
-                    <div class="kabout-text">
-                        <span class="kbadge"><i></i><span data-i18n="hero.available">Taking new projects</span></span>
-                        <h3><span data-i18n="ka.h">A brand is not decoration. It's a business asset.</span></h3>
-                        <p><span data-i18n="about.p1">From strategy to execution, we turn ideas into clear visual systems that reflect your values and support your growth.</span></p>
-                        <a href="about.html" class="klink"><span data-i18n="about.more">More about us</span> →</a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="ksection" aria-labelledby="process-title">
-            <div class="kwrap">
-                <span class="klabel"><span data-i18n="kp.label">Our process</span></span>
-                <h2 class="kbig" id="process-title"><span data-i18n="kp.title" data-scroll-float>How we work</span><i class="kdot">.</i></h2>
-                <p class="klead"><span data-i18n="kp.lead">Five clear stages, one senior team. You always know what happens next and why.</span></p>
-            </div>
-            <ol class="ksteps" tabindex="0" aria-label="Process"><li class="kstep reveal" style="--d:0.00s"><span class="kstep-n">01</span><h3><span data-i18n="kp.1">Discover</span></h3><p><span data-i18n="kp.1.d">We listen first: your business, audience, competitors and goals.</span></p></li><li class="kstep reveal" style="--d:0.06s"><span class="kstep-n">02</span><h3><span data-i18n="kp.2">Strategy</span></h3><p><span data-i18n="kp.2.d">We define positioning, personality and the message your brand should own.</span></p></li><li class="kstep reveal" style="--d:0.12s"><span class="kstep-n">03</span><h3><span data-i18n="kp.3">Design</span></h3><p><span data-i18n="kp.3.d">Logo, identity system and key applications, refined together with you.</span></p></li><li class="kstep reveal" style="--d:0.18s"><span class="kstep-n">04</span><h3><span data-i18n="kp.4">Build</span></h3><p><span data-i18n="kp.4.d">Guidelines, packaging, website and motion — everything ready to use.</span></p></li><li class="kstep reveal" style="--d:0.24s"><span class="kstep-n">05</span><h3><span data-i18n="kp.5">Launch</span></h3><p><span data-i18n="kp.5.d">We hand over every file and stay with you as the brand goes live.</span></p></li></ol>
-            <div class="kwrap"><span class="kmono kdrag"><span data-i18n="kp.drag">← Drag or scroll →</span></span></div>
-        </section>
-
-        <section class="ksection" id="clients" aria-labelledby="reviews-title">
-            <div class="kwrap">
-                <span class="klabel"><span data-i18n="rev.eyebrow">Client reviews</span></span>
-                <h2 class="kbig kbig--md" id="reviews-title"><span data-i18n="kr.title" data-scroll-float>Don't take our word for it</span><i class="kdot">*</i></h2>
-                <div class="kreviews">
-                    <div class="kreviews-card" aria-hidden="true"><span>“</span></div>
-                    <div class="kreviews-body">
-                        <div class="kreviews-top"><span class="kmono" data-quote-count>01 / 03</span>
-                            <div class="kreviews-nav"><button type="button" data-quote-prev aria-label="Previous">←</button><button type="button" data-quote-next aria-label="Next">→</button></div>
-                        </div>
-                        <figure class="kquote is-active" data-quote="0">
-                        <blockquote><span data-i18n="rev.1">Ambrand Studio transformed our brand completely. Their attention to detail and creative approach resulted in a stunning visual identity.</span></blockquote>
-                        <figcaption><b>Sarah Johnson</b><span data-i18n="rev.1r">CEO, TechStart Solutions</span></figcaption>
-                    </figure><figure class="kquote" data-quote="1" hidden>
-                        <blockquote><span data-i18n="rev.2">They understood our vision immediately and delivered results that exceeded our expectations. Highly recommended!</span></blockquote>
-                        <figcaption><b>Michael Brown</b><span data-i18n="rev.2r">Founder, Luxury Hotels</span></figcaption>
-                    </figure><figure class="kquote" data-quote="2" hidden>
-                        <blockquote><span data-i18n="rev.3">Professional, creative, and they deliver quality work on time. They're now our go-to agency for all design needs.</span></blockquote>
-                        <figcaption><b>Emma Wilson</b><span data-i18n="rev.3r">Marketing Director</span></figcaption>
-                    </figure>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="ksection" aria-labelledby="faq-title">
-            <div class="kwrap kfaq">
-                <div class="kfaq-head">
-                    <span class="klabel"><span data-i18n="kf.label">FAQ</span></span>
-                    <h2 class="kbig kbig--md" id="faq-title"><span data-i18n="kf.title" data-scroll-float>Need answers?</span></h2>
-                    <p class="klead"><span data-i18n="kf.lead">Everything you need to know about working with Ambrand. Still curious? A real person replies within one working day.</span></p>
-                    <a href="#contact" class="kbtn kbtn--dark"><span data-i18n="kf.cta">Ask a question</span><span class="kbtn-ico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 8v9H8"/></svg></span></a>
-                </div>
-                <div class="kfaq-list"><details class="kfaq-item" open><summary><span class="kfaq-n">01</span><span class="kfaq-q" data-i18n="kf.1">What services do you offer?</span><span class="kfaq-plus" aria-hidden="true"></span></summary><p><span data-i18n="kf.1.a">Brand strategy, logo and visual identity, packaging, websites and UX/UI, motion graphics, and social media content. You can book one service or the full package.</span></p></details><details class="kfaq-item"><summary><span class="kfaq-n">02</span><span class="kfaq-q" data-i18n="kf.2">How long does a brand identity take?</span><span class="kfaq-plus" aria-hidden="true"></span></summary><p><span data-i18n="kf.2.a">It depends on the scope. We agree on a clear timeline with you before we start, and you see progress at every stage.</span></p></details><details class="kfaq-item"><summary><span class="kfaq-n">03</span><span class="kfaq-q" data-i18n="kf.3">How much does a project cost?</span><span class="kfaq-plus" aria-hidden="true"></span></summary><p><span data-i18n="kf.3.a">Every brand is different, so we price per project. After a short call we send you a fixed quote with no surprises.</span></p></details><details class="kfaq-item"><summary><span class="kfaq-n">04</span><span class="kfaq-q" data-i18n="kf.4">Do you work in Arabic and English?</span><span class="kfaq-plus" aria-hidden="true"></span></summary><p><span data-i18n="kf.4.a">Yes. We design bilingual identities and content, and we make sure Arabic and Latin type work together.</span></p></details><details class="kfaq-item"><summary><span class="kfaq-n">05</span><span class="kfaq-q" data-i18n="kf.5">What do I receive at the end?</span><span class="kfaq-plus" aria-hidden="true"></span></summary><p><span data-i18n="kf.5.a">All final files in every format you need, plus brand guidelines so your team can use the identity correctly.</span></p></details></div>
-            </div>
-        </section>
-
-        <section class="ksection kcontact" id="contact" aria-labelledby="contact-title">
-            <div class="kwrap">
-                <div class="kcta">
-                    <span class="klabel"><span data-i18n="kx.label">Got a brief?</span></span>
-                    <h2 class="kcta-title" id="contact-title"><span data-i18n="kx.t1">Let's make</span><em><span data-i18n="kx.t2">WOW</span>.</em></h2>
-                </div>
-                <div class="kcontact-grid">
-                    <div class="kcontact-info">
-                        <p class="klead"><span data-i18n="ct.lead">Share a few details and we'll get back to you within one business day.</span></p>
-                        <a href="mailto:ambrandstudio@hotmail.com" class="kcontact-line">ambrandstudio@hotmail.com</a>
-                        <a href="tel:+201202123666" class="kcontact-line" dir="ltr">+20 120 2123 666</a>
-                        <a href="tel:+201550347809" class="kcontact-line" dir="ltr">+20 155 034 7809</a>
-                    </div>
-                    <form class="form kform reveal" id="contactForm" novalidate style="--d:.1s">
+                <form class="form ag-form" id="contactForm" novalidate>
                     <div class="form-row">
                         <div class="field">
                             <label for="cf-name"><span data-i18n="f.name">Your name</span> <span class="req">*</span></label>
@@ -255,67 +140,58 @@
                     <div class="form-status" role="status" aria-live="polite"></div>
                     <div class="form-foot">
                         <span class="form-note"><span data-i18n="f.note">Fields marked * are required.</span></span>
-                        <button type="submit" class="kbtn kbtn--dark"><span data-i18n="f.send">Send message</span> <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                        <button type="submit" class="ag-btn"><span data-i18n="f.send">Send message</span> <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
                     </div>
                 </form>
-                </div>
             </div>
         </section>
     </main>
 
-    <footer class="site-footer">
-        <div class="container">
-            <div class="footer-top">
-                <div class="footer-brand">
-                    <img src="images/brand/cases/ambrand-horizontal-light.svg" alt="Ambrand Studio" width="445" height="96" id="footerLogo" draggable="false">
-                    <p><span data-i18n="ft.tag">A branding and design studio helping ambitious businesses build identities people remember.</span></p>
-                    <div class="socials">
-                    <a class="social" href="#" aria-label="Instagram"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></a>
-                    <a class="social" href="#" aria-label="Behance"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h5.5a3 3 0 0 1 0 6H3zM3 12h6a3 3 0 0 1 0 6H3zM15 6.5h5"/><path d="M14 14.5h7a3.5 3.5 0 1 0-1 2.5"/></svg></a>
-                    <a class="social" href="#" aria-label="LinkedIn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
-                    <a class="social" href="#" aria-label="Facebook"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+    <footer class="site-footer ag-footer">
+        <div class="ag-footer-card">
+            <div class="ag-footer-grid">
+                <div class="ag-footer-connect">
+                    <span class="ag-label"><span data-i18n="ag.connect">Let's connect</span></span>
+                    <a class="ag-footer-big" data-contact="email" href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a>
+                    <a class="ag-footer-big" href="index.html#contact"><span data-i18n="nav.cta">Start a project</span></a>
+                    <p class="ag-footer-phones"><a data-contact="phone1" href="tel:+201202123666" dir="ltr">+20 120 2123 666</a><a data-contact="phone2" href="tel:+201550347809" dir="ltr">+20 155 034 7809</a></p>
                 </div>
-                </div>
-                <div class="footer-col">
-                    <h4><span data-i18n="ft.studio">Studio</span></h4>
-                    <ul>
-                        <li><a href="about.html"><span data-i18n="nav.about">About</span></a></li>
-                        <li><a href="index.html#services"><span data-i18n="nav.services">Services</span></a></li>
-                        <li><a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
-                    <h4><span data-i18n="ft.explore">Explore</span></h4>
-                    <ul>
-                        <li><a href="works.html"><span data-i18n="nav.work">Work</span></a></li>
-                        <li><a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a></li>
-                        <li><a href="community.html"><span data-i18n="nav.community">Community</span></a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
-                    <h4><span data-i18n="ft.contact">Get in touch</span></h4>
-                    <ul>
-                        <li><a href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a></li>
-                        <li><a href="tel:+201202123666" class="ltr">+20 120 2123 666</a></li>
-                    </ul>
-                </div>
+                <nav class="ag-footer-nav" aria-label="Social">
+                    <span class="ag-label"><span data-i18n="ag.follow">Follow us</span></span>
+                    <a href="#" data-social="instagram" hidden>Instagram</a>
+                    <a href="#" data-social="behance" hidden>Behance</a>
+                    <a href="#" data-social="linkedin" hidden>LinkedIn</a>
+                    <a href="#" data-social="facebook" hidden>Facebook</a>
+                </nav>
+                <nav class="ag-footer-nav" aria-label="Footer">
+                    <span class="ag-label"><span data-i18n="sn.ft.links">Links</span></span>
+                    <a href="about.html"><span data-i18n="nav.about">About</span></a>
+                    <a href="works.html"><span data-i18n="nav.work">Work</span></a>
+                    <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
+                    <a href="services.html"><span data-i18n="nav.services">Services</span></a>
+                    <a href="reviews.html"><span data-i18n="nav.reviews">Reviews</span></a>
+                    <a href="faq.html"><span data-i18n="nav.faq">FAQ</span></a>
+                    <a href="packages.html"><span data-i18n="nav.packages">Packages</span></a>
+                    <a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a>
+                </nav>
             </div>
-            <div class="footer-word" aria-hidden="true">ambrand</div>
-            <div class="footer-bottom">
+            <div class="ag-footer-bottom">
                 <p>&copy; <span data-year>2026</span> Ambrand Studio. <span data-i18n="ft.rights">All rights reserved.</span></p>
-                <a href="#main" class="to-top" data-to-top><span data-i18n="ft.top">Back to top</span> <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                <a href="#main" data-to-top><span data-i18n="ft.top">Back to top</span></a>
             </div>
+            <p class="ag-wordmark ag-wordmark--footer" id="footerLogo" aria-label="Ambrand Studio">AMBRAND<sup>®</sup></p>
         </div>
     </footer>
 
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/supabase-config.js"></script>
-    <script src="js/projects.js"></script>
-    <script src="js/i18n.js"></script>
-    <script src="js/site.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-    <script src="js/scroll-float.js"></script>
+    <script src="js/supabase-config.js?v=26734c78"></script>
+    <script src="js/projects.js?v=c80b2c73"></script>
+    <script src="js/i18n.js?v=0ab43fea"></script>
+    <script src="js/site.js?v=50735414"></script>
+    <script src="js/techtext.js?v=123c2938"></script>
+    <script src="js/fake3d.js?v=ba09a587"></script>
+    <script src="js/effects.js?v=f255c79c"></script>
+    <script src="js/transition.js?v=938ad402"></script>
 </body>
 </html>

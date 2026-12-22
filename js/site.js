@@ -1,7 +1,7 @@
 /**
  * Ambrand Studio — shared behaviour for the public pages.
  * Language switch (EN/AR), header, mobile menu, reveal-on-scroll,
- * counters, contact form, hero text effect and hidden dashboard entry.
+ * counters, reviews slider, contact form and hidden dashboard entry.
  */
 (function () {
     'use strict';
@@ -38,6 +38,56 @@
     });
     if (currentLang() === 'ar') applyLanguage('ar', false);
 
+    /* ---------------- Editable texts (dashboard > Pages) ----------------
+       Texts saved in the dashboard override the defaults in i18n.js.
+       The last copy is cached so repeat visits show them without a flash. */
+    (function () {
+        const CACHE = 'ambrand-content-v1';
+        const base = { en: Object.assign({}, dict.en), ar: Object.assign({}, dict.ar) };
+        function apply(rows) {
+            dict.en = Object.assign({}, base.en);
+            dict.ar = Object.assign({}, base.ar);
+            rows.forEach((r) => {
+                if (r && r.key && r.en) dict.en[r.key] = r.en;
+                if (r && r.key && r.ar) dict.ar[r.key] = r.ar;
+            });
+            applyLanguage(currentLang(), false);
+            applyLinks(rows);
+            applyContact(rows);
+        }
+        // Contact details (dashboard > Settings): replace email and phone numbers everywhere.
+        function applyContact(rows) {
+            const v = {};
+            rows.forEach((r) => { if (r && /^contact\./.test(r.key)) v[r.key.slice(8)] = (r.en || '').trim(); });
+            document.querySelectorAll('[data-contact]').forEach((a) => {
+                const k = a.getAttribute('data-contact'), x = v[k];
+                if (!x) return;
+                if (k === 'email' && /^[^@\s<>"]+@[^@\s<>"]+\.[^@\s<>"]+$/.test(x)) { a.href = 'mailto:' + x; a.textContent = x; }
+                else if (/^phone[12]$/.test(k) && /^\+?[0-9 ()-]{6,24}$/.test(x)) { a.href = 'tel:' + x.replace(/[^+0-9]/g, ''); a.textContent = x; }
+            });
+        }
+        // Social links (dashboard > Settings): shown only once a link is set.
+        function applyLinks(rows) {
+            const url = {};
+            rows.forEach((r) => { if (r && /^link\./.test(r.key) && /^https:\/\/\S+$/.test(r.en || '')) url[r.key.slice(5)] = r.en; });
+            document.querySelectorAll('a[data-social]').forEach((a) => {
+                const u = url[a.getAttribute('data-social')];
+                if (u) { a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.hidden = false; } else { a.hidden = true; }
+            });
+            document.querySelectorAll('nav[aria-label="Social"]').forEach((n) => { n.hidden = !n.querySelector('a[data-social]:not([hidden])'); });
+        }
+        try {
+            const cached = JSON.parse(localStorage.getItem(CACHE) || 'null');
+            if (Array.isArray(cached) && cached.length) apply(cached);
+        } catch (e) { /* ignore */ }
+        if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+        supabaseClient.from('site_content').select('key,en,ar').then((res) => {
+            if (res.error || !Array.isArray(res.data)) return;
+            try { localStorage.setItem(CACHE, JSON.stringify(res.data)); } catch (e) { /* ignore */ }
+            apply(res.data);
+        }, () => {});
+    })();
+
     /* ---------------- Header ---------------- */
     const header = document.getElementById('siteHeader');
     let lastY = window.scrollY;
@@ -54,19 +104,75 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
+    /* ---------------- Logo colour ----------------
+       The logo has no tile behind it, so it follows the brand pairs:
+       red on light surfaces, light grey on red or black ones. */
+    const logoImg = document.querySelector('.ag-tile--brand img');
+    if (logoImg) {
+        const redSrc = logoImg.getAttribute('src');
+        const lightSrc = redSrc.replace('-red.svg', '-light.svg');
+        new Image().src = lightSrc; // ready before the first swap
+        const onDark = () => {
+            const r = logoImg.getBoundingClientRect();
+            const stack = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            for (const el of stack) {
+                if (header.contains(el)) continue;
+                if (el.closest('.hero-dark, .hero-red')) return true;
+                const c = (getComputedStyle(el).backgroundColor.match(/[\d.]+/g) || []).map(Number);
+                if (c.length < 3 || (c.length > 3 && c[3] < 0.5)) continue;
+                return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255 < 0.5;
+            }
+            return false;
+        };
+        let queued = false;
+        const update = () => {
+            queued = false;
+            const want = onDark() ? lightSrc : redSrc;
+            if (logoImg.getAttribute('src') !== want) logoImg.setAttribute('src', want);
+        };
+        const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+        window.AmbrandLogo = queue;
+        window.addEventListener('scroll', queue, { passive: true });
+        window.addEventListener('resize', queue);
+        window.addEventListener('load', queue);
+        document.addEventListener('ambrand:langchange', queue);
+        document.addEventListener('transitionend', (e) => {
+            if (e.target === header || (e.target.closest && e.target.closest('.ag-menu, .ag-tile--brand, #main'))) queue();
+        });
+        queue();
+    }
+
     /* ---------------- Mobile menu ---------------- */
     const toggle = document.getElementById('menuToggle');
     const mobileMenu = document.getElementById('mobileMenu');
     function setMenu(open) {
         document.body.classList.toggle('menu-open', open);
         if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (mobileMenu) mobileMenu.setAttribute('aria-hidden', open ? 'false' : 'true');
+        if (mobileMenu) { mobileMenu.setAttribute('aria-hidden', open ? 'false' : 'true'); if ('inert' in mobileMenu) mobileMenu.inert = !open; }
     }
     if (toggle && mobileMenu) {
         toggle.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
         mobileMenu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+        const mainEl = document.getElementById('main');
+        if (mainEl) mainEl.addEventListener('click', (e) => { if (document.body.classList.contains('menu-open')) { e.preventDefault(); setMenu(false); } });
+        document.querySelectorAll('.site-footer').forEach((f) => f.addEventListener('click', (e) => { if (document.body.classList.contains('menu-open')) { e.preventDefault(); setMenu(false); } }));
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
         window.addEventListener('resize', () => { if (window.innerWidth > 960) setMenu(false); });
+    }
+
+    /* ---------------- Work tabs (Projects / Logo Gallery) ---------------- */
+    const wkTabs = [].slice.call(document.querySelectorAll('.wk-tabs [data-wk]'));
+    if (wkTabs.length) {
+        const showWk = (key, push) => {
+            wkTabs.forEach((b) => { const on = b.getAttribute('data-wk') === key; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+            const pp = document.getElementById('wkPanelProjects'), pl = document.getElementById('wkPanelLogos');
+            if (pp) pp.hidden = key !== 'projects';
+            if (pl) pl.hidden = key !== 'logos';
+            if (push && window.history && history.replaceState) history.replaceState(null, '', key === 'logos' ? '#logos' : location.pathname + location.search);
+        };
+        wkTabs.forEach((b) => b.addEventListener('click', () => showWk(b.getAttribute('data-wk'), true)));
+        showWk(location.hash === '#logos' ? 'logos' : 'projects', false);
+        window.addEventListener('hashchange', () => showWk(location.hash === '#logos' ? 'logos' : 'projects', false));
     }
 
     /* ---------------- Back to top ---------------- */
@@ -125,53 +231,6 @@
 
     /* ---------------- Year ---------------- */
     document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
-
-    /* ---------------- Hero text effect ---------------- */
-    const heroWrap = document.getElementById('heroTitleWrap');
-    if (heroWrap && typeof window.initTextPressure === 'function' && !reduceMotion) {
-        try {
-            window.initTextPressure('heroPressure', {
-                text: "Let's Make WOW",
-                fontFamily: 'Roboto Flex',
-                fontUrl: '',
-                flex: true,
-                alpha: false,
-                stroke: false,
-                width: true,
-                weight: true,
-                italic: true,
-                textColor: '#F5F3F0',
-                minFontSize: 48,
-                minWidth: 40,
-                maxWidth: 110,
-                minWeight: 300,
-                maxWeight: 600
-            });
-            heroWrap.classList.add('is-enhanced');
-        } catch (err) {
-            console.warn('Hero effect unavailable', err);
-        }
-    }
-
-    /* ---------------- Services tabs (home) ---------------- */
-    const svcItems = document.querySelectorAll('[data-svc]');
-    function showService(i) {
-        svcItems.forEach((b) => {
-            const on = b.getAttribute('data-svc') === String(i);
-            b.classList.toggle('is-active', on);
-            b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-        document.querySelectorAll('[data-svc-panel]').forEach((p) => {
-            const on = p.getAttribute('data-svc-panel') === String(i);
-            p.hidden = !on;
-            p.classList.toggle('is-active', on);
-        });
-    }
-    svcItems.forEach((b) => {
-        const i = b.getAttribute('data-svc');
-        b.addEventListener('click', () => showService(i));
-        b.addEventListener('mouseenter', () => { if (window.matchMedia('(hover: hover)').matches) showService(i); });
-    });
 
     /* ---------------- Testimonials slider (home) ---------------- */
     const quotes = document.querySelectorAll('[data-quote]');
@@ -280,7 +339,7 @@
 
     /* ---------------- Hidden dashboard entry ----------------
        Triple-click the footer logo, or press Ctrl+Shift+A. */
-    const goToLogin = () => { window.location.href = 'auth.html'; };
+    const goToLogin = () => { window.location.href = 'admin/'; };
     const footerLogo = document.getElementById('footerLogo');
     if (footerLogo) {
         footerLogo.addEventListener('click', (e) => { if (e.detail === 3) goToLogin(); });
@@ -291,4 +350,23 @@
             goToLogin();
         }
     });
+
+    /* ---------------- Visit counting (first-party, no cookies) ----------------
+       Sends the page path to Supabase; the database stores a daily hashed
+       visitor id, never the IP. Skipped on local and preview hosts. */
+    (function trackView() {
+        const host = location.hostname;
+        if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(host) || host.endsWith('claude.ai') || host.endsWith('claudeusercontent.com')) return;
+        if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+        let path = location.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '') || '/';
+        const project = /work-details/.test(location.pathname) ? new URLSearchParams(location.search).get('id') : null;
+        let ref = document.referrer || null;
+        try { if (ref && new URL(ref).hostname === host) ref = null; } catch (e) { ref = null; }
+        supabaseClient.rpc('track_view', {
+            p_path: path.slice(0, 300),
+            p_project: project ? project.slice(0, 100) : null,
+            p_referrer: ref,
+            p_lang: document.documentElement.lang === 'ar' ? 'ar' : 'en'
+        }).then(() => {}, () => {});
+    })();
 })();

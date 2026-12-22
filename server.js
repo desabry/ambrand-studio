@@ -26,7 +26,6 @@ const pages = {
     '/works': 'works.html',
     '/work-details': 'work-details.html',
     '/about': 'about.html',
-    '/community': 'community.html',
     '/logo-gallery': 'logo-gallery.html',
     '/auth': 'auth.html',
     '/dashboard': 'dashboard.html'

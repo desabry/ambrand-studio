@@ -1,0 +1,302 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { useAuth, type Role } from "@/components/admin/auth";
+import { Shell } from "@/components/admin/Shell";
+import { Button, Card, Field, inputCls, useToast } from "@/components/admin/ui";
+import { Avatar } from "@/components/admin/Avatar";
+import { removeAvatarFile, uploadAvatar } from "@/lib/media";
+
+const NETWORKS = [
+  { key: "instagram", label: "Instagram", ph: "https://instagram.com/yourstudio" },
+  { key: "behance", label: "Behance", ph: "https://behance.net/yourstudio" },
+  { key: "linkedin", label: "LinkedIn", ph: "https://linkedin.com/company/yourstudio" },
+  { key: "facebook", label: "Facebook", ph: "https://facebook.com/yourstudio" },
+] as const;
+
+const CONTACTS = [
+  { key: "email", label: "Email", ph: "hello@yourstudio.com", re: /^[^@\s<>"]+@[^@\s<>"]+\.[^@\s<>"]+$/, msg: "Enter a valid email address." },
+  { key: "phone1", label: "Phone 1", ph: "+20 120 000 0000", re: /^\+?[0-9 ()-]{6,24}$/, msg: "Use digits, spaces, + or dashes (6 to 24 characters)." },
+  { key: "phone2", label: "Phone 2", ph: "+20 150 000 0000", re: /^\+?[0-9 ()-]{6,24}$/, msg: "Use digits, spaces, + or dashes (6 to 24 characters)." },
+] as const;
+
+type Person = { id: string; email: string | null; full_name: string | null; role: Role; created_at: string | null };
+const ROLES: { key: Role; label: string; hint: string }[] = [
+  { key: "owner", label: "Owner", hint: "Full control" },
+  { key: "designer", label: "Designer", hint: "Drafts projects, uploads media" },
+  { key: "finance", label: "Finance", hint: "Invoices (coming later)" },
+  { key: "pending", label: "No access", hint: "Signed up, not approved" },
+];
+
+export default function SettingsPage() {
+  const supabase = createClient();
+  const toast = useToast();
+  const { profile, session, setAvatar } = useAuth();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const isOwner = profile?.role === "owner";
+  const [name, setName] = useState("");
+  const [savingName, setSavingName] = useState(false);
+  const [pw, setPw] = useState({ next: "", again: "" });
+  const [showPw, setShowPw] = useState(false);
+  const [pwErr, setPwErr] = useState("");
+  const [savingPw, setSavingPw] = useState(false);
+  const [people, setPeople] = useState<Person[] | null>(null);
+  const [links, setLinks] = useState<Record<string, string>>({});
+  const [linksSaved, setLinksSaved] = useState<Record<string, string> | null>(null);
+  const [linkErr, setLinkErr] = useState<Record<string, string>>({});
+  const [savingLinks, setSavingLinks] = useState(false);
+  const [backingUp, setBackingUp] = useState(false);
+
+  useEffect(() => { setName(profile?.full_name ?? ""); }, [profile]);
+
+  const loadPeople = useCallback(async () => {
+    const { data, error } = await supabase.from("profiles").select("id,email,full_name,role,created_at").order("created_at", { ascending: true });
+    if (error) { toast("error", error.message); setPeople([]); return; }
+    setPeople((data as Person[]) ?? []);
+  }, [supabase, toast]);
+  useEffect(() => { if (isOwner) loadPeople(); }, [isOwner, loadPeople]);
+
+  async function changePhoto(file: File | undefined) {
+    if (!file || !session) return;
+    setPhotoBusy(true);
+    try {
+      const old = profile?.avatar_url;
+      const url = await uploadAvatar(file, session.user.id);
+      const { error } = await supabase.from("profiles").update({ avatar_url: url }).eq("id", session.user.id);
+      if (error) throw new Error(error.message);
+      setAvatar(url);
+      removeAvatarFile(old);
+      toast("ok", "Photo updated.");
+    } catch (e) {
+      toast("error", e instanceof Error ? e.message : "Couldn't update the photo.");
+    }
+    setPhotoBusy(false);
+  }
+
+  async function removePhoto() {
+    if (!session) return;
+    setPhotoBusy(true);
+    const old = profile?.avatar_url;
+    const { error } = await supabase.from("profiles").update({ avatar_url: null }).eq("id", session.user.id);
+    setPhotoBusy(false);
+    if (error) { toast("error", error.message); return; }
+    setAvatar(null);
+    removeAvatarFile(old);
+    toast("ok", "Photo removed.");
+  }
+
+  const [contact, setContact] = useState<Record<string, string>>({});
+  const [contactSaved, setContactSaved] = useState<Record<string, string> | null>(null);
+  const [contactErr, setContactErr] = useState<Record<string, string>>({});
+  const [savingContact, setSavingContact] = useState(false);
+
+  useEffect(() => {
+    if (!isOwner) return;
+    supabase.from("site_content").select("key,en").like("key", "contact.%").then(({ data }) => {
+      const m: Record<string, string> = {};
+      (data || []).forEach((r: { key: string; en: string | null }) => { m[r.key.slice(8)] = r.en ?? ""; });
+      setContact(m); setContactSaved(m);
+    });
+  }, [isOwner, supabase]);
+
+  async function saveContact(e: React.FormEvent) {
+    e.preventDefault();
+    const errs: Record<string, string> = {};
+    CONTACTS.forEach(({ key, re, msg }) => { const v = (contact[key] ?? "").trim(); if (v && !re.test(v)) errs[key] = msg; });
+    setContactErr(errs);
+    if (Object.keys(errs).length) return;
+    setSavingContact(true);
+    const up = CONTACTS.filter(({ key }) => (contact[key] ?? "").trim()).map(({ key }) => ({ key: `contact.${key}`, en: contact[key].trim(), ar: null }));
+    const del = CONTACTS.filter(({ key }) => !(contact[key] ?? "").trim()).map(({ key }) => `contact.${key}`);
+    let err = "";
+    if (up.length) { const r = await supabase.from("site_content").upsert(up, { onConflict: "key" }); if (r.error) err = r.error.message; }
+    if (!err && del.length) { const r = await supabase.from("site_content").delete().in("key", del); if (r.error) err = r.error.message; }
+    setSavingContact(false);
+    if (err) { toast("error", err); return; }
+    const clean = Object.fromEntries(CONTACTS.map(({ key }) => [key, (contact[key] ?? "").trim()]));
+    setContact(clean); setContactSaved(clean);
+    toast("ok", "Contact details saved. The site shows them on the next page load.");
+  }
+
+  useEffect(() => {
+    if (!isOwner) return;
+    supabase.from("site_content").select("key,en").like("key", "link.%").then(({ data }) => {
+      const m: Record<string, string> = {};
+      (data || []).forEach((r: { key: string; en: string | null }) => { m[r.key.slice(5)] = r.en ?? ""; });
+      setLinks(m); setLinksSaved(m);
+    });
+  }, [isOwner, supabase]);
+
+  async function saveLinks(e: React.FormEvent) {
+    e.preventDefault();
+    const errs: Record<string, string> = {};
+    NETWORKS.forEach(({ key }) => { const v = (links[key] ?? "").trim(); if (v && !/^https:\/\/\S+$/.test(v)) errs[key] = "Use a full link starting with https://"; });
+    setLinkErr(errs);
+    if (Object.keys(errs).length) return;
+    setSavingLinks(true);
+    const up = NETWORKS.filter(({ key }) => (links[key] ?? "").trim()).map(({ key }) => ({ key: `link.${key}`, en: links[key].trim(), ar: null }));
+    const del = NETWORKS.filter(({ key }) => !(links[key] ?? "").trim()).map(({ key }) => `link.${key}`);
+    let err = "";
+    if (up.length) { const r = await supabase.from("site_content").upsert(up, { onConflict: "key" }); if (r.error) err = r.error.message; }
+    if (!err && del.length) { const r = await supabase.from("site_content").delete().in("key", del); if (r.error) err = r.error.message; }
+    setSavingLinks(false);
+    if (err) { toast("error", err); return; }
+    const clean = Object.fromEntries(NETWORKS.map(({ key }) => [key, (links[key] ?? "").trim()]));
+    setLinks(clean); setLinksSaved(clean);
+    toast("ok", "Links saved. The footer shows them on the next page load.");
+  }
+
+  async function saveName(e: React.FormEvent) {
+    e.preventDefault();
+    if (!session) return;
+    setSavingName(true);
+    const { error } = await supabase.from("profiles").update({ full_name: name.trim() || null }).eq("id", session.user.id);
+    setSavingName(false);
+    if (error) toast("error", error.message); else toast("ok", "Name saved. It shows after you reload.");
+  }
+
+  async function savePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPwErr("");
+    if (pw.next.length < 8) return setPwErr("Use at least 8 characters.");
+    if (pw.next !== pw.again) return setPwErr("The two passwords don't match.");
+    setSavingPw(true);
+    const { error } = await supabase.auth.updateUser({ password: pw.next });
+    setSavingPw(false);
+    if (error) return setPwErr(error.message);
+    setPw({ next: "", again: "" });
+    toast("ok", "Password changed.");
+  }
+
+  async function changeRole(p: Person, role: Role) {
+    const { error } = await supabase.from("profiles").update({ role }).eq("id", p.id);
+    if (error) { toast("error", error.message); return; }
+    setPeople((xs) => (xs || []).map((x) => (x.id === p.id ? { ...x, role } : x)));
+    toast("ok", `${p.email ?? "User"} is now ${ROLES.find((r) => r.key === role)?.label}.`);
+  }
+
+  const inp = inputCls + " h-11";
+  async function downloadBackup() {
+    setBackingUp(true);
+    try {
+      const tables = ["projects", "packages", "team_members", "testimonials", "faqs", "logo_items", "company_profile", "site_content", "messages", "profiles", "activity_log", "page_views", "logos", "clients", "articles", "invoices"];
+      const out: Record<string, unknown> = { exported_at: new Date().toISOString(), note: "Images and files stay in the Supabase 'uploads' bucket; their links are inside the rows." };
+      const problems: string[] = [];
+      for (const t of tables) {
+        const { data, error } = await supabase.from(t).select("*");
+        if (error) { problems.push(t + ": " + error.message); out[t] = []; } else out[t] = data ?? [];
+      }
+      if (problems.length) out.problems = problems;
+      const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ambrand-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      if (problems.length) toast("error", "Backup saved, but some tables could not be read."); else toast("ok", "Backup downloaded.");
+    } catch (e) {
+      toast("error", "Backup failed: " + (e instanceof Error ? e.message : "unknown error"));
+    } finally { setBackingUp(false); }
+  }
+
+  return (
+    <Shell title="Settings">
+      <div className="mx-auto grid min-w-0 max-w-[900px] grid-cols-[minmax(0,1fr)] gap-5">
+        <Card title="Your profile">
+          <div className="mb-5 flex items-center gap-4">
+            <Avatar url={profile?.avatar_url} initials={(name || profile?.email || "A").slice(0, 2).toUpperCase()} name={name || profile?.email || ""} size={72} />
+            <div>
+              <div className="flex flex-wrap gap-2">
+                <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" className="sr-only" onChange={(e) => { changePhoto(e.target.files?.[0]); e.target.value = ""; }} />
+                <Button size="sm" variant="dark" disabled={photoBusy} onClick={() => fileRef.current?.click()}>{photoBusy ? "Working…" : profile?.avatar_url ? "Change photo" : "Upload photo"}</Button>
+                {profile?.avatar_url && <Button size="sm" variant="ghost" disabled={photoBusy} onClick={removePhoto}>Remove</Button>}
+              </div>
+              <p className="mt-2 text-[12px] text-faint">Square photos work best. We crop it to a circle.</p>
+            </div>
+          </div>
+          <form onSubmit={saveName} className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
+            <div className="grid gap-4">
+              <Field label="Email"><input value={profile?.email ?? ""} readOnly className={inp + " bg-panel-2 text-muted"} /></Field>
+              <Field label="Display name"><input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} className={inp} /></Field>
+            </div>
+            <Button type="submit" variant="dark" disabled={savingName}>{savingName ? "Saving…" : "Save name"}</Button>
+          </form>
+        </Card>
+
+        {isOwner && (
+          <Card title="Social links" description="Shown in the site footer. Leave a box empty to hide that link.">
+            <form onSubmit={saveLinks} noValidate className="grid gap-4 sm:grid-cols-2">
+              {NETWORKS.map(({ key, label, ph }) => (
+                <Field key={key} label={label} error={linkErr[key]}>
+                  <input type="url" inputMode="url" value={links[key] ?? ""} onChange={(e) => { setLinks({ ...links, [key]: e.target.value }); setLinkErr({ ...linkErr, [key]: "" }); }} placeholder={ph} disabled={linksSaved === null} className={inp + (linkErr[key] ? " !border-accent" : "")} />
+                </Field>
+              ))}
+              <div className="sm:col-span-2"><Button type="submit" variant="dark" disabled={savingLinks || linksSaved === null}>{savingLinks ? "Saving…" : "Save links"}</Button></div>
+            </form>
+          </Card>
+        )}
+
+        {isOwner && (
+          <Card title="Contact details" description="Used in the menu, contact section and footer on every page. Leave a box empty to keep the current one on the site.">
+            <form onSubmit={saveContact} noValidate className="grid gap-4 sm:grid-cols-3">
+              {CONTACTS.map(({ key, label, ph }) => (
+                <Field key={key} label={label} error={contactErr[key]}>
+                  <input value={contact[key] ?? ""} onChange={(e) => { setContact({ ...contact, [key]: e.target.value }); setContactErr({ ...contactErr, [key]: "" }); }} placeholder={ph} maxLength={120} disabled={contactSaved === null} className={inp + (contactErr[key] ? " !border-accent" : "")} />
+                </Field>
+              ))}
+              <div className="sm:col-span-3"><Button type="submit" variant="dark" disabled={savingContact || contactSaved === null}>{savingContact ? "Saving…" : "Save contact details"}</Button></div>
+            </form>
+          </Card>
+        )}
+
+        <Card title="Change password" description="Use a long password you don't use anywhere else.">
+          <form onSubmit={savePassword} noValidate className="grid max-w-md gap-4">
+            <Field label="New password">
+              <span className="relative">
+                <input type={showPw ? "text" : "password"} autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} className={inp + " pr-12"} />
+                <button type="button" onClick={() => setShowPw((v) => !v)} aria-label={showPw ? "Hide password" : "Show password"} className="absolute right-1 top-1 grid h-9 w-9 place-items-center rounded-lg text-muted hover:text-ink">{showPw ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+              </span>
+            </Field>
+            <Field label="Repeat new password"><input type={showPw ? "text" : "password"} autoComplete="new-password" value={pw.again} onChange={(e) => setPw({ ...pw, again: e.target.value })} className={inp} /></Field>
+            {pwErr && <p role="alert" className="rounded-xl bg-accent-soft px-4 py-3 text-[14px] text-accent dark:text-[#F0454B]">{pwErr}</p>}
+            <div><Button type="submit" variant="dark" disabled={savingPw || !pw.next}>{savingPw ? "Saving…" : "Change password"}</Button></div>
+          </form>
+        </Card>
+
+        {isOwner && (
+          <Card title="Team and access" description="New accounts can't see anything until you give them a role. Sign-ups are closed, so accounts are created in Supabase Authentication.">
+            {!people ? <div className="h-24 animate-pulse rounded-2xl bg-panel-2" /> : (
+              <ul className="divide-y divide-line">
+                {people.map((p) => {
+                  const me = p.id === session?.user.id;
+                  return (
+                    <li key={p.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0">
+                        <p className="truncate text-[15px] font-medium">{p.full_name || p.email}{me && <span className="ml-2 rounded-md border border-line px-1.5 py-0.5 text-[11px] font-semibold text-muted">You</span>}</p>
+                        {p.full_name && <p className="truncate text-[13px] text-muted">{p.email}</p>}
+                      </div>
+                      <label className="shrink-0">
+                        <span className="sr-only">Role for {p.email}</span>
+                        <select value={p.role} disabled={me} onChange={(e) => changeRole(p, e.target.value as Role)} className={inputCls + " h-10 min-w-[200px] disabled:opacity-60"} title={me ? "You can't change your own role" : undefined}>
+                          {ROLES.map((r) => <option key={r.key} value={r.key}>{r.label} - {r.hint}</option>)}
+                        </select>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Card>
+        )}
+        {isOwner && (
+          <Card title="Backup" description="Downloads all site data (projects, packages, team, reviews, texts, messages, accounts) as one JSON file. Keep it somewhere safe, it includes account emails.">
+            <div><Button type="button" variant="dark" disabled={backingUp} onClick={downloadBackup}>{backingUp ? "Preparing…" : "Download backup"}</Button></div>
+          </Card>
+        )}
+      </div>
+    </Shell>
+  );
+}
