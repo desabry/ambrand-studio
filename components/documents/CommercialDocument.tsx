@@ -3,6 +3,7 @@ import { Document, Font, Page, StyleSheet, Text, View } from "@react-pdf/rendere
 import type { DocData, DocLang } from "@/lib/documents/types";
 import { LETTERHEAD } from "@/lib/documents/letterhead";
 import { docTotals, lineTotal, splitTotal } from "@/lib/documents/totals";
+import { longDate, money } from "@/lib/documents/text";
 
 const RED = "#DA1F26";
 const INK = "#010101";
@@ -41,15 +42,6 @@ export function registerDocumentFonts(base: string) {
   }
   // Never break words with a hyphen: wrong for Arabic, unwanted for names.
   Font.registerHyphenationCallback((word) => [word]);
-}
-
-export const money = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-export function longDate(iso: string, lang: DocLang) {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
-    day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
-  }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
 /** Type sizes in points. Arabic runs half a point larger: Tajawal looks smaller than Stara at the same size. */

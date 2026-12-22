@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard, FolderKanban, FileText, Images, Inbox, LineChart, Settings, ReceiptText, UsersRound, KanbanSquare, RefreshCw, PanelLeftClose, PanelLeftOpen,
-  MessageSquareQuote, CircleHelp, Package, Shapes, BookOpen, Palette, Users, Menu, X, ExternalLink, LogOut,
+  MessageSquareQuote, UserPlus, Wallet, CircleHelp, Package, Shapes, BookOpen, Palette, Users, Menu, X, ExternalLink, LogOut,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "./auth";
@@ -17,7 +17,8 @@ import { ConfirmDialog } from "./ui";
 import { useNet } from "@/lib/offline/engine";
 import { SITE_URL } from "@/lib/site";
 
-type NavItem = { href: string; label: string; icon: typeof LayoutDashboard };
+/** `money`: only the owner and finance can open it, so designers don't see it in the menu. */
+type NavItem = { href: string; label: string; icon: typeof LayoutDashboard; money?: true };
 
 const NAV: { label?: string; items: NavItem[] }[] = [
   { items: [
@@ -26,10 +27,12 @@ const NAV: { label?: string; items: NavItem[] }[] = [
     { href: "/analytics/", label: "Analytics", icon: LineChart },
   ] },
   { label: "Business", items: [
-    { href: "/documents/", label: "Quotations and invoices", icon: ReceiptText },
-    { href: "/clients/", label: "Clients", icon: UsersRound },
+    { href: "/leads/", label: "Leads", icon: UserPlus, money: true },
+    { href: "/documents/", label: "Quotations and invoices", icon: ReceiptText, money: true },
+    { href: "/clients/", label: "Clients", icon: UsersRound, money: true },
     { href: "/work/", label: "Client projects", icon: KanbanSquare },
-    { href: "/sync/", label: "Sync", icon: RefreshCw },
+    { href: "/expenses/", label: "Expenses and profit", icon: Wallet, money: true },
+    { href: "/sync/", label: "Sync", icon: RefreshCw, money: true },
   ] },
   { label: "Portfolio", items: [
     { href: "/projects/", label: "Projects", icon: FolderKanban },
@@ -53,6 +56,12 @@ const TABS: NavItem[] = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/projects/", label: "Projects", icon: FolderKanban },
   { href: "/messages/", label: "Messages", icon: Inbox },
+  { href: "/media/", label: "Media", icon: Images },
+];
+const DESIGNER_TABS: NavItem[] = [
+  { href: "/work/", label: "Client projects", icon: KanbanSquare },
+  { href: "/projects/", label: "Projects", icon: FolderKanban },
+  { href: "/logos/", label: "Logo gallery", icon: Shapes },
   { href: "/media/", label: "Media", icon: Images },
 ];
 
@@ -80,7 +89,7 @@ function useUnread(enabled: boolean) {
   return n;
 }
 
-function NavList({ collapsed, unread, onNavigate }: { collapsed: boolean; unread: number; onNavigate?: () => void }) {
+function NavList({ collapsed, unread, designer, onNavigate }: { designer: boolean; collapsed: boolean; unread: number; onNavigate?: () => void }) {
   const pathname = usePathname();
   const { t } = useI18n();
   return (
@@ -89,7 +98,7 @@ function NavList({ collapsed, unread, onNavigate }: { collapsed: boolean; unread
         <div key={gi}>
           {g.label && (collapsed ? <hr className="mx-3 mb-3 border-rail-line" /> : <p className="mb-1.5 px-3 text-[13px] text-rail-muted">{t(g.label)}</p>)}
           <ul className="grid gap-0.5">
-            {g.items.map(({ href, label, icon: Icon }) => {
+            {g.items.filter((x) => !designer || !x.money).map(({ href, label, icon: Icon }) => {
               const active = isActive(pathname, href);
               const badge = href === "/messages/" && unread > 0;
               return (
@@ -132,6 +141,7 @@ export function Shell({ title, actions, children }: { title: string; actions?: R
   const [leaving, setLeaving] = useState(false);
   const leave = () => (waiting.length ? setLeaving(true) : signOut());
   const pathname = usePathname();
+  const designer = profile?.role === "designer";
   const unread = useUnread(profile?.role === "owner");
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
@@ -176,7 +186,7 @@ export function Shell({ title, actions, children }: { title: string; actions?: R
       <aside className={"sticky top-0 hidden h-screen shrink-0 flex-col border-e border-rail-line bg-rail transition-[width] duration-200 ease-out lg:flex " + (collapsed ? "w-[72px]" : "w-[252px]")}>
         <LogoBlock collapsed={collapsed} />
         <nav aria-label={t("Dashboard")} className="flex-1 overflow-y-auto px-3 py-4 [scrollbar-width:thin]">
-          <NavList collapsed={collapsed} unread={unread} />
+          <NavList collapsed={collapsed} unread={unread} designer={designer} />
         </nav>
         {account(collapsed)}
       </aside>
@@ -192,7 +202,7 @@ export function Shell({ title, actions, children }: { title: string; actions?: R
           <button type="button" onClick={() => setDrawer(false)} aria-label={t("Close menu")} className="absolute end-2 top-2.5 grid h-11 w-11 place-items-center rounded-xl text-white hover:bg-white/15"><X size={20} /></button>
         </div>
         <nav aria-label={t("Dashboard")} className="flex-1 overflow-y-auto px-3 py-4">
-          <NavList collapsed={false} unread={unread} onNavigate={() => setDrawer(false)} />
+          <NavList collapsed={false} unread={unread} designer={designer} onNavigate={() => setDrawer(false)} />
         </nav>
         {account(false)}
       </aside>
@@ -220,7 +230,7 @@ export function Shell({ title, actions, children }: { title: string; actions?: R
       {/* Phone tab bar */}
       <nav aria-label={t("Dashboard")} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] lg:hidden">
         <ul className="grid grid-cols-5">
-          {TABS.map(({ href, label, icon: Icon }) => {
+          {(designer ? DESIGNER_TABS : TABS).map(({ href, label, icon: Icon }) => {
             const active = isActive(pathname, href);
             return (
               <li key={href}>

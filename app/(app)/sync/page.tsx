@@ -9,6 +9,8 @@ import { Shell } from "@/components/admin/Shell";
 import { Button, Card, ConfirmDialog, useToast } from "@/components/admin/ui";
 import { DOC_STATUS_LABEL, type DocStatus } from "@/lib/documents/form";
 import { STAGE_LABEL, type Stage } from "@/lib/clientProjects";
+import { CATEGORY_LABEL, LEAD_STAGE_LABEL, SOURCE_LABEL, type Category, type LeadStage, type Source as LeadSource } from "@/lib/studio";
+import { METHOD_LABEL, type Method } from "@/lib/documents/payments";
 import { dropChange, retryChange, sync, useNet, useSynced } from "@/lib/offline/engine";
 import { BASE } from "@/lib/site";
 
@@ -22,7 +24,11 @@ const FIELD: Record<string, string> = {
   name: "Client or company name", contact: "Contact person", phone: "Phone", phone2: "Second phone", email: "Email", address: "Address", activity: "Line of business", tax_number: "Tax number", notes: "Notes",
   title: "Project name", client: "Client", client_id: "Client", stage: "Stage", progress: "Progress", due_date: "Delivery date", team: "Team", files_url: "Link to the files",
   status: "Status", paid: "Amount received", until_date: "Due date or validity", content: "Services and prices", number: "Number",
+  source: "Came from", need: "What they need", value: "Possible value", currency: "Currency", follow_on: "Next follow-up", lost_reason: "Why it was lost", amount: "Amount", spent_on: "Date", category: "Type", method: "Payment method",
+  project_id: "Project", note: "Note", quotation_id: "Its quotation", revisions_included: "Revision rounds in the price", member_id: "Who does it", done: "Task done", kind: "Type",
 };
+const TITLE: Record<string, string> = { expenses: "Expense", project_tasks: "Task" };
+const fieldOf = (entity: string, f: string) => (f === "title" && TITLE[entity]) || FIELD[f] || f;
 const REASON: Record<string, string> = {
   duplicate: "A client with this name already exists.", paid_over: "This is more than the invoice total.", paid_partial: "A paid invoice needs the full amount. For part of it, keep the status on Sent to client.",
   forbidden: "Your account can't change this.", invalid: "The database didn't accept this value.",
@@ -32,7 +38,9 @@ const TABS = [
   { name: "Quotations", what: "Status and validity date" },
   { name: "Invoices", what: "Status, amount received and due date" },
   { name: "Payments", what: "To read only. Record payments in the dashboard" },
-  { name: "Client projects", what: "All details except the team, and adding a project" },
+  { name: "Client projects", what: "All details except the team and tasks, and adding a project" },
+  { name: "Leads", what: "All details, and adding a lead" },
+  { name: "Expenses", what: "All details except the project, and adding an expense" },
 ];
 
 export default function SyncPage() {
@@ -72,11 +80,15 @@ export default function SyncPage() {
     if (v == null || v === "") return t("Empty");
     if (field === "content") return t("Total {n}", { n: Number(typeof v === "object" ? (v as { total?: number }).total : v).toLocaleString("en-US", { minimumFractionDigits: 2 }) });
     if (field === "status") return t(DOC_STATUS_LABEL[v as DocStatus] ?? String(v));
-    if (field === "stage") return t(STAGE_LABEL[v as Stage] ?? String(v));
-    if (field === "paid") return Number(v).toLocaleString("en-US", { minimumFractionDigits: 2 });
+    if (field === "stage") return t(STAGE_LABEL[v as Stage] ?? LEAD_STAGE_LABEL[v as LeadStage] ?? String(v));
+    if (field === "source") return t(SOURCE_LABEL[v as LeadSource] ?? String(v));
+    if (field === "category") return t(CATEGORY_LABEL[v as Category] ?? String(v));
+    if (field === "method") return t(METHOD_LABEL[v as Method] ?? String(v));
+    if (field === "done") return t(v ? "Yes" : "No");
+    if (field === "paid" || field === "amount" || field === "value") return Number(v).toLocaleString("en-US", { minimumFractionDigits: 2 });
     if (field === "progress") return `${v}%`;
-    if (field === "until_date" || field === "due_date") return new Date(`${v}T00:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
-    if (field === "client_id" || field === "team") return t("Changed");
+    if (["until_date", "due_date", "follow_on", "spent_on"].includes(field)) return new Date(`${v}T00:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+    if (["client_id", "team", "project_id", "quotation_id", "member_id"].includes(field)) return t("Changed");
     return String(v);
   };
 
@@ -160,8 +172,8 @@ export default function SyncPage() {
           <section className="grid gap-5 rounded-3xl border border-accent bg-panel p-5 sm:p-6">
             <div><h2 className="text-[17px] font-bold">{t("Changes that need your decision: {n}", { n: conflicts.length })}</h2><p className="mt-1 text-[14px] text-muted">{t("The same value was changed in two places. Pick the right one.")}</p></div>
             {conflicts.map((c) => (
-              <div key={c.id} role="group" aria-label={`${c.label} ${t(FIELD[c.field] ?? c.field)}`} className="grid gap-3 border-t border-line pt-4">
-                <h3 className="text-[15px] font-bold"><bdi>{c.label}</bdi> · {t(FIELD[c.field] ?? c.field)}</h3>
+              <div key={c.id} role="group" aria-label={`${c.label} ${t(fieldOf(c.entity, c.field))}`} className="grid gap-3 border-t border-line pt-4">
+                <h3 className="text-[15px] font-bold"><bdi>{c.label}</bdi> · {t(fieldOf(c.entity, c.field))}</h3>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {[{ v: c.current_value, s: c.current_source, at: c.current_at, other: false }, { v: c.other_value, s: c.other_source, at: c.other_at, other: true }].map((o) => (
                     <div key={String(o.other)} className="grid content-between gap-3 rounded-2xl border border-line-strong p-4">
@@ -195,7 +207,7 @@ export default function SyncPage() {
             <ul className="divide-y divide-line border-y border-line">
               {TABS.map((x) => <li key={x.name} className="grid gap-0.5 py-3 text-[14px] sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-4"><span className="text-[15px] font-bold">{t(x.name)}</span><span className="text-muted">{t(x.what)}</span></li>)}
             </ul>
-            <p className="mt-4 text-[14px] text-muted">{t("The linked Sheet also emails you each new site message and saves a weekly backup in your Google Drive.")}</p>
+            <p className="mt-4 text-[14px] text-muted">{t("The linked Sheet also emails you each new site message, a morning list of what needs attention, and saves a weekly backup in your Google Drive.")}</p>
             {isOwner && (
               <div className="mt-5">
                 {script ? (
@@ -221,7 +233,7 @@ export default function SyncPage() {
               <ul className="divide-y divide-line">
                 {log.map((g) => (
                   <li key={g.id} className="py-3 text-[14px]">
-                    <p className="font-semibold [overflow-wrap:anywhere]"><bdi>{g.label}</bdi>: {g.field === "added" ? t("Added") : g.field === "deleted" ? t("Deleted") : <>{t(FIELD[g.field] ?? g.field)} · <bdi>{show(g.field, g.value)}</bdi></>}</p>
+                    <p className="font-semibold [overflow-wrap:anywhere]"><bdi>{g.label}</bdi>: {g.field === "added" ? t("Added") : g.field === "deleted" ? t("Deleted") : <>{t(fieldOf(g.entity, g.field))} · <bdi>{show(g.field, g.value)}</bdi></>}</p>
                     <p className="mt-0.5 text-[13px] text-muted"><bdi>{t(SOURCE[g.source])}</bdi> · <bdi>{time(g.at)}</bdi></p>
                   </li>
                 ))}

@@ -1,5 +1,5 @@
 /** The tables that keep working without a connection, and the few queries the dashboard asks of them. */
-export const TABLES = ["clients", "client_projects", "documents", "document_payments"] as const;
+export const TABLES = ["clients", "client_projects", "documents", "document_payments", "leads", "project_tasks", "expenses", "document_messages"] as const;
 export type Table = (typeof TABLES)[number];
 export const isTable = (s: string): s is Table => (TABLES as readonly string[]).includes(s);
 
@@ -19,7 +19,7 @@ export const same = (a: unknown, b: unknown): boolean => {
   return ka.length === kb.length && ka.every((k) => k in b && same((a as Row)[k], (b as Row)[k]));
 };
 
-export const labelOf = (t: Table, r: Row) => String((t === "documents" ? r.number || r.client_name : t === "document_payments" ? r.number : t === "client_projects" ? r.title : r.name) ?? "");
+export const labelOf = (t: Table, r: Row) => String((t === "documents" ? r.number || r.client_name : t === "document_payments" ? r.number : r.title ?? r.name) ?? "");
 
 const DOC_CONTENT = ["lang", "issue_date", "client_name", "currency", "total"];
 /** Splits a saved row into the fields the database compares one by one (see sync_view in stage 21). */
@@ -56,9 +56,13 @@ export function enqueue(list: Change[], c: Change): Change[] {
 
 const NEW_ROW: Record<Table, Record<string, unknown>> = {
   clients: { contact: null, phone: null, phone2: null, email: null, address: null, activity: null, tax_number: null, notes: null },
-  client_projects: { number: "", client_id: null, stage: "waiting", progress: 0, due_date: null, team: [], files_url: null, notes: null },
+  client_projects: { number: "", client_id: null, stage: "waiting", progress: 0, due_date: null, team: [], files_url: null, notes: null, quotation_id: null, revisions_included: 2 },
   documents: { number: "", quotation_id: null, client_id: null, paid: 0 },
   document_payments: { number: "", method: null, note: null },
+  leads: { contact: null, phone: null, email: null, source: "other", need: null, value: 0, currency: "EGP", stage: "new", follow_on: null, lost_reason: null, notes: null, client_id: null, message_id: null },
+  project_tasks: { kind: "task", member_id: null, due_date: null, done: false },
+  expenses: { currency: "EGP", category: "other", method: null, project_id: null, note: null },
+  document_messages: {},
 };
 export const newRow = (t: Table, body: Record<string, unknown>): Row => ({ ...NEW_ROW[t], created_at: new Date().toISOString(), ...body }) as unknown as Row;
 
@@ -78,7 +82,7 @@ export function linkClient(m: Mirror, r: Row) {
 }
 export const nameTaken = (m: Mirror, r: Row) => m.clients.some((c) => c.id !== r.id && lower(c.name) === lower(r.name));
 
-/** Answers a PostgREST query string: equality filters, order and limit are all the dashboard uses. */
+/** Answers a PostgREST query string: equality filters, order and paging are all the dashboard uses. */
 export function query(rows: Row[], params: URLSearchParams): Row[] {
   let out = [...rows];
   params.forEach((v, k) => {
@@ -88,8 +92,37 @@ export function query(rows: Row[], params: URLSearchParams): Row[] {
   });
   const [col, dir] = (params.get("order") ?? "").split(".");
   if (col) out.sort((a, b) => String(a[col] ?? "").localeCompare(String(b[col] ?? "")) * (dir === "desc" ? -1 : 1));
-  const limit = Number(params.get("limit"));
-  return limit ? out.slice(0, limit) : out;
+  const from = Number(params.get("offset")), limit = Number(params.get("limit"));
+  return out.slice(from, limit ? from + limit : undefined);
+}
+
+/** What happens to other records when one is deleted, as the database does it: some go with it, the rest let go of it. */
+export const LINKS: { from: Table; field: string; to: Table; goes?: true }[] = [
+  { from: "documents", field: "client_id", to: "clients" },
+  { from: "client_projects", field: "client_id", to: "clients" },
+  { from: "leads", field: "client_id", to: "clients" },
+  { from: "documents", field: "quotation_id", to: "documents" },
+  { from: "client_projects", field: "quotation_id", to: "documents" },
+  { from: "document_payments", field: "document_id", to: "documents", goes: true },
+  { from: "document_messages", field: "document_id", to: "documents", goes: true },
+  { from: "project_tasks", field: "project_id", to: "client_projects", goes: true },
+  { from: "expenses", field: "project_id", to: "client_projects" },
+];
+/** Applies LINKS here and to the changes still waiting, which would otherwise point at a record that is gone. */
+export function unlink(m: Mirror, waiting: Change[], table: Table, id: string): Change[] {
+  for (const l of LINKS.filter((x) => x.to === table)) {
+    const gone = new Set(l.goes ? m[l.from].filter((r) => r[l.field] === id).map((r) => r.id) : []);
+    m[l.from] = l.goes ? m[l.from].filter((r) => r[l.field] !== id) : m[l.from].map((r) => (r[l.field] === id ? { ...r, [l.field]: null } : r));
+    waiting = waiting.flatMap((c): Change[] => {
+      if (c.entity !== l.from) return [c];
+      if (gone.has(c.id)) return [];
+      if (c.op === "insert" && c.row[l.field] === id) return [{ ...c, row: { ...c.row, [l.field]: null } }];
+      if (c.op !== "update") return [c];
+      const fields = c.fields.map((f) => (f.field === l.field && f.value === id ? { ...f, value: null } : f)).filter((f) => !same(f.base, f.value));
+      return fields.length ? [{ ...c, fields }] : [];
+    });
+  }
+  return waiting;
 }
 
 type Doc = Row & { kind: string; status: string; currency: string; total: number; paid: number; client_id: string | null; client_name: string; issue_date: string; until_date: string; number: string };

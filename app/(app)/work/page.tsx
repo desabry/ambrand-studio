@@ -1,17 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CalendarDays, FolderOpen, KanbanSquare, Pencil, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, ListChecks, FolderOpen, KanbanSquare, Pencil, Plus, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/admin/auth";
 import { useI18n } from "@/components/admin/i18n";
 import { Avatar } from "@/components/admin/Avatar";
-import { ClientProjectDialog, initialsOf } from "@/components/admin/ClientProjectDialog";
+import { ClientProjectDialog, initialsOf, type Quote } from "@/components/admin/ClientProjectDialog";
+import { DesignerWork } from "@/components/admin/DesignerWork";
 import { PendingTag } from "@/components/admin/SyncBar";
 import { useSynced } from "@/lib/offline/engine";
 import { Shell } from "@/components/admin/Shell";
 import { Button, ConfirmDialog, Empty, SearchBox, Segmented, useToast } from "@/components/admin/ui";
 import { today } from "@/lib/documents/form";
+import { fetchAll, TASK_COLS, type Task } from "@/lib/studio";
 import { byDue, isDone, isLate, listMembers, progressOf, PROJECT_COLS, STAGE_LABEL, STAGES, type ClientProject, type Member, type Stage } from "@/lib/clientProjects";
 
 type View = "board" | "table";
@@ -29,6 +31,9 @@ export default function WorkPage() {
   const [rows, setRows] = useState<ClientProject[] | null>(null);
   const [clients, setClients] = useState<{ id: string; name: string }[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
+  const [quotes, setQuotes] = useState<Quote[]>([]);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [from, setFrom] = useState<Quote | undefined>();
   const [error, setError] = useState("");
   const [view, setView] = useState<View>("board");
   const [stage, setStage] = useState<Stage | "all">("all");
@@ -43,17 +48,31 @@ export default function WorkPage() {
   const pickView = (v: View) => { setView(v); try { localStorage.setItem(VIEW_KEY, v); } catch {} };
 
   const load = useCallback(async () => {
-    const [p, c, m] = await Promise.all([
+    const [p, c, m, d, k] = await Promise.all([
       supabase.from("client_projects").select(PROJECT_COLS),
       supabase.from("clients").select("id,name").order("name"),
       listMembers(),
+      supabase.from("documents").select("id,number,client_id,client_name,status,data").eq("kind", "quotation").order("created_at", { ascending: false }),
+      fetchAll<Task>("project_tasks", TASK_COLS).catch(() => []),
     ]);
     const err = p.error ?? c.error; // without the team list the board still works
     if (err) { setError(err.message); setRows([]); return; }
     setError("");
     setClients(c.data ?? []);
     setMembers((m.data as Member[]) ?? []);
-    setRows((p.data as ClientProject[]) ?? []);
+    const qs = ((d.data ?? []) as (Omit<Quote, "project"> & { data: { project?: string } | null })[]).map(({ data, ...x }) => ({ ...x, project: data?.project?.trim() ?? "" }));
+    setQuotes(qs);
+    setTasks(k);
+    const list = (p.data as ClientProject[]) ?? [];
+    setRows(list);
+    // Opened from another page: /work/?project=… shows a project, /work/?quote=… starts one from a quotation, or shows the one it already has.
+    const link = new URLSearchParams(window.location.search), quote = link.get("quote");
+    if (link.has("project") || quote) {
+      window.history.replaceState(null, "", window.location.pathname);
+      const hit = list.find((x) => (quote ? x.quotation_id === quote : x.id === link.get("project")));
+      if (!hit && quote) setFrom(qs.find((x) => x.id === quote));
+      if (hit || quote) setEditing(hit ?? "new");
+    }
   }, [supabase]);
   useEffect(() => { if (allowed) load(); }, [allowed, load]);
   useSynced(() => { if (allowed) load(); });
@@ -90,10 +109,11 @@ export default function WorkPage() {
     setToDelete(null);
   }
 
+  if (profile?.role === "designer") return <Shell title={t("Client projects")}><DesignerWork /></Shell>;
   if (profile && !allowed) return <Shell title={t("Client projects")}><div className="mx-auto max-w-md rounded-3xl border border-line bg-panel p-8 text-center text-[15px] text-muted">{t("Client projects are open to the studio owner and finance.")}</div></Shell>;
 
   const iconBtn = "grid h-10 w-10 shrink-0 place-items-center rounded-xl text-muted transition-colors hover:bg-panel-2 hover:text-ink";
-  const add = <Button variant="primary" onClick={() => setEditing("new")}><Plus size={18} aria-hidden="true" />{t("New project")}</Button>;
+  const add = <Button variant="primary" onClick={() => { setFrom(undefined); setEditing("new"); }}><Plus size={18} aria-hidden="true" />{t("New project")}</Button>;
   const mark = (s: Stage) => <span className={"h-2.5 w-2.5 shrink-0 rounded-full " + MARK[s]} aria-hidden="true" />;
 
   const due = (p: ClientProject) => {
@@ -144,6 +164,17 @@ export default function WorkPage() {
       <span className="mt-1 block truncate text-[13px] text-muted">{clientName.has(p.client_id ?? "") ? <bdi>{clientName.get(p.client_id!)}</bdi> : t("No client")} · <bdi>{p.number || t("Temporary number")}</bdi><PendingTag show={p._pending} /></span>
     </button>
   );
+
+  const taskInfo = (p: ClientProject) => {
+    const xs = tasks.filter((x) => x.project_id === p.id), work = xs.filter((x) => x.kind === "task"), rounds = xs.length - work.length;
+    if (!xs.length) return null;
+    return (
+      <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
+        {work.length > 0 && <span className="inline-flex items-center gap-1.5"><ListChecks size={15} aria-hidden="true" />{t("{a} of {b} done", { a: work.filter((x) => x.done).length, b: work.length })}</span>}
+        {rounds > 0 && <span className={rounds > p.revisions_included ? "font-semibold text-danger" : ""}>{t("Revisions: {a} of {b}", { a: rounds, b: p.revisions_included })}</span>}
+      </span>
+    );
+  };
 
   const lateCount = n((p) => isLate(p, now));
   const figures = [
@@ -207,6 +238,7 @@ export default function WorkPage() {
                           className={"grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 rounded-2xl border border-line bg-panel p-4 lg:cursor-grab " + (drag === p.id ? "opacity-50" : "")}>
                           {heading(p)}
                           {bar(p)}
+                          {taskInfo(p)}
                           <div className="flex min-h-[30px] items-center justify-between gap-2">{due(p)}{team(p)}</div>
                           <div className="-mb-1.5 flex items-center justify-between gap-2 border-t border-line pt-2.5">{stageSelect(p, "w-full max-w-[150px]")}{tools(p)}</div>
                         </li>
@@ -227,7 +259,7 @@ export default function WorkPage() {
                 <li key={p.id} className={"grid gap-3 px-4 py-3.5 transition-colors hover:bg-panel-2/60 sm:px-5 " + cols}>
                   {heading(p)}
                   {stageSelect(p, "w-full max-w-[200px]")}
-                  {bar(p)}
+                  <div className="grid gap-1.5">{bar(p)}{taskInfo(p)}</div>
                   <div className="hidden lg:block">{team(p)}</div>
                   <div className="hidden lg:block">{due(p)}</div>
                   <div className="hidden justify-end lg:flex">{tools(p)}</div>
@@ -239,13 +271,15 @@ export default function WorkPage() {
         )}
       </div>
 
-      <ClientProjectDialog project={editing} clients={clients} members={members} onClose={() => setEditing(null)}
+      <ClientProjectDialog project={editing} clients={clients} members={members} from={from} quotes={quotes} tasks={editing && editing !== "new" ? tasks.filter((x) => x.project_id === editing.id) : []}
+        onTasks={(id, xs) => setTasks((all) => [...all.filter((x) => x.project_id !== id), ...xs])} onClose={() => setEditing(null)}
         onSaved={(p, c) => {
+          const isNew = editing === "new";
           if (c) setClients((xs) => [...xs, c]);
           setRows((xs) => (xs?.some((x) => x.id === p.id) ? xs.map((x) => (x.id === p.id ? p : x)) : [...(xs ?? []), p]));
-          setEditing(null);
+          setEditing(isNew ? p : null); // a new project stays open for its tasks
         }} />
-      <ConfirmDialog open={!!toDelete} title={t("Delete this project?")} body={t("{x} is removed for good. The client and their invoices stay.", { x: toDelete?.title ?? "" })}
+      <ConfirmDialog open={!!toDelete} title={t("Delete this project?")} body={t("{x} is removed for good. Its tasks go with it. The client and their invoices stay.", { x: toDelete?.title ?? "" })}
         confirmLabel={t("Delete project")} busy={deleting} onConfirm={confirmDelete} onCancel={() => setToDelete(null)} />
     </Shell>
   );

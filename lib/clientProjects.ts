@@ -8,10 +8,10 @@ export const STAGE_LABEL: Record<Stage, string> = {
 
 export type ClientProject = {
   id: string; number: string; title: string; client_id: string | null; stage: Stage; progress: number;
-  due_date: string | null; team: string[]; files_url: string | null; notes: string | null;
+  due_date: string | null; team: string[]; files_url: string | null; notes: string | null; quotation_id: string | null; revisions_included: number;
   _pending?: boolean; // saved on this device, not sent yet
 };
-export const PROJECT_COLS = "id,number,title,client_id,stage,progress,due_date,team,files_url,notes";
+export const PROJECT_COLS = "id,number,title,client_id,stage,progress,due_date,team,files_url,notes,quotation_id,revisions_included";
 
 export type Member = { id: string; name: string; name_ar: string | null; photo_url: string | null };
 export const listMembers = () => createClient().from("team_members").select("id,name,name_ar,photo_url").order("sort_order");

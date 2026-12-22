@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowDown, ArrowLeft, ArrowUp, Download, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Download, FileSignature, KanbanSquare, Plus, Send, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/admin/auth";
 import { useI18n } from "@/components/admin/i18n";
@@ -11,6 +11,7 @@ import { Shell } from "@/components/admin/Shell";
 import { Button, Card, Field, inputCls, Segmented, useToast } from "@/components/admin/ui";
 import { useSynced } from "@/lib/offline/engine";
 import { PaymentsCard } from "@/components/documents/PaymentsCard";
+import { SendDialog } from "@/components/documents/SendDialog";
 import { PdfPreview } from "@/components/documents/PdfPreview";
 import { buildPdf, DOC_COLS, downloadPdf, getDocSettings, getLetterhead } from "@/lib/documents/client";
 import {
@@ -43,6 +44,7 @@ function Editor() {
   const [problem, setProblem] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [sending, setSending] = useState(params.has("send"));
   const [view, setView] = useState<"edit" | "preview">("edit");
 
   useEffect(() => {
@@ -178,6 +180,7 @@ function Editor() {
   const cls = (k: string) => inp + (errors[k] ? " !border-accent" : "");
   const err = (k: string) => errors[k] && t(errors[k]);
   const iconBtn = "grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-panel-2 hover:text-ink disabled:opacity-30";
+  const next = "inline-flex h-11 items-center gap-2 rounded-xl border border-line-strong bg-panel px-4 text-[14px] font-semibold hover:bg-panel-2";
   const canDownload = !!id && !dirty && !!sheet;
   const noPayment = invoice && settings && !data.paymentDetails?.length;
 
@@ -186,6 +189,7 @@ function Editor() {
       <>
         <Link href="/documents/" aria-label={t("Back to the list")} title={t("Back to the list")} className="grid h-10 w-10 place-items-center rounded-xl text-muted hover:bg-panel-2 hover:text-ink max-sm:hidden"><ArrowLeft size={19} className="rtl:-scale-x-100" /></Link>
         <Button size="sm" className="!h-10" disabled={!canDownload || saving} onClick={download} title={dirty || !id ? t("Save first, then download.") : undefined}><Download size={17} /><span className="max-sm:sr-only">{t("Download PDF")}</span></Button>
+        <Button size="sm" className="!h-10" disabled={!id || dirty || saving} onClick={() => setSending(true)} title={dirty || !id ? t("Save first, then send.") : undefined}><Send size={16} className="rtl:-scale-x-100" /><span className="max-sm:sr-only">{t("Send")}</span></Button>
         <Button size="sm" variant="primary" className="!h-10" disabled={saving || (!dirty && !!id)} onClick={save}>{saving ? t("Working…") : t("Save")}</Button>
       </>
     }>
@@ -286,6 +290,15 @@ function Editor() {
               {!invoice && <label className="mt-4 flex items-center gap-2.5 text-[14px] font-medium"><input type="checkbox" checked={form.acceptance} onChange={(e) => change({ acceptance: e.target.checked })} className="h-5 w-5 accent-accent" />{t("Add a place for the client to sign")}</label>}
               {noPayment && <p className="mt-4 rounded-xl bg-panel-2 px-4 py-3 text-[14px] text-muted">{t("Payment details are empty, so this invoice doesn't say where to pay.")}{" "}{profile?.role === "owner" && <Link href="/settings/#documents" className="font-semibold text-ink underline">{t("Add them in Settings")}</Link>}</p>}
             </Card>
+            {!invoice && id && (
+              <Card title={t("After the client agrees")}>
+                <div className="flex flex-wrap gap-2">
+                  <Link href={`/documents/contract/?id=${id}`} className={next}><FileSignature size={17} aria-hidden="true" />{t(savedForm?.contract ? "Open the contract" : "Write the contract")}</Link>
+                  <Link href={`/work/?quote=${id}`} className={next}><KanbanSquare size={17} aria-hidden="true" />{t("Open its project")}</Link>
+                </div>
+                <p className="mt-3 text-[14px] text-muted">{t("The contract and the project start from the saved quotation.")}</p>
+              </Card>
+            )}
             <button type="submit" className="sr-only" tabIndex={-1}>{t("Save")}</button>
           </form>
 
@@ -294,6 +307,7 @@ function Editor() {
           </section>
         </div>
       </div>
+      <SendDialog id={sending ? id : null} onClose={() => setSending(false)} onSent={refreshPaid} />
     </Shell>
   );
 }

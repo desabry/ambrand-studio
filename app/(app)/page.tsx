@@ -9,6 +9,8 @@ import { useI18n } from "@/components/admin/i18n";
 import { Thumb } from "@/components/admin/MediaPicker";
 import { Segmented, StatusPill } from "@/components/admin/ui";
 import type { Status } from "@/lib/projects";
+import { DesignerWork } from "@/components/admin/DesignerWork";
+import { FollowUps } from "@/components/admin/FollowUps";
 import { SalesPanel } from "@/components/documents/SalesPanel";
 import { Shell } from "@/components/admin/Shell";
 import { ViewsChart, type DayPoint } from "@/components/admin/ViewsChart";
@@ -129,7 +131,8 @@ export default function OverviewPage() {
   const waiting = messages.filter((m) => m.status === "new").slice(0, 3);
   const rangeLabel = (r: number) => (r === 7 ? t("7 days") : t("{n} days", { n: r }));
 
-  if (profile?.role === "finance") return <Shell title={t("Overview")}><div className="mx-auto max-w-[1320px]"><SalesPanel /></div></Shell>;
+  if (profile?.role === "finance") return <Shell title={t("Overview")}><div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,1fr)] gap-5"><FollowUps /><SalesPanel /></div></Shell>;
+  if (profile?.role === "designer") return <Shell title={t("Overview")}><DesignerWork /></Shell>;
   if (!isOwner) {
     return (
       <Shell title={t("Overview")}>
@@ -200,6 +203,8 @@ export default function OverviewPage() {
             )}
           </section>
         </div>
+
+        <FollowUps key={`f${refreshes}`} />
 
         <SalesPanel key={refreshes} />
 

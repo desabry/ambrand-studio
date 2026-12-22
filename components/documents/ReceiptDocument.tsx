@@ -1,6 +1,7 @@
 import { Document, Page, Text, View } from "@react-pdf/renderer";
 import type { Method, ReceiptData } from "@/lib/documents/payments";
-import { longDate, makeStyles, money } from "./CommercialDocument";
+import { longDate, money } from "@/lib/documents/text";
+import { makeStyles } from "./CommercialDocument";
 
 const COPY = {
   en: {

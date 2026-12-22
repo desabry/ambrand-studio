@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Copy, Download, FileCheck2, Plus, ReceiptText, Trash2 } from "lucide-react";
+import { Copy, Download, FileCheck2, Plus, ReceiptText, Send, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/admin/auth";
 import { useI18n } from "@/components/admin/i18n";
@@ -12,6 +12,7 @@ import { ConfirmDialog, Empty, SearchBox, Segmented, useToast } from "@/componen
 import { PendingTag } from "@/components/admin/SyncBar";
 import { useSynced } from "@/lib/offline/engine";
 import { DocStatusPill } from "@/components/documents/DocStatusPill";
+import { SendDialog } from "@/components/documents/SendDialog";
 import { InvoiceDialog } from "@/components/documents/InvoiceDialog";
 import { buildPdf, DOC_COLS, downloadPdf, getDocSettings, getLetterhead } from "@/lib/documents/client";
 import { CURRENCIES, fromRow, instalmentInvoice, invoiceFrom, newForm, toDocData, toRow, type DocRow } from "@/lib/documents/form";
@@ -34,6 +35,7 @@ export default function DocumentsPage() {
   const [toDelete, setToDelete] = useState<DocRow | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [invoicing, setInvoicing] = useState<DocRow | null>(null);
+  const [sending, setSending] = useState<string | null>(null);
 
   useEffect(() => { try { if (sessionStorage.getItem(TAB_KEY) === "invoice") setKind("invoice"); } catch {} }, []);
   const pickKind = (k: DocKind) => { setKind(k); try { sessionStorage.setItem(TAB_KEY, k); } catch {} };
@@ -72,7 +74,7 @@ export default function DocumentsPage() {
     let form = instalment == null ? invoiceFrom(r) : instalmentInvoice(r, instalment);
     if (as === "copy") {
       const fresh = newForm(r.kind, r.lang, 0);
-      form = { ...fromRow(r), status: "draft", issueDate: fresh.issueDate, untilDate: fresh.untilDate, paid: "", reference: "", instalment: undefined };
+      form = { ...fromRow(r), status: "draft", issueDate: fresh.issueDate, untilDate: fresh.untilDate, paid: "", reference: "", instalment: undefined, contract: undefined };
     }
     const { data, error } = await supabase.from("documents").insert({ ...toRow(form), quotation_id: as === "invoice" ? r.id : null, client_id: r.client_id }).select("id,number").single();
     setBusyId(null);
@@ -95,7 +97,7 @@ export default function DocumentsPage() {
   if (profile && !allowed) return <Shell title={t("Quotations and invoices")}><div className="mx-auto max-w-md rounded-3xl border border-line bg-panel p-8 text-center text-[15px] text-muted">{t("Quotations and invoices are open to the studio owner and finance.")}</div></Shell>;
 
   const cta = "inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-accent px-4 text-[14px] font-bold text-accent-ink transition-colors hover:bg-[#BD1E24]";
-  const cols = "sm:grid sm:grid-cols-[minmax(0,1fr)_150px_auto] sm:items-center sm:gap-5 xl:grid-cols-[minmax(0,1.6fr)_120px_120px_170px_110px_168px]";
+  const cols = "sm:grid sm:grid-cols-[minmax(0,1fr)_150px_auto] sm:items-center sm:gap-5 xl:grid-cols-[minmax(0,1.6fr)_120px_120px_170px_110px_208px]";
   const iconBtn = "grid h-10 w-10 place-items-center rounded-xl text-muted transition-colors hover:bg-panel-2 hover:text-ink disabled:opacity-40";
   const date = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
   const money = (r: DocRow) => `${Number(r.total).toLocaleString("en-US", { minimumFractionDigits: 2 })} ${CURRENCIES[r.currency]?.[lang] ?? r.currency}`;
@@ -141,6 +143,7 @@ export default function DocumentsPage() {
                   <div className="mt-1 flex items-center justify-between sm:mt-0 sm:justify-end">
                     <span className="sm:hidden"><DocStatusPill kind={r.kind} status={r.status} until={r.until_date} /></span>
                     <div className="flex">
+                      <button type="button" disabled={busyId === r.id} onClick={() => setSending(r.id)} className={iconBtn} aria-label={t("Send {x}", { x: num(r) })} title={t("Send to the client")}><Send size={17} className="rtl:-scale-x-100" /></button>
                       {r.kind === "quotation" && <button type="button" disabled={busyId === r.id} onClick={() => (r.data?.schedule?.length || (rows ?? []).some((x) => x.quotation_id === r.id) ? setInvoicing(r) : createFrom(r, "invoice"))} className={iconBtn} aria-label={t("Turn {x} into an invoice", { x: num(r) })} title={t("Turn into invoice")}><FileCheck2 size={18} /></button>}
                       <button type="button" disabled={busyId === r.id} onClick={() => download(r)} className={iconBtn} aria-label={t("Download {x} as PDF", { x: num(r) })} title={t("Download PDF")}><Download size={18} /></button>
                       <button type="button" disabled={busyId === r.id} onClick={() => createFrom(r, "copy")} className={iconBtn} aria-label={t("Duplicate {x}", { x: num(r) })} title={t("Duplicate")}><Copy size={17} /></button>
@@ -153,6 +156,7 @@ export default function DocumentsPage() {
           </div>
         )}
       </div>
+      <SendDialog id={sending} onClose={() => setSending(null)} onSent={load} />
       <InvoiceDialog quotation={invoicing} invoices={rows ?? []} busy={!!invoicing && busyId === invoicing.id} onClose={() => setInvoicing(null)} onCreate={(n) => createFrom(invoicing!, "invoice", n)} />
       <ConfirmDialog open={!!toDelete} title={t("Delete {x}?", { x: toDelete ? num(toDelete) : "" })}
         body={t("This can't be undone, and its number won't be used again. To keep a record, change its status instead.")}

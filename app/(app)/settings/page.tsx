@@ -9,6 +9,7 @@ import { Button, Card, Field, inputCls, useToast } from "@/components/admin/ui";
 import { useI18n } from "@/components/admin/i18n";
 import { Avatar } from "@/components/admin/Avatar";
 import { BackupCard } from "@/components/admin/BackupCard";
+import { listMembers, type Member } from "@/lib/clientProjects";
 import { DocumentSettingsCard } from "@/components/documents/DocumentSettingsCard";
 import { removeAvatarFile, uploadAvatar } from "@/lib/media";
 
@@ -28,7 +29,7 @@ const CONTACTS = [
 type Person = { id: string; email: string | null; full_name: string | null; role: Role; created_at: string | null };
 const ROLES: { key: Role; label: string; hint: string }[] = [
   { key: "owner", label: "Owner", hint: "Full control" },
-  { key: "designer", label: "Designer", hint: "Drafts projects, uploads media" },
+  { key: "designer", label: "Designer", hint: "Their projects and tasks, and the portfolio" },
   { key: "finance", label: "Finance", hint: "Quotations and invoices" },
   { key: "pending", label: "No access", hint: "Signed up, not approved" },
 ];
@@ -46,7 +47,7 @@ const SECTIONS = [
 export default function SettingsPage() {
   const supabase = createClient();
   const toast = useToast();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { profile, session, setAvatar } = useAuth();
   const fileRef = useRef<HTMLInputElement>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -58,6 +59,8 @@ export default function SettingsPage() {
   const [pwErr, setPwErr] = useState("");
   const [savingPw, setSavingPw] = useState(false);
   const [people, setPeople] = useState<Person[] | null>(null);
+  const [members, setMembers] = useState<Member[]>([]);
+  const [personOf, setPersonOf] = useState<Record<string, string>>({}); // account -> person on the Team page
   const [links, setLinks] = useState<Record<string, string>>({});
   const [linksSaved, setLinksSaved] = useState<Record<string, string> | null>(null);
   const [linkErr, setLinkErr] = useState<Record<string, string>>({});
@@ -69,6 +72,9 @@ export default function SettingsPage() {
     const { data, error } = await supabase.from("profiles").select("id,email,full_name,role,created_at").order("created_at", { ascending: true });
     if (error) { toast("error", error.message); setPeople([]); return; }
     setPeople((data as Person[]) ?? []);
+    const [m, a] = await Promise.all([listMembers(), supabase.from("member_accounts").select("profile_id,member_id")]);
+    setMembers((m.data as Member[]) ?? []);
+    setPersonOf(Object.fromEntries((a.data ?? []).map((x) => [x.profile_id, x.member_id])));
   }, [supabase, toast]);
   useEffect(() => { if (isOwner) loadPeople(); }, [isOwner, loadPeople]);
 
@@ -191,6 +197,15 @@ export default function SettingsPage() {
     toast("ok", t("{x} is now {role}.", { x: p.email ?? t("User"), role: t(ROLES.find((r) => r.key === role)?.label ?? "") }));
   }
 
+  async function linkPerson(p: Person, member: string) {
+    const table = supabase.from("member_accounts");
+    const has = !!personOf[p.id];
+    const { error } = !member ? await table.delete().eq("profile_id", p.id) : has ? await table.update({ member_id: member }).eq("profile_id", p.id) : await table.insert({ profile_id: p.id, member_id: member });
+    if (error) { toast("error", error.message); return; }
+    setPersonOf((x) => ({ ...x, [p.id]: member }));
+    toast("ok", t("Saved."));
+  }
+
   const inp = inputCls + " h-11";
   return (
     <Shell title={t("Settings")}>
@@ -285,12 +300,23 @@ export default function SettingsPage() {
                         {p.full_name && <p className="truncate text-[13px] text-muted">{p.email}</p>}
                         </div>
                       </div>
-                      <label className="shrink-0">
+                      <div className="grid shrink-0 gap-2">
+                      <label>
                         <span className="sr-only">{t("Role for {x}", { x: p.email ?? "" })}</span>
                         <select value={p.role} disabled={me} onChange={(e) => changeRole(p, e.target.value as Role)} className={inputCls + " h-10 min-w-[200px] disabled:opacity-60"} title={me ? t("You can't change your own role") : undefined}>
                           {ROLES.map((r) => <option key={r.key} value={r.key}>{t(r.label)} ({t(r.hint)})</option>)}
                         </select>
                       </label>
+                      {p.role === "designer" && (
+                        <label className="grid gap-1 text-[13px] text-muted">
+                          {t("Sees the client projects of")}
+                          <select aria-label={t("Person on the Team page for {x}", { x: p.email ?? "" })} value={personOf[p.id] ?? ""} onChange={(e) => linkPerson(p, e.target.value)} className={inputCls + " h-10 min-w-[200px]"}>
+                            <option value="">{t("No one yet")}</option>
+                            {members.map((m) => <option key={m.id} value={m.id}>{(lang === "ar" && m.name_ar) || m.name}</option>)}
+                          </select>
+                        </label>
+                      )}
+                      </div>
                     </li>
                   );
                 })}

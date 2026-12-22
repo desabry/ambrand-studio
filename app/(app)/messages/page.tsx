@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Inbox, ArrowLeft, Archive, ArchiveRestore, Trash2, CheckCheck, Reply } from "lucide-react";
+import { Inbox, ArrowLeft, Archive, ArchiveRestore, Trash2, CheckCheck, Reply, UserPlus } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/admin/auth";
 import { useI18n } from "@/components/admin/i18n";
+import { addDays, today } from "@/lib/documents/form";
 import { MESSAGES_CHANGED, Shell } from "@/components/admin/Shell";
 import { Button, ConfirmDialog, Empty, SearchBox, Segmented, useToast } from "@/components/admin/ui";
 
@@ -101,6 +102,15 @@ export default function MessagesPage() {
     );
   }
 
+  /** The message becomes a lead with a follow-up date. The database allows one lead per message. */
+  async function follow(m: Msg) {
+    setBusy(true);
+    const { error } = await supabase.from("leads").insert({ name: m.name.trim().slice(0, 160), email: m.email.slice(0, 160), phone: m.phone, source: "website", need: [m.subject, m.message].filter(Boolean).join("\n").slice(0, 4000), follow_on: addDays(today(), 2), message_id: m.id }).select("id").single();
+    setBusy(false);
+    if (error && error.code !== "23505") { toast("error", error.message); return; }
+    toast("ok", t(error ? "This message is already in your leads." : "Added to your leads, with a follow-up in two days."));
+  }
+
   const mailto = (m: Msg) => `mailto:${m.email}?subject=${encodeURIComponent("Re: " + (m.subject || "Your message to Ambrand Studio"))}`;
 
   const act = "inline-flex h-10 items-center gap-2 rounded-xl px-3 text-[14px] font-semibold text-muted transition-colors hover:bg-panel-2 hover:text-ink";
@@ -150,6 +160,7 @@ export default function MessagesPage() {
                 <div className="flex flex-wrap items-center gap-1 border-b border-line px-3 py-2 sm:px-5">
                   <button type="button" onClick={() => setOpenId(null)} aria-label={t("Back to messages")} className={act + " lg:hidden"}><ArrowLeft size={18} className="rtl:-scale-x-100" /></button>
                   {open.status !== "replied" && <button type="button" className={act} onClick={() => setStatus(open, "replied")}><CheckCheck size={17} aria-hidden="true" />{t("Mark replied")}</button>}
+                  <button type="button" className={act} disabled={busy} onClick={() => follow(open)}><UserPlus size={17} aria-hidden="true" />{t("Add to leads")}</button>
                   {open.status === "archived"
                     ? <button type="button" className={act} onClick={() => setStatus(open, "read")}><ArchiveRestore size={17} aria-hidden="true" />{t("Move to inbox")}</button>
                     : <button type="button" className={act} onClick={() => setStatus(open, "archived")}><Archive size={17} aria-hidden="true" />{t("Archive")}</button>}

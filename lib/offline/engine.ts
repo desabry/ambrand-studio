@@ -5,7 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { tr } from "@/lib/adminAr";
 import { exclusive, get, put, savedSession, wipe } from "./store";
 import {
-  applyPayment, clientTotals, diff, enqueue, financeOverview, isTable, labelOf, linkClient, nameTaken, newRow, overpaid, query, TABLES,
+  applyPayment, clientTotals, diff, enqueue, financeOverview, isTable, labelOf, linkClient, nameTaken, newRow, overpaid, query, TABLES, unlink,
   type Change, type Mirror, type Row, type Table,
 } from "./local";
 
@@ -72,7 +72,10 @@ async function reach(url: string, init: RequestInit, force = false): Promise<Res
 }
 
 /* ---------- Data on this device ---------- */
-const readMirror = () => get<Mirror>("mirror");
+const readMirror = async () => {
+  const m = await get<Partial<Mirror>>("mirror");
+  return m && (Object.fromEntries(TABLES.map((t) => [t, m[t] ?? []])) as Mirror); // a copy from an older version can miss a table
+};
 const readWaiting = async () => (await get<Change[]>("waiting")) ?? [];
 const hasWaiting = async () => (await readWaiting().catch(() => [])).some((c) => !c.error);
 const saveWaiting = async (w: Change[]) => { await put("waiting", w); set({ waiting: w }); };
@@ -133,12 +136,8 @@ const localWrite = (table: Table, method: string, params: URLSearchParams, body:
     if (!id || !before) return answer([], headers);
     if (method === "DELETE") {
       m[table] = rows.filter((r) => r.id !== id);
-      if (table === "clients") for (const t of ["documents", "client_projects"] as const) m[t] = m[t].map((r) => (r.client_id === id ? { ...r, client_id: null } : r));
       if (table === "document_payments") payInvoice(before.document_id, -Number(before.amount));
-      if (table === "documents") {
-        m.document_payments = m.document_payments.filter((p) => p.document_id !== id);
-        waiting = waiting.filter((c) => !(c.op === "insert" && c.entity === "document_payments" && c.row.document_id === id));
-      }
+      waiting = unlink(m, waiting, table, id);
       waiting = enqueue(waiting, { key: crypto.randomUUID(), op: "delete", entity: table, id, label: labelOf(table, before), at });
       await put("mirror", m); await saveWaiting(waiting);
       return json(null, 204);
@@ -163,8 +162,9 @@ type Result = { n: number; status: "ok" | "conflict" | "error"; code?: string; e
 const flush = () => exclusive("flush", async () => {
   const waiting = (await readWaiting()).filter((c) => !c.error);
   if (!waiting.length || !client) return true;
-  // New clients first: other records point at them. New records go before edits, deletions last.
-  const rank = (c: Change) => (c.op === "insert" ? (c.entity === "clients" ? 0 : 1) : c.op === "update" ? 2 : 3);
+  // New clients first, then documents, projects and what hangs on them: each points at the ones before. New records go before edits, deletions last.
+  const FIRST = ["clients", "documents", "client_projects"];
+  const rank = (c: Change) => (c.op === "insert" ? (FIRST.includes(c.entity) ? FIRST.indexOf(c.entity) : FIRST.length) : c.op === "update" ? 4 : 5);
   const order = [...waiting].sort((a, b) => rank(a) - rank(b) || a.at.localeCompare(b.at));
   const send = async (list: Change[]) => {
     // Payments waiting on their own: a new invoice goes up without them, or they would count twice.
@@ -221,16 +221,16 @@ const PULL = "x-ambrand-pull";
 
 async function pull() {
   if (!client) return;
-  const fresh = {} as Mirror;
-  for (const t of TABLES) {
+  const fresh = {} as Mirror, db = client;
+  await Promise.all(TABLES.map(async (t) => {
     fresh[t] = [];
     for (let from = 0; ; from += 1000) {
-      const { data, error } = await client.from(t).select("*").order("created_at", { ascending: false }).order("id").range(from, from + 999).setHeader(PULL, "1");
+      const { data, error } = await db.from(t).select("*").order("created_at", { ascending: false }).order("id").range(from, from + 999).setHeader(PULL, "1");
       if (error) throw new Error(error.message);
       fresh[t].push(...(data as Row[]));
       if (data.length < 1000) break;
     }
-  }
+  }));
   await exclusive("data", async () => {
     // Something was saved here in the meantime: this copy would hide it. The next round brings a new one.
     if ((await readWaiting()).some((c) => !c.error)) return;

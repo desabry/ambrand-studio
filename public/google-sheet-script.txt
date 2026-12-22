@@ -2,7 +2,7 @@
  * Ambrand System: ربط الـ Google Sheet بلوحة التحكم.
  * Run "setup" once. After that the Sheet and the dashboard keep each other up to date:
  * right after an edit, every 5 minutes, and from the menu Ambrand > مزامنة الآن.
- * It also emails you new messages from the website, and saves a weekly backup in your Google Drive.
+ * It also emails you new messages from the website and a morning list of what needs attention, and saves a weekly backup in your Google Drive.
  * KEY opens this studio's data. Don't share this script or the Sheet's edit access.
  */
 const URL_BASE = '__URL__';
@@ -12,13 +12,17 @@ const KEY = '__TOKEN__';
 const DOC_STATUS = { draft: 'مسودة', sent: 'أُرسل للعميل' };
 const STAGES = { waiting: 'قيد الانتظار', in_progress: 'قيد التنفيذ', review: 'قيد المراجعة', client: 'بانتظار العميل', completed: 'مكتمل', delivered: 'تم التسليم' };
 const METHODS = { cash: 'نقدًا', bank: 'تحويل بنكي', instapay: 'InstaPay', wallet: 'محفظة إلكترونية', cheque: 'شيك', other: 'طريقة أخرى' };
+const LEAD_STAGES = { new: 'جديد', contacted: 'تم التواصل', quoted: 'أُرسل عرض السعر', won: 'تم الاتفاق', lost: 'لم يتم' };
+const SOURCES = { website: 'الموقع', whatsapp: 'واتساب', instagram: 'Instagram', facebook: 'Facebook', behance: 'Behance', referral: 'ترشيح', other: 'مصدر آخر' };
+const CATEGORIES = { freelancer: 'مستقلون', salary: 'مرتبات', printing: 'طباعة', software: 'برامج واشتراكات', ads: 'إعلانات', transport: 'انتقالات', rent: 'إيجار وفواتير', tax: 'ضرائب ورسوم', other: 'مصروف آخر' };
+const CURRENCIES = { EGP: 'EGP', SAR: 'SAR', AED: 'AED', USD: 'USD', EUR: 'EUR' };
 const REASONS = {
   paid_over: 'المبلغ أكبر من إجمالي الفاتورة.', paid_partial: 'الفاتورة المدفوعة يجب أن يكون مبلغها كاملًا. غيّر الحالة أولًا.',
   duplicate: 'يوجد عميل مسجل بهذا الاسم.', invalid: 'القيمة غير صحيحة.', gone: 'هذا السجل حُذف من اللوحة.',
   conflict: 'تغيّرت هذه القيمة في اللوحة أيضًا. اختر القيمة الصحيحة من صفحة المزامنة في اللوحة.',
 };
 
-// edit: can be changed from the Sheet. key: a new row needs it.
+// edit: can be changed from the Sheet. key, must: a new row needs them.
 const TABS = [
   { name: 'العملاء', from: 'clients', entity: 'clients', canAdd: true, cols: [
     { f: 'name', t: 'العميل', w: 220, edit: true, key: true }, { f: 'contact', t: 'الشخص المسؤول', w: 160, edit: true },
@@ -42,6 +46,15 @@ const TABS = [
     { f: 'number', t: 'رقم المشروع', w: 140 }, { f: 'title', t: 'المشروع', w: 240, edit: true, key: true }, { f: 'client', t: 'العميل', w: 200, edit: true },
     { f: 'stage', t: 'المرحلة', w: 140, edit: true, list: STAGES, blank: 'waiting' }, { f: 'progress', t: 'نسبة الإنجاز %', w: 110, type: 'number', edit: true },
     { f: 'due_date', t: 'موعد التسليم', w: 120, type: 'date', edit: true }, { f: 'files_url', t: 'رابط الملفات', w: 220, edit: true }, { f: 'notes', t: 'ملاحظات', w: 260, edit: true }] },
+  { name: 'العملاء المحتملون', from: 'leads', entity: 'leads', canAdd: true, cols: [
+    { f: 'name', t: 'الاسم أو الشركة', w: 220, edit: true, key: true }, { f: 'contact', t: 'الشخص المسؤول', w: 160, edit: true }, { f: 'phone', t: 'رقم الجوال', w: 150, edit: true },
+    { f: 'email', t: 'البريد الإلكتروني', w: 210, edit: true }, { f: 'source', t: 'المصدر', w: 120, edit: true, list: SOURCES, blank: 'other' }, { f: 'need', t: 'المطلوب', w: 280, edit: true },
+    { f: 'value', t: 'القيمة المتوقعة', w: 130, type: 'number', edit: true }, { f: 'stage', t: 'المرحلة', w: 140, edit: true, list: LEAD_STAGES, blank: 'new' },
+    { f: 'follow_on', t: 'المتابعة القادمة', w: 130, type: 'date', edit: true }, { f: 'notes', t: 'ملاحظات', w: 260, edit: true }] },
+  { name: 'المصاريف', from: 'expenses', entity: 'expenses', canAdd: true, cols: [
+    { f: 'spent_on', t: 'التاريخ', w: 120, type: 'date', edit: true }, { f: 'title', t: 'البند', w: 240, edit: true, key: true }, { f: 'amount', t: 'المبلغ', w: 120, type: 'number', edit: true, must: true },
+    { f: 'currency', t: 'العملة', w: 80, edit: true, list: CURRENCIES, blank: 'EGP' }, { f: 'category', t: 'النوع', w: 150, edit: true, list: CATEGORIES, blank: 'other' },
+    { f: 'method', t: 'طريقة الدفع', w: 150, edit: true, list: METHODS }, { f: 'project', t: 'المشروع', w: 140 }, { f: 'note', t: 'ملاحظة', w: 260, edit: true }] },
 ];
 const BACKUP_FOLDER = 'Ambrand Backups', BACKUPS_KEPT = 26; // half a year of weekly copies
 const MEMORY = '_sync'; // hidden: what each row looked like after the last sync
@@ -109,7 +122,7 @@ function syncQuietly() {
 
 /** Each job on its own: one that fails doesn't stop the others, and is tried again next time. */
 function everyFiveMinutes() {
-  [sync, emailMessages_, weeklyBackup_].forEach(function (job) {
+  [sync, emailMessages_, morningList_, weeklyBackup_].forEach(function (job) {
     try { job(); } catch (e) { console.warn(e.message); }
   });
 }
@@ -154,6 +167,26 @@ function emailMessages_() {
   }
 }
 
+/** Once a day, from 8 in the morning in Cairo: late invoices, quotations about to end, leads to call, deliveries and tasks. No email on a quiet day. */
+function morningList_() {
+  const props = PropertiesService.getScriptProperties(), now = new Date();
+  const day = Utilities.formatDate(now, 'Africa/Cairo', 'yyyy-MM-dd'), to = props.getProperty('mail');
+  if (!to || props.getProperty('listOn') === day || Number(Utilities.formatDate(now, 'Africa/Cairo', 'H')) < 8) return;
+  const d = JSON.parse(call_('sheet_digest', {}));
+  const parts = [
+    ['فواتير متأخرة', d.late_invoices.map(function (x) { return x.number + '، ' + x.client + ': المتبقي ' + Number(x.left).toFixed(2) + ' ' + x.currency + '، متأخرة ' + x.days + ' يوم'; })],
+    ['عروض أسعار قاربت على الانتهاء', d.quotes_ending.map(function (x) { return x.number + '، ' + x.client + ': حتى ' + x.until; })],
+    ['عملاء محتملون للمتابعة', d.leads.map(function (x) { return x.name + (x.phone ? '، ' + x.phone : '') + ': ' + x.follow_on; })],
+    ['تسليمات قريبة أو متأخرة', d.projects.map(function (x) { return x.number + '، ' + x.title + ': ' + x.due; })],
+    ['مهام مطلوبة', d.tasks.map(function (x) { return x.title + '، ' + x.project + ': ' + x.due; })],
+  ].filter(function (p) { return p[1].length; });
+  if (parts.length) {
+    MailApp.sendEmail({ to: to, name: 'Ambrand', subject: 'محتاج متابعة اليوم: ' + parts.reduce(function (s, p) { return s + p[1].length; }, 0),
+      body: parts.map(function (p) { return p[0] + '\n' + p[1].map(function (l) { return '- ' + String(l).replace(/\s+/g, ' '); }).join('\n'); }).join('\n\n') });
+  }
+  props.setProperty('listOn', day);
+}
+
 /** A full copy of the dashboard's data in Google Drive, once a week. Only this script's own old copies are removed. */
 function weeklyBackup_() {
   const props = PropertiesService.getScriptProperties(), last = Number(props.getProperty('backupAt') || 0);
@@ -189,6 +222,8 @@ function read_(c, v, tz) {
   }
   return s || null;
 }
+/** A new row waits until everything it can't do without is written. */
+function ready_(tab, v) { return tab.cols.every(function (c) { return !(c.key || c.must) || v[c.f]; }); }
 /** The value the dashboard stores -> cell. */
 function show_(c, v) {
   if (v === null || v === undefined) return '';
@@ -203,9 +238,9 @@ function readTab_(sh, tab, tz) {
   const last = sh.getLastRow(), n = tab.cols.length;
   if (last < 2) return [];
   return sh.getRange(2, 1, last - 1, n + 1).getValues().map(function (cells, i) {
-    const v = {};
-    tab.cols.forEach(function (c, k) { if (!c.formula) v[c.f] = read_(c, cells[k], tz); });
-    return { row: i + 2, id: String(cells[n]).trim(), v: v };
+    const v = {}, empty = {};
+    tab.cols.forEach(function (c, k) { if (!c.formula) v[c.f] = read_(c, cells[k], tz); empty[c.f] = c.blank && !String(cells[k] == null ? '' : cells[k]).trim(); });
+    return { row: i + 2, id: String(cells[n]).trim(), v: v, empty: empty };
   });
 }
 
@@ -230,7 +265,7 @@ function sync() {
         const copied = r.id && seen[r.id];
         if (copied && !tab.canAdd) { extra.push({ tab: tab, row: r.row }); return; }
         if (!r.id || copied) {
-          if (!tab.canAdd || !r.v[key.f]) return;
+          if (!tab.canAdd || !ready_(tab, r.v)) return;
           r.id = Utilities.getUuid(); // written first: sending the row twice then can't add it twice
           sh.getRange(r.row, tab.cols.length + 1).setValue(r.id);
         }
@@ -238,7 +273,7 @@ function sync() {
         before[r.id] = r.v;
         const was = base[r.id];
         if (!was) {
-          if (!tab.canAdd || !r.v[key.f]) return;
+          if (!tab.canAdd || !ready_(tab, r.v)) return;
           const row = {};
           tab.cols.forEach(function (c) { if (c.edit) row[c.f] = r.v[c.f]; });
           add({ op: 'insert', entity: tab.entity, id: r.id, row: row }, { f: key.f, typed: r.v[key.f] });
@@ -282,7 +317,7 @@ function sync() {
           if (touched[r.id + c.f]) cell().setNote(notes[r.id + c.f] || '');
           if (c.edit && before[r.id] && !same_(before[r.id][c.f], r.v[c.f])) return;
           const want = c.type === 'number' ? Number(s[c.f]) : s[c.f];
-          if (!same_(want, r.v[c.f])) cell().setValue(show_(c, want));
+          if (r.empty[c.f] || !same_(want, r.v[c.f])) cell().setValue(show_(c, want));
         });
       });
       const fresh = order.filter(function (id) { return !here[id]; });
