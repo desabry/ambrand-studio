@@ -1,5 +1,5 @@
 import type { DocData, DocKind, DocLang } from "./types";
-import { docTotals } from "./totals";
+import { docTotals, splitTotal } from "./totals";
 
 export type DocStatus = "draft" | "sent" | "accepted" | "rejected" | "paid" | "cancelled";
 export const STATUSES: Record<DocKind, DocStatus[]> = {
@@ -23,10 +23,12 @@ export type FormItem = { title: string; description: string; quantity: string; u
 export type FormPart = { label: string; percent: string };
 export type DocForm = {
   kind: DocKind; lang: DocLang; status: DocStatus; issueDate: string; untilDate: string; reference: string;
-  client: { name: string; contact: string; phone: string; email: string; address: string };
+  client: { name: string; contact: string; phone: string; email: string; address: string; taxNumber: string };
   project: string; currency: string; items: FormItem[];
   discount: string; tax: boolean; taxRate: string; paid: string;
   schedule: FormPart[]; terms: string; acceptance: boolean;
+  /** Set on an invoice for one payment of its quotation: that payment's place in the schedule. */
+  instalment?: number;
 };
 
 export type DocRow = {
@@ -34,9 +36,9 @@ export type DocRow = {
   client_name: string; currency: string; total: number; quotation_id: string | null; client_id: string | null; data: StoredData;
   _pending?: boolean; // saved on this device, not sent yet
 };
-type StoredData = Pick<DocForm, "client" | "project" | "items" | "discount" | "tax" | "taxRate" | "paid" | "schedule" | "terms" | "acceptance" | "reference">;
+type StoredData = Pick<DocForm, "client" | "project" | "items" | "discount" | "tax" | "taxRate" | "paid" | "schedule" | "terms" | "acceptance" | "reference" | "instalment">;
 
-export type DocSettings = { account_name: string | null; bank: string | null; account_number: string | null; instapay: string | null; tax_rate: number };
+export type DocSettings = { account_name: string | null; bank: string | null; account_number: string | null; instapay: string | null; tax_number: string | null; tax_rate: number };
 
 const DEFAULTS: Record<DocLang, { schedule: FormPart[]; quotation: string; invoice: string }> = {
   ar: {
@@ -78,7 +80,7 @@ export function newForm(kind: DocKind, lang: DocLang, taxRate: number): DocForm 
   const issueDate = today();
   return {
     kind, lang, status: "draft", issueDate, untilDate: addDays(issueDate, kind === "invoice" ? INVOICE_DAYS : QUOTE_DAYS), reference: "",
-    client: { name: "", contact: "", phone: "", email: "", address: "" },
+    client: { name: "", contact: "", phone: "", email: "", address: "", taxNumber: "" },
     project: "", currency: "EGP", items: [emptyItem()],
     discount: "", tax: taxRate > 0, taxRate: String(taxRate || 14), paid: "",
     schedule: kind === "quotation" ? DEFAULTS[lang].schedule.map((p) => ({ ...p })) : [],
@@ -131,7 +133,8 @@ export function toDocData(f: DocForm, number: string, settings: DocSettings | nu
   const pay = PAY_LABELS[f.lang];
   return {
     kind: f.kind, lang: f.lang, number, issueDate: f.issueDate, untilDate: f.untilDate, reference: line(f.reference),
-    client: { name: f.client.name.trim(), contact: line(f.client.contact), phone: line(f.client.phone), email: line(f.client.email), address: line(f.client.address) },
+    client: { name: f.client.name.trim(), contact: line(f.client.contact), phone: line(f.client.phone), email: line(f.client.email), address: line(f.client.address), taxNumber: line(f.client.taxNumber) },
+    taxNumber: line(settings?.tax_number ?? ""),
     project: line(f.project), currency: CURRENCIES[f.currency]?.[f.lang] ?? f.currency,
     items: filledItems(f).map((i) => ({ title: i.title.trim(), description: line(i.description), quantity: safe(i.quantity), unitPrice: safe(i.unitPrice) })),
     discount: safe(f.discount), taxRate: f.tax ? safe(f.taxRate) : undefined, paid: invoice ? safe(f.paid) : undefined,
@@ -175,11 +178,11 @@ export function validateForm(f: DocForm): Record<string, string> {
 }
 
 export function toRow(f: DocForm) {
-  const { client, project, items, discount, tax, taxRate, paid, schedule, terms, acceptance, reference } = f;
+  const { client, project, items, discount, tax, taxRate, paid, schedule, terms, acceptance, reference, instalment } = f;
   return {
     kind: f.kind, lang: f.lang, status: f.status, issue_date: f.issueDate, until_date: f.untilDate,
     client_name: client.name.trim(), currency: f.currency, total: formTotals(f).total, paid: f.kind === "invoice" ? formTotals(f).paid : 0,
-    data: { client, project, items: filledItems({ ...f, items }), discount, tax, taxRate, paid, schedule, terms, acceptance, reference },
+    data: { client, project, items: filledItems({ ...f, items }), discount, tax, taxRate, paid, schedule, terms, acceptance, reference, ...(instalment == null ? {} : { instalment }) },
   };
 }
 
@@ -197,4 +200,30 @@ export function invoiceFrom(r: DocRow): DocForm {
   const f = fromRow(r);
   const fresh = newForm("invoice", r.lang, 0);
   return { ...f, kind: "invoice", status: "draft", issueDate: fresh.issueDate, untilDate: fresh.untilDate, reference: r.number, schedule: [], terms: fresh.terms, acceptance: false, paid: "" };
+}
+
+const PART_TEXT = {
+  // "%" is flipped next to Arabic in the PDF, so the Arabic text spells it out.
+  ar: (p: string, work: string) => `${p} في المئة من قيمة عرض السعر${work ? `: ${work}` : ""}`,
+  en: (p: string, work: string) => `${p}% of the quotation${work ? `: ${work}` : ""}`,
+};
+
+/** The payments of a quotation with their amounts before and after VAT. Together they make its total before VAT exactly. */
+export function instalmentsOf(r: DocRow) {
+  const f = fromRow(r);
+  const parts = f.schedule.filter((p) => p.label.trim());
+  const sums = formTotals(f);
+  const nets = splitTotal(sums.subtotal - sums.discount, parts.map((p) => safe(p.percent)));
+  return parts.map((p, index) => ({
+    index, label: p.label.trim(), percent: p.percent.trim(), net: nets[index],
+    total: docTotals({ items: [{ title: "", quantity: 1, unitPrice: nets[index] }], taxRate: f.tax ? safe(f.taxRate) : 0 }).total,
+  }));
+}
+
+/** An invoice for one payment of a quotation. */
+export function instalmentInvoice(r: DocRow, index: number): DocForm {
+  const part = instalmentsOf(r)[index];
+  const f = invoiceFrom(r);
+  const work = f.items.map((i) => i.title.trim()).filter(Boolean).join(r.lang === "ar" ? "، " : ", ");
+  return { ...f, items: [{ title: part.label, description: PART_TEXT[r.lang](part.percent, work).slice(0, 600), quantity: "1", unitPrice: String(part.net) }], discount: "", instalment: index };
 }

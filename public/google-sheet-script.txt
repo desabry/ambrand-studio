@@ -2,6 +2,7 @@
  * Ambrand System: ربط الـ Google Sheet بلوحة التحكم.
  * Run "setup" once. After that the Sheet and the dashboard keep each other up to date:
  * right after an edit, every 5 minutes, and from the menu Ambrand > مزامنة الآن.
+ * It also emails you new messages from the website, and saves a weekly backup in your Google Drive.
  * KEY opens this studio's data. Don't share this script or the Sheet's edit access.
  */
 const URL_BASE = '__URL__';
@@ -10,6 +11,7 @@ const KEY = '__TOKEN__';
 
 const DOC_STATUS = { draft: 'مسودة', sent: 'أُرسل للعميل' };
 const STAGES = { waiting: 'قيد الانتظار', in_progress: 'قيد التنفيذ', review: 'قيد المراجعة', client: 'بانتظار العميل', completed: 'مكتمل', delivered: 'تم التسليم' };
+const METHODS = { cash: 'نقدًا', bank: 'تحويل بنكي', instapay: 'InstaPay', wallet: 'محفظة إلكترونية', cheque: 'شيك', other: 'طريقة أخرى' };
 const REASONS = {
   paid_over: 'المبلغ أكبر من إجمالي الفاتورة.', paid_partial: 'الفاتورة المدفوعة يجب أن يكون مبلغها كاملًا. غيّر الحالة أولًا.',
   duplicate: 'يوجد عميل مسجل بهذا الاسم.', invalid: 'القيمة غير صحيحة.', gone: 'هذا السجل حُذف من اللوحة.',
@@ -21,7 +23,7 @@ const TABS = [
   { name: 'العملاء', from: 'clients', entity: 'clients', canAdd: true, cols: [
     { f: 'name', t: 'العميل', w: 220, edit: true, key: true }, { f: 'contact', t: 'الشخص المسؤول', w: 160, edit: true },
     { f: 'phone', t: 'رقم الجوال', w: 150, edit: true }, { f: 'phone2', t: 'رقم آخر', w: 150, edit: true }, { f: 'email', t: 'البريد الإلكتروني', w: 210, edit: true },
-    { f: 'address', t: 'العنوان', w: 220, edit: true }, { f: 'activity', t: 'النشاط التجاري', w: 180, edit: true }, { f: 'notes', t: 'ملاحظات', w: 260, edit: true }] },
+    { f: 'address', t: 'العنوان', w: 220, edit: true }, { f: 'activity', t: 'النشاط التجاري', w: 180, edit: true }, { f: 'tax_number', t: 'الرقم الضريبي', w: 150, edit: true }, { f: 'notes', t: 'ملاحظات', w: 260, edit: true }] },
   { name: 'عروض الأسعار', from: 'documents', kind: 'quotation', entity: 'documents', cols: [
     { f: 'number', t: 'رقم العرض', w: 140 }, { f: 'client', t: 'العميل', w: 220 }, { f: 'issue_date', t: 'تاريخ الإصدار', w: 120, type: 'date' },
     { f: 'total', t: 'الإجمالي', w: 120, type: 'number' }, { f: 'currency', t: 'العملة', w: 80 },
@@ -33,11 +35,15 @@ const TABS = [
     { f: 'status', t: 'الحالة', w: 140, edit: true, list: Object.assign({}, DOC_STATUS, { paid: 'مدفوعة', cancelled: 'ملغاة' }) },
     { f: 'paid', t: 'المبلغ المستلم', w: 130, type: 'number', edit: true }, { f: 'until_date', t: 'تاريخ الاستحقاق', w: 130, type: 'date', edit: true },
     { f: 'left', t: 'المتبقي', w: 120, type: 'number', formula: '=R[0]C4-R[0]C7' }] },
+  { name: 'الدفعات', from: 'document_payments', entity: 'document_payments', cols: [
+    { f: 'number', t: 'رقم الإيصال', w: 140 }, { f: 'paid_on', t: 'تاريخ الدفع', w: 120, type: 'date' }, { f: 'invoice', t: 'الفاتورة', w: 140 }, { f: 'client', t: 'العميل', w: 220 },
+    { f: 'amount', t: 'المبلغ', w: 120, type: 'number' }, { f: 'currency', t: 'العملة', w: 80 }, { f: 'method', t: 'طريقة الدفع', w: 150, list: METHODS }, { f: 'note', t: 'ملاحظة', w: 260 }] },
   { name: 'مشاريع العملاء', from: 'client_projects', entity: 'client_projects', canAdd: true, cols: [
     { f: 'number', t: 'رقم المشروع', w: 140 }, { f: 'title', t: 'المشروع', w: 240, edit: true, key: true }, { f: 'client', t: 'العميل', w: 200, edit: true },
     { f: 'stage', t: 'المرحلة', w: 140, edit: true, list: STAGES, blank: 'waiting' }, { f: 'progress', t: 'نسبة الإنجاز %', w: 110, type: 'number', edit: true },
     { f: 'due_date', t: 'موعد التسليم', w: 120, type: 'date', edit: true }, { f: 'files_url', t: 'رابط الملفات', w: 220, edit: true }, { f: 'notes', t: 'ملاحظات', w: 260, edit: true }] },
 ];
+const BACKUP_FOLDER = 'Ambrand Backups', BACKUPS_KEPT = 26; // half a year of weekly copies
 const MEMORY = '_sync'; // hidden: what each row looked like after the last sync
 
 function onOpen() {
@@ -57,9 +63,12 @@ function setup() {
     if (sh.getName() !== MEMORY && !TABS.some(function (t) { return t.name === sh.getName(); }) && sh.getLastRow() === 0) ss.deleteSheet(sh);
   });
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger('syncQuietly').timeBased().everyMinutes(5).create();
+  ScriptApp.newTrigger('everyFiveMinutes').timeBased().everyMinutes(5).create();
   ScriptApp.newTrigger('syncQuietly').forSpreadsheet(ss).onEdit().create();
+  PropertiesService.getScriptProperties().setProperty('mail', Session.getEffectiveUser().getEmail());
   sync();
+  weeklyBackup_();
+  emailMessages_();
   ss.setActiveSheet(ss.getSheetByName(TABS[0].name));
   ss.toast('تم الربط. كل تعديل هنا يصل إلى اللوحة.', 'Ambrand');
 }
@@ -96,6 +105,70 @@ function syncNow() {
 }
 function syncQuietly() {
   try { sync(); } catch (e) { console.warn(e.message); } // the next round tries again
+}
+
+/** Each job on its own: one that fails doesn't stop the others, and is tried again next time. */
+function everyFiveMinutes() {
+  [sync, emailMessages_, weeklyBackup_].forEach(function (job) {
+    try { job(); } catch (e) { console.warn(e.message); }
+  });
+}
+
+function call_(name, body) {
+  const res = UrlFetchApp.fetch(URL_BASE + '/rest/v1/rpc/' + name, {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { apikey: API_KEY },
+    payload: JSON.stringify(Object.assign({ p_token: KEY }, body)),
+  });
+  if (res.getResponseCode() !== 200) {
+    throw new Error(/bad key/.test(res.getContentText()) ? 'مفتاح الربط لم يعد صالحًا. انسخ السكربت من صفحة المزامنة مرة أخرى.' : 'الخادم رد بالرمز ' + res.getResponseCode() + '.');
+  }
+  return res.getContentText();
+}
+
+/** One email per new site message, or one for all of them when many arrive together. */
+function emailMessages_() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return;
+  try {
+    const to = PropertiesService.getScriptProperties().getProperty('mail');
+    const list = JSON.parse(call_('sheet_messages', {}));
+    if (!to || !list.length) return;
+    const text = function (m) {
+      const digits = String(m.phone || '').replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x660); }).replace(/\D/g, '').replace(/^00/, '').replace(/^0(?=1\d{9}$)/, '20');
+      return ['الاسم: ' + m.name, 'الإيميل: ' + m.email, m.phone ? 'الموبايل: ' + m.phone : '', digits.length > 9 ? 'واتساب: https://wa.me/' + digits : '', m.subject ? 'الموضوع: ' + m.subject : '', '', m.message]
+        .filter(function (s, i) { return s || i === 5; }).join('\n');
+    };
+    const line = function (s) { return String(s).replace(/\s+/g, ' ').slice(0, 120); };
+    const done = function (ids) { call_('sheet_messages', { p_done: ids }); };
+    if (list.length > 5) {
+      MailApp.sendEmail({ to: to, name: 'Ambrand', subject: 'رسائل جديدة من الموقع: ' + list.length, body: list.map(text).join('\n\n----------\n\n') });
+      done(list.map(function (m) { return m.id; }));
+    } else {
+      list.forEach(function (m) {
+        MailApp.sendEmail({ to: to, name: 'Ambrand', replyTo: m.email, subject: 'رسالة جديدة من الموقع: ' + line(m.name), body: text(m) });
+        done([m.id]);
+      });
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** A full copy of the dashboard's data in Google Drive, once a week. Only this script's own old copies are removed. */
+function weeklyBackup_() {
+  const props = PropertiesService.getScriptProperties(), last = Number(props.getProperty('backupAt') || 0);
+  if (Date.now() - last < 7 * 864e5 - 6e5) return;
+  const text = call_('sheet_backup', {});
+  const id = props.getProperty('backupFolder');
+  let folder = null;
+  try { folder = id && DriveApp.getFolderById(id); } catch (e) { folder = null; }
+  if (!folder || folder.isTrashed()) { folder = DriveApp.createFolder(BACKUP_FOLDER); props.setProperty('backupFolder', folder.getId()); }
+  folder.createFile('ambrand-backup-' + Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd') + '.json', text, 'application/json');
+  props.setProperty('backupAt', String(Date.now()));
+  call_('sheet_backup', { p_saved: true });
+  const files = [], all = folder.getFiles();
+  while (all.hasNext()) { const f = all.next(); if (/^ambrand-backup-\d{4}-\d\d-\d\d\.json$/.test(f.getName())) files.push(f); }
+  files.sort(function (a, b) { return b.getDateCreated() - a.getDateCreated(); }).slice(BACKUPS_KEPT).forEach(function (f) { f.setTrashed(true); });
 }
 
 /** Cell -> the value the dashboard stores. */
@@ -179,14 +252,7 @@ function sync() {
     SpreadsheetApp.flush();
 
     // 2. Send it, get everything back
-    const res = UrlFetchApp.fetch(URL_BASE + '/rest/v1/rpc/sheet_sync', {
-      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { apikey: API_KEY },
-      payload: JSON.stringify({ p_token: KEY, p_changes: changes, p_sheet_url: ss.getUrl() }),
-    });
-    if (res.getResponseCode() !== 200) {
-      throw new Error(/bad key/.test(res.getContentText()) ? 'مفتاح الربط لم يعد صالحًا. انسخ السكربت من صفحة المزامنة مرة أخرى.' : 'الخادم رد بالرمز ' + res.getResponseCode() + '.');
-    }
-    const data = JSON.parse(res.getContentText());
+    const data = JSON.parse(call_('sheet_sync', { p_changes: changes, p_sheet_url: ss.getUrl() }));
     const notes = {}, touched = {};
     data.results.forEach(function (r) {
       const id = changes[r.n].id, f = about[r.n].f;

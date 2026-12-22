@@ -5,7 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { tr } from "@/lib/adminAr";
 import { exclusive, get, put, savedSession, wipe } from "./store";
 import {
-  clientTotals, diff, enqueue, financeOverview, isTable, labelOf, linkClient, nameTaken, newRow, query, TABLES,
+  applyPayment, clientTotals, diff, enqueue, financeOverview, isTable, labelOf, linkClient, nameTaken, newRow, overpaid, query, TABLES,
   type Change, type Mirror, type Row, type Table,
 } from "./local";
 
@@ -103,8 +103,24 @@ const localWrite = (table: Table, method: string, params: URLSearchParams, body:
     let waiting = await readWaiting();
     const at = new Date().toISOString();
     const rows = m[table];
+    // An invoice that changed through a payment: here, and in the waiting list when it was written offline too.
+    const payInvoice = (docId: unknown, amount: number) => {
+      m.documents = m.documents.map((d) => (d.id === docId ? applyPayment(d, amount) : d));
+      waiting = waiting.map((c) => (c.op === "insert" && c.entity === "documents" && c.id === docId ? { ...c, row: applyPayment(c.row, amount) } : c));
+    };
     if (method === "POST" && body) {
       const row = newRow(table, body);
+      if (table === "document_payments") {
+        const invoice = m.documents.find((d) => d.id === row.document_id);
+        if (!invoice || invoice.status === "cancelled") return failure("invalid", 400, "P0001");
+        if (overpaid(invoice, Number(row.amount))) return failure("paid_over", 400, "P0001");
+        payInvoice(invoice.id, Number(row.amount));
+        const label = `${labelOf("documents", invoice)}: ${Number(row.amount).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+        m.document_payments = [row, ...rows.filter((r) => r.id !== row.id)];
+        waiting = enqueue(waiting, { key: crypto.randomUUID(), op: "insert", entity: table, id: row.id, label, at, row });
+        await put("mirror", m); await saveWaiting(waiting);
+        return answer([{ ...row, _pending: true }], headers);
+      }
       if (table === "documents" && !row.client_id) linkClient(m, row);
       if (table === "clients" && nameTaken(m, row)) return failure("duplicate key", 409, "23505");
       m[table] = [row, ...rows.filter((r) => r.id !== row.id)];
@@ -118,6 +134,11 @@ const localWrite = (table: Table, method: string, params: URLSearchParams, body:
     if (method === "DELETE") {
       m[table] = rows.filter((r) => r.id !== id);
       if (table === "clients") for (const t of ["documents", "client_projects"] as const) m[t] = m[t].map((r) => (r.client_id === id ? { ...r, client_id: null } : r));
+      if (table === "document_payments") payInvoice(before.document_id, -Number(before.amount));
+      if (table === "documents") {
+        m.document_payments = m.document_payments.filter((p) => p.document_id !== id);
+        waiting = waiting.filter((c) => !(c.op === "insert" && c.entity === "document_payments" && c.row.document_id === id));
+      }
       waiting = enqueue(waiting, { key: crypto.randomUUID(), op: "delete", entity: table, id, label: labelOf(table, before), at });
       await put("mirror", m); await saveWaiting(waiting);
       return json(null, 204);
@@ -133,6 +154,9 @@ const localWrite = (table: Table, method: string, params: URLSearchParams, body:
   });
 
 /* ---------- Bringing the device and the database together ---------- */
+type Sent = { n: number; op: Change["op"]; entity: Table; id: string; at: string; field?: string; base?: unknown; value?: unknown; row?: Row };
+/** Within one send: new records, then new totals, then payments (which must fit the total), then the other edits, deletions last. */
+const step = (c: Sent) => (c.op === "delete" ? 4 : c.op === "update" ? (c.field === "content" ? 1 : 3) : c.entity === "document_payments" ? 2 : 0);
 type Result = { n: number; status: "ok" | "conflict" | "error"; code?: string; existing?: string };
 
 /** Sends what is waiting. True when nothing is left to send. Changes the database refuses stay, with the reason. */
@@ -143,7 +167,11 @@ const flush = () => exclusive("flush", async () => {
   const rank = (c: Change) => (c.op === "insert" ? (c.entity === "clients" ? 0 : 1) : c.op === "update" ? 2 : 3);
   const order = [...waiting].sort((a, b) => rank(a) - rank(b) || a.at.localeCompare(b.at));
   const send = async (list: Change[]) => {
-    const flat = list.flatMap((c, n): object[] => c.op === "update" ? c.fields.map((f) => ({ n, op: c.op, entity: c.entity, id: c.id, at: c.at, ...f })) : [{ n, op: c.op, entity: c.entity, id: c.id, at: c.at, ...(c.op === "insert" ? { row: c.row } : {}) }]);
+    // Payments waiting on their own: a new invoice goes up without them, or they would count twice.
+    const queued = (docId: string) => waiting.reduce((s, c) => (c.op === "insert" && c.entity === "document_payments" && c.row.document_id === docId ? s + Number(c.row.amount) : s), 0);
+    const rowOf = (c: Change & { op: "insert" }) => (c.entity === "documents" && queued(c.id) ? { ...c.row, paid: Math.round((Number(c.row.paid) - queued(c.id)) * 100) / 100 } : c.row);
+    const flat = list.flatMap((c, n): Sent[] => c.op === "update" ? c.fields.map((f) => ({ n, op: c.op, entity: c.entity, id: c.id, at: c.at, ...f })) : [{ n, op: c.op, entity: c.entity, id: c.id, at: c.at, ...(c.op === "insert" ? { row: rowOf(c) } : {}) }])
+      .sort((a, b) => step(a) - step(b));
     const { data, error } = await client!.rpc("device_sync", { p_changes: flat });
     if (error) throw new Error(error.message);
     return data as Result[];

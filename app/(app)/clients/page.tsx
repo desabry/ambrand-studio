@@ -17,7 +17,7 @@ import type { DocRow } from "@/lib/documents/form";
 type Filter = "all" | "active" | "lead";
 type Form = Record<Exclude<keyof Client, "id" | "_pending">, string>;
 type ClientDoc = Pick<DocRow, "id" | "kind" | "number" | "status" | "until_date" | "total" | "currency">;
-const EMPTY: Form = { name: "", contact: "", phone: "", phone2: "", email: "", address: "", activity: "", notes: "" };
+const EMPTY: Form = { name: "", contact: "", phone: "", phone2: "", email: "", address: "", activity: "", tax_number: "", notes: "" };
 
 export default function ClientsPage() {
   const supabase = createClient();
@@ -217,7 +217,8 @@ export default function ClientsPage() {
               <Field label={t("Second phone")}><input dir="ltr" type="tel" value={f.phone2} onChange={(e) => set("phone2", e.target.value)} maxLength={40} className={inp} /></Field>
               <Field label={t("Email")} error={errors.email}><input dir="ltr" type="email" value={f.email} onChange={(e) => set("email", e.target.value)} maxLength={160} className={inp + (errors.email ? " !border-accent" : "")} /></Field>
               <Field label={t("Address")}><input dir="auto" value={f.address} onChange={(e) => set("address", e.target.value)} maxLength={200} className={inp} /></Field>
-              <Field label={t("Line of business")} className="sm:col-span-2"><input dir="auto" value={f.activity} onChange={(e) => set("activity", e.target.value)} maxLength={200} className={inp} /></Field>
+              <Field label={t("Line of business")}><input dir="auto" value={f.activity} onChange={(e) => set("activity", e.target.value)} maxLength={200} className={inp} /></Field>
+              <Field label={t("Tax number")} hint={t("Optional. Shown on their quotations and invoices.")}><input dir="ltr" value={f.tax_number} onChange={(e) => set("tax_number", e.target.value)} maxLength={40} className={inp} /></Field>
               <Field label={t("Notes")} hint={t("Only the owner and finance see these.")} className="sm:col-span-2"><textarea dir="auto" value={f.notes} onChange={(e) => set("notes", e.target.value)} maxLength={2000} rows={3} className={inputCls + " py-2.5 leading-relaxed"} /></Field>
               {editing.id && (
                 <section className="sm:col-span-2">

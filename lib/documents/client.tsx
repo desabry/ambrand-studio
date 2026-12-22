@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/client";
 import type { DocSettings } from "./form";
+import type { ReceiptData } from "./payments";
 import type { DocData } from "./types";
 
 export const STATIONERY_BUCKET = "stationery";
@@ -36,19 +37,19 @@ export async function saveLetterhead(file: File) {
 }
 
 export async function getDocSettings(): Promise<DocSettings> {
-  const { data, error } = await createClient().from("document_settings").select("account_name,bank,account_number,instapay,tax_rate").single();
+  const { data, error } = await createClient().from("document_settings").select("account_name,bank,account_number,instapay,tax_number,tax_rate").single();
   if (error) throw new Error(error.message);
   return data as DocSettings;
 }
 
 let fontsReady = false;
 /** Builds the PDF in the browser. Without a letterhead it returns the content on a blank page, for preview only. */
-export async function buildPdf(data: DocData, sheet: ArrayBuffer | null): Promise<Uint8Array<ArrayBuffer>> {
-  const [{ pdf }, doc, { placeOnLetterhead }] = await Promise.all([
-    import("@react-pdf/renderer"), import("@/components/documents/CommercialDocument"), import("./letterhead"),
+export async function buildPdf(data: DocData | ReceiptData, sheet: ArrayBuffer | null): Promise<Uint8Array<ArrayBuffer>> {
+  const [{ pdf }, doc, { ReceiptDocument }, { placeOnLetterhead }] = await Promise.all([
+    import("@react-pdf/renderer"), import("@/components/documents/CommercialDocument"), import("@/components/documents/ReceiptDocument"), import("./letterhead"),
   ]);
   if (!fontsReady) { doc.registerDocumentFonts("/fonts"); fontsReady = true; }
-  const content = await (await pdf(<doc.CommercialDocument data={data} />).toBlob()).arrayBuffer();
+  const content = await (await pdf(data.kind === "receipt" ? <ReceiptDocument data={data} /> : <doc.CommercialDocument data={data} />).toBlob()).arrayBuffer();
   return sheet ? new Uint8Array(await placeOnLetterhead(content, sheet)) : new Uint8Array(content);
 }
 

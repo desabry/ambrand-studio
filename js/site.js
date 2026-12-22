@@ -296,6 +296,7 @@
             const payload = {
                 name: form.name.value.trim(),
                 email: form.email.value.trim(),
+                phone: form.phone.value.trim() || null,
                 subject: form.subject.value.trim(),
                 message: form.message.value.trim()
             };

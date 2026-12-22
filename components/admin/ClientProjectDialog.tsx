@@ -84,7 +84,7 @@ export function ClientProjectDialog({ project, clients, members, onClose, onSave
         <form onSubmit={save} noValidate className="flex max-h-[90vh] flex-col">
           <div className="flex items-center justify-between gap-3 border-b border-line px-6 py-4">
             <h2 id="work-title" className="min-w-0 truncate text-[17px] font-semibold">
-              {project === "new" ? t("New client project") : <><bdi>{project.title}</bdi> <bdi className="ms-2 text-[13px] font-normal text-muted">{project.number || t("Temporary number")}</bdi></>}
+              {project === "new" ? t("New client project") : <><bdi>{project.title}</bdi> <span className="ms-2 text-[13px] font-normal text-muted"><bdi>{project.number || t("Temporary number")}</bdi></span></>}
             </h2>
             <button type="button" onClick={onClose} disabled={saving} aria-label={t("Close")} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-panel-2 hover:text-ink"><X size={18} /></button>
           </div>

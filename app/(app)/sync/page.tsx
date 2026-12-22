@@ -12,13 +12,13 @@ import { STAGE_LABEL, type Stage } from "@/lib/clientProjects";
 import { dropChange, retryChange, sync, useNet, useSynced } from "@/lib/offline/engine";
 
 type Source = "dashboard" | "device" | "sheet";
-type Link = { sheet_url: string | null; created_at: string; last_sync_at: string | null };
+type Link = { sheet_url: string | null; created_at: string; last_sync_at: string | null; last_backup_at: string | null };
 type Conflict = { id: string; entity: string; label: string; field: string; current_value: unknown; current_source: Source; current_at: string | null; other_value: unknown; other_source: Source; other_at: string | null };
 type Log = { id: number; at: string; source: Source; entity: string; label: string; field: string; value: unknown };
 
 const SOURCE: Record<Source, string> = { dashboard: "Dashboard", device: "A device that was offline", sheet: "Google Sheet" };
 const FIELD: Record<string, string> = {
-  name: "Client or company name", contact: "Contact person", phone: "Phone", phone2: "Second phone", email: "Email", address: "Address", activity: "Line of business", notes: "Notes",
+  name: "Client or company name", contact: "Contact person", phone: "Phone", phone2: "Second phone", email: "Email", address: "Address", activity: "Line of business", tax_number: "Tax number", notes: "Notes",
   title: "Project name", client: "Client", client_id: "Client", stage: "Stage", progress: "Progress", due_date: "Delivery date", team: "Team", files_url: "Link to the files",
   status: "Status", paid: "Amount received", until_date: "Due date or validity", content: "Services and prices", number: "Number",
 };
@@ -30,6 +30,7 @@ const TABS = [
   { name: "Clients", what: "All details, and adding a client" },
   { name: "Quotations", what: "Status and validity date" },
   { name: "Invoices", what: "Status, amount received and due date" },
+  { name: "Payments", what: "To read only. Record payments in the dashboard" },
   { name: "Client projects", what: "All details except the team, and adding a project" },
 ];
 
@@ -50,7 +51,7 @@ export default function SyncPage() {
 
   const load = useCallback(async () => {
     const [l, c, g] = await Promise.all([
-      supabase.from("sheet_link").select("sheet_url,created_at,last_sync_at").maybeSingle(),
+      supabase.from("sheet_link").select("sheet_url,created_at,last_sync_at,last_backup_at").maybeSingle(),
       supabase.from("sync_conflicts").select("*").order("created_at"),
       supabase.from("sync_log").select("id,at,source,entity,label,field,value").order("id", { ascending: false }).limit(12),
     ]);
@@ -193,6 +194,7 @@ export default function SyncPage() {
             <ul className="divide-y divide-line border-y border-line">
               {TABS.map((x) => <li key={x.name} className="grid gap-0.5 py-3 text-[14px] sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-4"><span className="text-[15px] font-bold">{t(x.name)}</span><span className="text-muted">{t(x.what)}</span></li>)}
             </ul>
+            <p className="mt-4 text-[14px] text-muted">{t("The linked Sheet also emails you each new site message and saves a weekly backup in your Google Drive.")}</p>
             {isOwner && (
               <div className="mt-5">
                 {script ? (

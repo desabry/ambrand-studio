@@ -8,6 +8,7 @@ import { Shell } from "@/components/admin/Shell";
 import { Button, Card, Field, inputCls, useToast } from "@/components/admin/ui";
 import { useI18n } from "@/components/admin/i18n";
 import { Avatar } from "@/components/admin/Avatar";
+import { BackupCard } from "@/components/admin/BackupCard";
 import { DocumentSettingsCard } from "@/components/documents/DocumentSettingsCard";
 import { removeAvatarFile, uploadAvatar } from "@/lib/media";
 
@@ -61,7 +62,6 @@ export default function SettingsPage() {
   const [linksSaved, setLinksSaved] = useState<Record<string, string> | null>(null);
   const [linkErr, setLinkErr] = useState<Record<string, string>>({});
   const [savingLinks, setSavingLinks] = useState(false);
-  const [backingUp, setBackingUp] = useState(false);
 
   useEffect(() => { setName(profile?.full_name ?? ""); }, [profile]);
 
@@ -192,29 +192,6 @@ export default function SettingsPage() {
   }
 
   const inp = inputCls + " h-11";
-  async function downloadBackup() {
-    setBackingUp(true);
-    try {
-      const tables = ["projects", "packages", "team_members", "testimonials", "faqs", "logo_items", "company_profile", "site_content", "messages", "profiles", "activity_log", "page_views", "logos", "clients", "articles", "invoices", "documents", "document_settings"];
-      const out: Record<string, unknown> = { exported_at: new Date().toISOString(), note: "Images and files stay in the Supabase 'uploads' bucket; their links are inside the rows." };
-      const problems: string[] = [];
-      for (const t of tables) {
-        const { data, error } = await supabase.from(t).select("*");
-        if (error) { problems.push(t + ": " + error.message); out[t] = []; } else out[t] = data ?? [];
-      }
-      if (problems.length) out.problems = problems;
-      const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "ambrand-backup-" + new Date().toISOString().slice(0, 10) + ".json";
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      if (problems.length) toast("error", t("Backup saved, but some tables could not be read.")); else toast("ok", t("Backup downloaded."));
-    } catch (e) {
-      toast("error", "Backup failed: " + (e instanceof Error ? e.message : "unknown error"));
-    } finally { setBackingUp(false); }
-  }
-
   return (
     <Shell title={t("Settings")}>
       <div className="mx-auto grid min-w-0 max-w-[1120px] grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[208px_minmax(0,1fr)] lg:gap-10">
@@ -321,11 +298,7 @@ export default function SettingsPage() {
             )}
           </Card>
         )}
-        {isOwner && (
-          <Card id="backup" title={t("Backup")} description={t("Downloads all site data (projects, packages, team, reviews, texts, messages, quotations, invoices, accounts) as one JSON file. Keep it somewhere safe, it includes account emails and payment details.")}>
-            <div><Button type="button" variant="dark" disabled={backingUp} onClick={downloadBackup}>{backingUp ? t("Preparing…") : t("Download backup")}</Button></div>
-          </Card>
-        )}
+        {isOwner && <BackupCard />}
         </div>
       </div>
     </Shell>

@@ -1,5 +1,5 @@
 /** The tables that keep working without a connection, and the few queries the dashboard asks of them. */
-export const TABLES = ["clients", "client_projects", "documents"] as const;
+export const TABLES = ["clients", "client_projects", "documents", "document_payments"] as const;
 export type Table = (typeof TABLES)[number];
 export const isTable = (s: string): s is Table => (TABLES as readonly string[]).includes(s);
 
@@ -19,7 +19,7 @@ export const same = (a: unknown, b: unknown): boolean => {
   return ka.length === kb.length && ka.every((k) => k in b && same((a as Row)[k], (b as Row)[k]));
 };
 
-export const labelOf = (t: Table, r: Row) => String((t === "documents" ? r.number || r.client_name : t === "client_projects" ? r.title : r.name) ?? "");
+export const labelOf = (t: Table, r: Row) => String((t === "documents" ? r.number || r.client_name : t === "document_payments" ? r.number : t === "client_projects" ? r.title : r.name) ?? "");
 
 const DOC_CONTENT = ["lang", "issue_date", "client_name", "currency", "total"];
 /** Splits a saved row into the fields the database compares one by one (see sync_view in stage 21). */
@@ -55,11 +55,21 @@ export function enqueue(list: Change[], c: Change): Change[] {
 }
 
 const NEW_ROW: Record<Table, Record<string, unknown>> = {
-  clients: { contact: null, phone: null, phone2: null, email: null, address: null, activity: null, notes: null },
+  clients: { contact: null, phone: null, phone2: null, email: null, address: null, activity: null, tax_number: null, notes: null },
   client_projects: { number: "", client_id: null, stage: "waiting", progress: 0, due_date: null, team: [], files_url: null, notes: null },
   documents: { number: "", quotation_id: null, client_id: null, paid: 0 },
+  document_payments: { number: "", method: null, note: null },
 };
 export const newRow = (t: Table, body: Record<string, unknown>): Row => ({ ...NEW_ROW[t], created_at: new Date().toISOString(), ...body }) as unknown as Row;
+
+const cents = (n: unknown) => Math.round(Number(n ?? 0) * 100);
+/** A payment added (or taken away, below zero) changes its invoice the way the database does: see document_payments_total in stage 22. */
+export function applyPayment(d: Row, amount: number): Row {
+  const paid = (cents(d.paid) + cents(amount)) / 100, total = Number(d.total);
+  const status = paid >= total && total > 0 && (d.status === "draft" || d.status === "sent") ? "paid" : paid < total && d.status === "paid" ? "sent" : paid > 0 && d.status === "draft" ? "sent" : d.status;
+  return { ...d, paid, status, data: { ...(d.data as object), paid: paid ? String(paid) : "" } };
+}
+export const overpaid = (d: Row, amount: number) => cents(d.paid) + cents(amount) > cents(d.total);
 
 const lower = (s: unknown) => String(s ?? "").trim().toLowerCase();
 /** The database links documents to clients by name; the same here for clients already on this device. */

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowLeft, ArrowUp, Download, Plus, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -10,6 +10,7 @@ import { useI18n } from "@/components/admin/i18n";
 import { Shell } from "@/components/admin/Shell";
 import { Button, Card, Field, inputCls, Segmented, useToast } from "@/components/admin/ui";
 import { useSynced } from "@/lib/offline/engine";
+import { PaymentsCard } from "@/components/documents/PaymentsCard";
 import { PdfPreview } from "@/components/documents/PdfPreview";
 import { buildPdf, DOC_COLS, downloadPdf, getDocSettings, getLetterhead } from "@/lib/documents/client";
 import {
@@ -19,7 +20,7 @@ import {
 import { CLIENT_COLS, sameName, type Client } from "@/lib/documents/clients";
 import type { DocLang } from "@/lib/documents/types";
 
-const contactOf = (c: Client): DocForm["client"] => ({ name: c.name, contact: c.contact ?? "", phone: c.phone ?? "", email: c.email ?? "", address: c.address ?? "" });
+const contactOf = (c: Client): DocForm["client"] => ({ name: c.name, contact: c.contact ?? "", phone: c.phone ?? "", email: c.email ?? "", address: c.address ?? "", taxNumber: c.tax_number ?? "" });
 
 function Editor() {
   const supabase = createClient();
@@ -88,7 +89,20 @@ function Editor() {
     return () => window.removeEventListener("beforeunload", h);
   }, [dirty]);
 
-  const savedName = useMemo(() => (saved ? (JSON.parse(saved) as DocForm).client.name : ""), [saved]);
+  const savedForm = useMemo(() => (saved ? (JSON.parse(saved) as DocForm) : null), [saved]);
+  const savedName = savedForm?.client.name ?? "";
+  const savedStatus = useRef(savedForm?.status);
+  useEffect(() => { savedStatus.current = savedForm?.status; });
+  /** Payments change the invoice's amount received and status in the database. Text being written stays as it is. */
+  const refreshPaid = useCallback(async () => {
+    if (!id) return;
+    const { data } = await supabase.from("documents").select("status,data").eq("id", id).maybeSingle();
+    if (!data) return;
+    const next = { status: data.status as DocStatus, paid: String((data.data as { paid?: string })?.paid ?? "") };
+    // A status chosen here but not saved yet stays chosen.
+    setForm((f) => (f ? { ...f, ...(savedStatus.current === f.status ? next : { paid: f.status === "paid" ? f.paid : next.paid }) } : f));
+    setSaved((s) => (s ? JSON.stringify({ ...JSON.parse(s), ...next }) : s));
+  }, [id, supabase]);
   const invoice = (form?.kind ?? kind) === "invoice";
   const title = shownNumber || t(invoice ? "New invoice" : "New quotation");
   const data = useMemo(() => (form ? toDocData(form, shownNumber || "—", settings) : null), [form, shownNumber, settings]);
@@ -98,7 +112,11 @@ function Editor() {
   if (!form || !data) return <Shell title={title}><div className="mx-auto grid max-w-[1400px] gap-5 xl:grid-cols-2" aria-busy="true"><div className="h-96 animate-pulse rounded-3xl bg-panel" /><div className="h-96 animate-pulse rounded-3xl bg-panel" /></div></Shell>;
 
   const change = (next: Partial<DocForm>, ...clear: string[]) => {
-    setForm((f) => (f ? { ...f, ...next } : f));
+    setForm((f) => {
+      const n = f && { ...f, ...next };
+      // Being marked Paid: the amount received follows the total while the prices change.
+      return n && n.kind === "invoice" && n.status === "paid" && savedForm?.status !== "paid" ? { ...n, paid: String(formTotals(n).total) } : n;
+    });
     if (clear.some((k) => errors[k])) setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !clear.includes(k))));
   };
   const setClient = (k: keyof DocForm["client"], v: string) => change({ client: { ...form.client, [k]: v } });
@@ -108,19 +126,16 @@ function Editor() {
     const was = clients.find((c) => sameName(c.name, form.client.name));
     const from = hit && contactOf(hit);
     const old = was && contactOf(was);
-    const pick = (k: "contact" | "phone" | "email" | "address") => (!form.client[k].trim() || form.client[k] === old?.[k] ? from?.[k] ?? "" : form.client[k]);
-    change({ client: { name, contact: pick("contact"), phone: pick("phone"), email: pick("email"), address: pick("address") } }, "client");
+    const pick = (k: "contact" | "phone" | "email" | "address" | "taxNumber") => (!form.client[k].trim() || form.client[k] === old?.[k] ? from?.[k] ?? "" : form.client[k]);
+    change({ client: { name, contact: pick("contact"), phone: pick("phone"), email: pick("email"), address: pick("address"), taxNumber: pick("taxNumber") } }, "client");
   };
   const isNewClient = !!form.client.name.trim() && !clients.some((c) => sameName(c.name, form.client.name)) && !(id && sameName(form.client.name, savedName));
   const setItem = (i: number, next: Partial<FormItem>) => change({ items: form.items.map((x, n) => (n === i ? { ...x, ...next } : x)) }, ...Object.keys(next).map((k) => `item.${i}.${k}`));
   const setItems = (items: FormItem[]) => { change({ items: items.length ? items : [emptyItem()] }); setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !k.startsWith("item.")))); };
   const moveItem = (i: number, to: number) => { const next = [...form.items]; [next[i], next[to]] = [next[to], next[i]]; setItems(next); };
   const setPart = (i: number, next: Partial<FormPart>) => change({ schedule: form.schedule.map((x, n) => (n === i ? { ...x, ...next } : x)) }, "schedule");
-  const setStatus = (status: DocStatus) => {
-    const total = formTotals(form).total;
-    // A paid invoice has nothing left to pay, so the PDF should say so.
-    change(status === "paid" ? { status, paid: String(total) } : { status }, "paid");
-  };
+  // A paid invoice has nothing left to pay (see change); any other status goes back to what was really received.
+  const setStatus = (status: DocStatus) => change({ status, paid: savedForm?.paid ?? "" }, "paid", "status");
 
   async function save(): Promise<boolean> {
     if (!form) return false;
@@ -132,10 +147,12 @@ function Editor() {
       return false;
     }
     setSaving(true);
-    const row = toRow(form);
+    const { paid, ...row } = toRow(form);
+    // The payments decide the amount received. It is only sent when the invoice is marked Paid, and becomes a payment for the rest.
+    const writes = !id || form.status === "paid" ? { ...row, paid } : row;
     const res = id
-      ? await supabase.from("documents").update(row).eq("id", id).select("id,number").single()
-      : await supabase.from("documents").insert(row).select("id,number").single();
+      ? await supabase.from("documents").update(writes).eq("id", id).select("id,number").single()
+      : await supabase.from("documents").insert(writes).select("id,number").single();
     setSaving(false);
     if (res.error) { toast("error", res.error.message); return false; }
     setSaved(JSON.stringify(form));
@@ -202,6 +219,7 @@ function Editor() {
                 <Field label={t("Address")}><input dir={dir} value={form.client.address} onChange={(e) => setClient("address", e.target.value)} maxLength={200} className={inp} /></Field>
                 <Field label={t("Phone")}><input dir="ltr" type="tel" value={form.client.phone} onChange={(e) => setClient("phone", e.target.value)} maxLength={40} className={inp} /></Field>
                 <Field label={t("Email")}><input dir="ltr" type="email" value={form.client.email} onChange={(e) => setClient("email", e.target.value)} maxLength={160} className={inp} /></Field>
+                <Field label={t("Tax number")} hint={t("Optional")}><input dir="ltr" value={form.client.taxNumber} onChange={(e) => setClient("taxNumber", e.target.value)} maxLength={40} className={inp} /></Field>
               </div>
             </Card>
 
@@ -235,7 +253,6 @@ function Editor() {
                   <input aria-label={t("VAT percentage")} dir="ltr" inputMode="decimal" value={form.taxRate} disabled={!form.tax} onChange={(e) => change({ taxRate: e.target.value }, "taxRate")} maxLength={6} className={cls("taxRate") + " disabled:opacity-50"} />
                   {err("taxRate") && <span className="text-[13px] font-medium text-danger">{err("taxRate")}</span>}
                 </div>
-                {invoice && <Field label={t("Amount received")} error={err("paid")}><input dir="ltr" inputMode="decimal" value={form.paid} onChange={(e) => change({ paid: e.target.value }, "paid")} placeholder="0" maxLength={16} className={cls("paid")} /></Field>}
               </div>
               <dl className="mt-5 grid gap-1.5 text-[14px]">
                 {[[t("Subtotal"), sums.subtotal], ...(sums.discount ? [[t("Discount"), sums.discount]] : []), ...(form.tax ? [[t("VAT"), sums.tax]] : []), ...(sums.paid ? [[t("Total"), sums.total], [t("Amount received"), sums.paid]] : [])].map(([label, n]) => (
@@ -243,7 +260,12 @@ function Editor() {
                 ))}
                 <div className="flex justify-between gap-3 border-t border-line pt-2.5 text-[17px] font-bold"><dt>{t(sums.paid ? "Amount due" : "Total")}</dt><dd><bdi>{money(sums.paid ? sums.due : sums.total)}</bdi></dd></div>
               </dl>
+              {err("paid") && <p role="alert" className="mt-3 text-[13px] font-medium text-danger">{err("paid")}</p>}
+              {invoice && form.status === "paid" && savedForm?.status !== "paid" && <p className="mt-3 text-[14px] text-muted">{t("When you save, what is left is recorded as a payment dated today. To set its date and method, record the payment instead.")}</p>}
+              {invoice && !id && <p className="mt-3 text-[14px] text-muted">{t("Save the invoice, then record its payments here.")}</p>}
             </Card>
+
+            {invoice && id && savedForm && <PaymentsCard id={id} number={shownNumber} saved={savedForm} settings={settings} sheet={sheet} money={money} onChanged={refreshPaid} />}
 
             <Card title={t("Payment schedule")} description={t("Splits the total into payments. Remove every line to leave it out of the PDF.")}>
               <ul className="grid gap-2">
