@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  LayoutDashboard, FolderKanban, FileText, Images, Inbox, LineChart, Settings, ReceiptText, UsersRound, PanelLeftClose, PanelLeftOpen,
+  LayoutDashboard, FolderKanban, FileText, Images, Inbox, LineChart, Settings, ReceiptText, UsersRound, KanbanSquare, PanelLeftClose, PanelLeftOpen,
   MessageSquareQuote, CircleHelp, Package, Shapes, BookOpen, Palette, Users, Menu, X, ExternalLink, LogOut,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -24,6 +24,7 @@ const NAV: { label?: string; items: NavItem[] }[] = [
   { label: "Business", items: [
     { href: "/documents/", label: "Quotations and invoices", icon: ReceiptText },
     { href: "/clients/", label: "Clients", icon: UsersRound },
+    { href: "/work/", label: "Client projects", icon: KanbanSquare },
   ] },
   { label: "Portfolio", items: [
     { href: "/projects/", label: "Projects", icon: FolderKanban },

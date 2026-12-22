@@ -495,6 +495,17 @@ export const AR: Record<string, string> = {
   "Last 6 months": "آخر 6 أشهر", Invoiced: "المبيعات", Received: "المحصّل", "Highest month": "أعلى شهر", Month: "الشهر",
   "New client. They are added to Clients when you save.": "عميل جديد، وسيُضاف إلى صفحة العملاء عند الحفظ.", "Choose a saved client or write a new name.": "اختر عميلًا مسجلًا أو اكتب اسمًا جديدًا.",
   "A paid invoice needs the full amount. For part of it, keep the status on Sent to client.": "الفاتورة المدفوعة يجب أن يكون مبلغها كاملًا. إذا استلمت جزءًا منه، اترك الحالة «أُرسل للعميل».",
+
+  "Client projects": "مشاريع العملاء", "Client projects are open to the studio owner and finance.": "مشاريع العملاء متاحة لمالك الاستوديو والمالية.",
+  "Not started": "قيد الانتظار", "In production": "قيد التنفيذ", "In review": "قيد المراجعة", "With the client": "بانتظار العميل", Finished: "مكتمل", Delivered: "تم التسليم",
+  "In review or with the client": "قيد المراجعة أو بانتظار العميل", "Past the delivery date": "تجاوزت موعد التسليم", "Finished or delivered": "مكتملة أو تم تسليمها",
+  Board: "لوحة المراحل", List: "قائمة", Stage: "المرحلة", "Stage of {x}": "مرحلة {x}", "{x} moved to {stage}.": "نُقل {x} إلى «{stage}».", Progress: "نسبة الإنجاز", "Progress: {n}%": "نسبة الإنجاز: {n}%",
+  "Finished work counts as 100%.": "المشروع المكتمل يُحسب 100%.", "Delivery date": "موعد التسليم", "No date": "بدون موعد", Late: "متأخر", "No client": "بدون عميل",
+  "Search client projects": "البحث في مشاريع العملاء", "Project or client": "اسم المشروع أو العميل", "No client projects yet": "لا توجد مشاريع عملاء بعد",
+  "Add the work you are doing for a client and follow it from start to delivery.": "أضف الشغل الذي تنفذه لعميل وتابعه من البداية حتى التسليم.",
+  "New client project": "مشروع عميل جديد", "Project name": "اسم المشروع", "Add the project's name.": "اكتب اسم المشروع.", "Who works on it": "المسؤولون عن المشروع", "Add people on the Team page and they show here.": "أضف أشخاصًا في صفحة الفريق ليظهروا هنا.",
+  Files: "الملفات", "Files of {x}": "ملفات {x}", "Link to the files": "رابط الملفات", "For example a Google Drive or Figma link.": "مثل رابط Google Drive أو Figma.", "The link has to start with https://": "يجب أن يبدأ الرابط بـ https://",
+  "Save project": "حفظ المشروع", "Project saved.": "تم حفظ المشروع.", "{x} is removed for good. The client and their invoices stay.": "سيُحذف {x} نهائيًا، ويبقى العميل وفواتيره.",
 };
 
 type Vars = Record<string, string | number>;
