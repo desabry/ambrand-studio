@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AtSign, DatabaseBackup, Eye, EyeOff, KeyRound, Link2, UserRound, Users } from "lucide-react";
+import { AtSign, DatabaseBackup, Eye, EyeOff, KeyRound, Link2, ReceiptText, UserRound, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth, type Role } from "@/components/admin/auth";
 import { Shell } from "@/components/admin/Shell";
 import { Button, Card, Field, inputCls, useToast } from "@/components/admin/ui";
 import { useI18n } from "@/components/admin/i18n";
 import { Avatar } from "@/components/admin/Avatar";
+import { DocumentSettingsCard } from "@/components/documents/DocumentSettingsCard";
 import { removeAvatarFile, uploadAvatar } from "@/lib/media";
 
 const NETWORKS = [
@@ -27,7 +28,7 @@ type Person = { id: string; email: string | null; full_name: string | null; role
 const ROLES: { key: Role; label: string; hint: string }[] = [
   { key: "owner", label: "Owner", hint: "Full control" },
   { key: "designer", label: "Designer", hint: "Drafts projects, uploads media" },
-  { key: "finance", label: "Finance", hint: "Invoices (coming later)" },
+  { key: "finance", label: "Finance", hint: "Quotations and invoices" },
   { key: "pending", label: "No access", hint: "Signed up, not approved" },
 ];
 
@@ -35,6 +36,7 @@ const SECTIONS = [
   { id: "profile", label: "Your profile", icon: UserRound, owner: false },
   { id: "links", label: "Social links", icon: Link2, owner: true },
   { id: "contact", label: "Contact details", icon: AtSign, owner: true },
+  { id: "documents", label: "Quotations and invoices", icon: ReceiptText, owner: true },
   { id: "password", label: "Password", icon: KeyRound, owner: false },
   { id: "team", label: "Team and access", icon: Users, owner: true },
   { id: "backup", label: "Backup", icon: DatabaseBackup, owner: true },
@@ -193,7 +195,7 @@ export default function SettingsPage() {
   async function downloadBackup() {
     setBackingUp(true);
     try {
-      const tables = ["projects", "packages", "team_members", "testimonials", "faqs", "logo_items", "company_profile", "site_content", "messages", "profiles", "activity_log", "page_views", "logos", "clients", "articles", "invoices"];
+      const tables = ["projects", "packages", "team_members", "testimonials", "faqs", "logo_items", "company_profile", "site_content", "messages", "profiles", "activity_log", "page_views", "logos", "clients", "articles", "invoices", "documents", "document_settings"];
       const out: Record<string, unknown> = { exported_at: new Date().toISOString(), note: "Images and files stay in the Supabase 'uploads' bucket; their links are inside the rows." };
       const problems: string[] = [];
       for (const t of tables) {
@@ -275,6 +277,8 @@ export default function SettingsPage() {
           </Card>
         )}
 
+        {isOwner && <DocumentSettingsCard />}
+
         <Card id="password" title={t("Change password")} description={t("Use a long password you don't use anywhere else.")}>
           <form onSubmit={savePassword} noValidate className="grid max-w-md gap-4">
             <Field label={t("New password")}>
@@ -318,7 +322,7 @@ export default function SettingsPage() {
           </Card>
         )}
         {isOwner && (
-          <Card id="backup" title={t("Backup")} description={t("Downloads all site data (projects, packages, team, reviews, texts, messages, accounts) as one JSON file. Keep it somewhere safe, it includes account emails.")}>
+          <Card id="backup" title={t("Backup")} description={t("Downloads all site data (projects, packages, team, reviews, texts, messages, quotations, invoices, accounts) as one JSON file. Keep it somewhere safe, it includes account emails and payment details.")}>
             <div><Button type="button" variant="dark" disabled={backingUp} onClick={downloadBackup}>{backingUp ? t("Preparing…") : t("Download backup")}</Button></div>
           </Card>
         )}
