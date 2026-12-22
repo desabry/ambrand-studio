@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&display=swap">
-    <link rel="stylesheet" href="css/site.css?v=c161f362">
+    <link rel="stylesheet" href="css/site.css?v=05b7b262">
     <script>document.documentElement.classList.remove('no-js');try{if(localStorage.getItem('ambrand-lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
     <script>try{if(sessionStorage.getItem('ambrand-pt')){var u=JSON.parse(localStorage.getItem('ambrand-ui-v1')||'{}'),c=u['ui.trans.color'];document.documentElement.style.setProperty('--pt-bg',/^#[0-9a-f]{6}$/i.test(c||'')?c:'#010101');document.documentElement.classList.add('pt-in')}}catch(e){}</script>
 </head>
@@ -72,7 +72,7 @@
                     <button type="button" role="tab" id="lgTabNew" aria-controls="lgPanelNew" aria-selected="true" data-tab="new"><span data-i18n="lg.new">New</span></button>
                     <button type="button" role="tab" id="lgTabRe" aria-controls="lgPanelRe" aria-selected="false" tabindex="-1" data-tab="redesign"><span data-i18n="lg.redesign">Redesign</span></button>
                 </div>
-                <div id="lgPanelNew" role="tabpanel" aria-labelledby="lgTabNew"><ul class="lg-masonry" id="lgMasonry"></ul><p class="lg-empty" id="lgEmptyNew" hidden><span data-i18n="lg.empty">New logos are coming soon.</span></p></div>
+                <div id="lgPanelNew" role="tabpanel" aria-labelledby="lgTabNew"><ul class="bento" id="lgBento"></ul><p class="lg-empty" id="lgEmptyNew" hidden><span data-i18n="lg.empty">New logos are coming soon.</span></p></div>
                 <div id="lgPanelRe" role="tabpanel" aria-labelledby="lgTabRe" hidden><ul class="lg-compare-grid" id="lgCompare"></ul><p class="lg-empty" id="lgEmptyRe" hidden><span data-i18n="lg.empty2">Redesigns are coming soon.</span></p></div>
             </div>
         </section>
@@ -119,7 +119,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-config.js?v=26734c78"></script>
     <script src="js/site.js?v=50735414"></script>
-    <script src="js/logos.js?v=d6c9ce69"></script>
+    <script src="js/bento.js?v=1a214b28"></script>
+    <script src="js/logos.js?v=994b0781"></script>
     <script src="js/transition.js?v=938ad402"></script>
 </body>
 </html>

@@ -1152,25 +1152,36 @@ body.tm-page { background: #010101; color: #F1F1F2; }
 .lg-tabs button:not([aria-selected=true]):hover{background:var(--bg-2)}
 .lg-tabs button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 [role=tabpanel][hidden]{display:none}
-.lg-masonry{list-style:none;margin:0;padding:0;columns:4 240px;column-gap:14px}
-.lg-masonry li{break-inside:avoid;margin:0 0 14px}
-.lg-item{position:relative;display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--lg-bg,#fff);overflow:hidden;cursor:zoom-in;transition:transform .35s cubic-bezier(.2,.9,.2,1),box-shadow .35s}
-.lg-item img{display:block;width:100%;height:auto;padding:12%;box-sizing:border-box;transition:transform .5s cubic-bezier(.2,.9,.2,1)}
-.lg-masonry li:nth-child(3n+2) .lg-item img{padding:18% 14%}
-.lg-masonry li:nth-child(3n) .lg-item img{padding:9% 10%}
-.lg-item:hover,.lg-item:focus-visible{transform:translateY(-4px);box-shadow:0 18px 40px -20px rgba(1,1,1,.45)}
-.lg-item:hover img{transform:scale(1.05)}
+/* Bento: brand mosaic. Tile places come from js/bento.js (--bt-d desktop, --bt-m phone) */
+#lgPanelNew{container-type:inline-size}
+.bento{--bt-gap:10px;--bt-r:32px;--bt-cols:4;--bt-h:.8;list-style:none;margin:0;padding:var(--bt-gap);display:grid;gap:var(--bt-gap);grid-template-columns:repeat(var(--bt-cols),minmax(0,1fr));grid-auto-rows:calc((100cqi - var(--bt-gap)*(var(--bt-cols) + 1))/var(--bt-cols)*var(--bt-h));background:#fff;border-radius:var(--bt-r)}
+.bento:empty{display:none}
+.bento>li{grid-area:var(--bt-d);min-width:0;min-height:0}
+@media (max-width:760px){.bento{--bt-gap:8px;--bt-r:24px;--bt-cols:2;--bt-h:.86}.bento>li{grid-area:var(--bt-m)}}
+.lg-item{position:relative;display:block;width:100%;height:100%;padding:0;border:0;border-radius:calc(var(--bt-r) - var(--bt-gap));background:var(--lg-bg,#fff);overflow:hidden;cursor:zoom-in;container-type:size}
+.lg-item::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(1,1,1,.12);pointer-events:none}
+.lg-item img{position:absolute;inset:0;width:100%;height:100%;padding:clamp(18px,13%,72px);box-sizing:border-box;object-fit:contain;opacity:0;transition:opacity .4s,translate .45s cubic-bezier(.2,.9,.2,1),scale .45s cubic-bezier(.2,.9,.2,1)}
+.lg-item.is-ready img{opacity:1}
+/* js/logos.js measures the logo inside its file: --fw/--fh its size, --fx/--fy its centre */
+.lg-item.is-fit img{inset:auto;top:50%;left:50%;width:min(72cqw/var(--fw),64cqh/var(--fh));max-width:none;height:auto;padding:0;transform:translate(calc(var(--fx)*-1),calc(var(--fy)*-1));transform-origin:var(--fx) var(--fy)}
+.lg-item.is-photo img{padding:0;object-fit:cover}
+/* the logo steps up to make room for its name */
+@media (hover:hover){.lg-item:hover img{translate:0 -16px;scale:.9}}
+.lg-item:focus-visible img{translate:0 -16px;scale:.9}
 .lg-item:focus-visible{outline:3px solid var(--red);outline-offset:3px}
-.lg-cap{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;gap:2px;padding:28px 16px 14px;text-align:start;color:#fff;background:linear-gradient(transparent,rgba(1,1,1,.72));opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}
+.lg-cap{position:absolute;inset-block-end:12px;inset-inline-start:12px;max-width:calc(100% - 24px);display:flex;gap:8px;align-items:baseline;padding:7px 14px;border-radius:999px;text-align:start;white-space:nowrap;color:#F1F1F2;background:#010101;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}
+.lg-item.is-dark .lg-cap{color:#010101;background:#F1F1F2}
 .lg-item:hover .lg-cap,.lg-item:focus-visible .lg-cap{opacity:1;transform:none}
-.lg-cap b{font-size:15px;font-weight:700}.lg-cap i{font-style:normal;font-size:13px;opacity:.8}
-@media (hover:none){.lg-cap{opacity:1;transform:none}}
+.lg-cap b{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis}.lg-cap i{font-style:normal;font-size:13px;opacity:.75;overflow:hidden;text-overflow:ellipsis}
+/* touch: no hover, so the name shows in the popup instead of covering the logo */
+@media (hover:none){.lg-cap{display:none}.lg-item:focus-visible img{translate:none;scale:none}}
 .lg-pop{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px}
 .lg-pop[hidden]{display:none}
 .lg-pop-back{position:absolute;inset:0;background:rgba(1,1,1,.78);opacity:0;transition:opacity .3s}
 .lg-pop.is-open .lg-pop-back{opacity:1}
 .lg-pop-fig{position:relative;margin:0;max-width:min(92vw,980px);max-height:88vh;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--lg-bg,#fff)}
 .lg-pop-fig img{display:block;max-width:100%;max-height:calc(88vh - 64px);width:auto;height:auto;min-width:min(80vw,520px);padding:8%;box-sizing:border-box;object-fit:contain}
+.lg-pop-fig.is-full img{padding:0}
 .lg-pop-fig figcaption{padding:14px 20px;background:var(--band);color:#fff;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
 .lg-pop-fig figcaption i{font-style:normal;opacity:.7;font-size:14px}
 .lg-pop-btn{position:absolute;z-index:1;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#010101;font-size:22px;font-weight:700;cursor:pointer;display:grid;place-items:center}
@@ -1179,6 +1190,7 @@ body.tm-page { background: #010101; color: #F1F1F2; }
 .lg-pop-btn[hidden]{display:none}
 .lg-pop-close{top:18px;inset-inline-end:18px;font-size:28px}
 .lg-pop-prev{inset-inline-start:18px;top:50%;margin-top:-24px}.lg-pop-next{inset-inline-end:18px;top:50%;margin-top:-24px}
+@media (max-width:760px){.lg-pop-prev,.lg-pop-next{top:auto;bottom:28px;margin:0}.lg-pop-prev{inset-inline-start:calc(50% - 56px)}.lg-pop-next{inset-inline-end:calc(50% - 56px)}}
 [dir=rtl] .lg-pop-prev,[dir=rtl] .lg-pop-next{transform:scaleX(-1)}
 html.lg-lock{overflow:hidden}
 .lg-compare-grid{list-style:none;margin:0;padding:0;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,540px),540px))}
@@ -1197,7 +1209,7 @@ html.lg-lock{overflow:hidden}
 .lg-cmp-cap b{font-size:18px}.lg-cmp-cap i{font-style:normal;color:var(--muted)}
 .lg-empty{padding:32px;border:1px dashed var(--line-strong);border-radius:var(--radius);font-size:1.1rem;max-width:560px}
 .lg-empty[hidden]{display:none}
-@media (prefers-reduced-motion:reduce){.lg-item,.lg-item img,.lg-cmp-knob{transition:none}}
+@media (prefers-reduced-motion:reduce){.lg-item img,.lg-cap,.lg-cmp-knob{transition:none}}
 
 /* ===== Company profile magazine ===== */
 .pf-section{padding:calc(var(--gutter)*5) var(--gutter) calc(var(--gutter)*4);max-width:1320px;margin:0 auto}
