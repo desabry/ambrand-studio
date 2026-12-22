@@ -15,6 +15,7 @@ import { Avatar } from "./Avatar";
 import { SyncBar } from "./SyncBar";
 import { ConfirmDialog } from "./ui";
 import { useNet } from "@/lib/offline/engine";
+import { SITE_URL } from "@/lib/site";
 
 type NavItem = { href: string; label: string; icon: typeof LayoutDashboard };
 
@@ -203,7 +204,7 @@ export function Shell({ title, actions, children }: { title: string; actions?: R
           </button>
           <h1 className="min-w-0 flex-1 truncate text-[20px] font-bold tracking-[-0.01em] lg:ps-2">{title}</h1>
           {actions && <div className="me-2 flex items-center gap-2">{actions}</div>}
-          <a href="/" target="_blank" rel="noopener" className="hidden h-10 items-center gap-2 rounded-xl px-3 text-[14px] font-semibold text-muted hover:bg-panel-2 hover:text-ink md:flex">
+          <a href={SITE_URL + "/"} target="_blank" rel="noopener" className="hidden h-10 items-center gap-2 rounded-xl px-3 text-[14px] font-semibold text-muted hover:bg-panel-2 hover:text-ink md:flex">
             <ExternalLink size={17} strokeWidth={1.9} className="rtl:-scale-x-100" aria-hidden="true" /> {t("View site")}
           </a>
           <LangToggle />

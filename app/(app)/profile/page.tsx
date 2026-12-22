@@ -8,6 +8,7 @@ import { useI18n } from "@/components/admin/i18n";
 import { Shell } from "@/components/admin/Shell";
 import { prettyBytes } from "@/lib/media";
 import { Button, ConfirmDialog, Empty, Field, inputCls, useToast } from "@/components/admin/ui";
+import { BASE, SITE_URL } from "@/lib/site";
 
 type Profile = { id: string; title: string; pdf_url: string | null; pages: string[]; published: boolean };
 const BUCKET = "uploads";
@@ -61,7 +62,7 @@ export default function ProfilePage() {
     try {
       setProgress({ step: t("Reading the PDF"), done: 0, total: 1 });
       const pdfjs = await import("pdfjs-dist");
-      pdfjs.GlobalWorkerOptions.workerSrc = "/admin/pdf-worker/pdf.worker.min.js";
+      pdfjs.GlobalWorkerOptions.workerSrc = BASE + "/pdf-worker/pdf.worker.min.js";
       const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
       if (doc.numPages > MAX_PAGES) throw new Error(t("The PDF has {a} pages. The limit is {b}.", { a: doc.numPages, b: MAX_PAGES }));
       setProgress({ step: t("Uploading the PDF"), done: 0, total: doc.numPages + 1 });
@@ -177,7 +178,7 @@ export default function ProfilePage() {
                 <p className="text-[13px] text-muted">{t("{n} pages", { n: row.pages.length })}</p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <a href="/profile.html" target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl border border-line-strong px-4 text-[14px] font-medium hover:bg-panel-2"><ExternalLink size={16} />{t("View page")}</a>
+                <a href={SITE_URL + "/profile.html"} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl border border-line-strong px-4 text-[14px] font-medium hover:bg-panel-2"><ExternalLink size={16} />{t("View page")}</a>
                 <Button variant="ghost" onClick={() => setConfirmRemove(true)}><Trash2 size={16} />{t("Remove")}</Button>
               </div>
             </div>

@@ -340,7 +340,7 @@
 
     /* ---------------- Hidden dashboard entry ----------------
        Triple-click the footer logo, or press Ctrl+Shift+A. */
-    const goToLogin = () => { window.location.href = 'admin/'; };
+    const goToLogin = () => { window.location.href = 'https://systemambrand.site.je/'; };
     const footerLogo = document.getElementById('footerLogo');
     if (footerLogo) {
         footerLogo.addEventListener('click', (e) => { if (e.detail === 3) goToLogin(); });

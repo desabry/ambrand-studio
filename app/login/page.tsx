@@ -8,6 +8,7 @@ import { useAuth } from "@/components/admin/auth";
 import { LangToggle, useI18n } from "@/components/admin/i18n";
 import { Wordmark } from "@/components/admin/Mark";
 import { ThemeToggle } from "@/components/admin/ThemeToggle";
+import { BASE } from "@/lib/site";
 
 export default function LoginPage() {
   const { t } = useI18n();
@@ -51,7 +52,7 @@ export default function LoginPage() {
     }
     setBusy(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/admin/reset-password/`,
+      redirectTo: `${window.location.origin}${BASE}/reset-password/`,
     });
     setBusy(false);
     if (error) {

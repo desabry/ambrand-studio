@@ -10,6 +10,7 @@ import { Button, Card, ConfirmDialog, useToast } from "@/components/admin/ui";
 import { DOC_STATUS_LABEL, type DocStatus } from "@/lib/documents/form";
 import { STAGE_LABEL, type Stage } from "@/lib/clientProjects";
 import { dropChange, retryChange, sync, useNet, useSynced } from "@/lib/offline/engine";
+import { BASE } from "@/lib/site";
 
 type Source = "dashboard" | "device" | "sheet";
 type Link = { sheet_url: string | null; created_at: string; last_sync_at: string | null; last_backup_at: string | null };
@@ -99,7 +100,7 @@ export default function SyncPage() {
     setConfirm(null);
     setBusy(true);
     try {
-      const text = await (await fetch("/admin/google-sheet-script.txt")).text();
+      const text = await (await fetch(BASE + "/google-sheet-script.txt")).text();
       if (!text.includes("__TOKEN__")) throw new Error(t("The script couldn't be loaded. Try again."));
       const { data, error } = await supabase.rpc("create_sheet_link");
       if (error) throw new Error(error.message);

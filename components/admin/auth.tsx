@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { listMembers } from "@/lib/clientProjects";
 import { getDocSettings, getLetterhead } from "@/lib/documents/client";
 import { forget, start } from "@/lib/offline/engine";
+import { BASE } from "@/lib/site";
 
 export type Role = "owner" | "finance" | "designer" | "pending";
 export type Profile = { id: string; email: string | null; full_name: string | null; role: Role; avatar_url?: string | null };
@@ -64,7 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // The dashboard's files are kept on the device, so it opens without a connection.
   useEffect(() => {
-    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) navigator.serviceWorker.register("/admin/sw.js", { scope: "/admin/", updateViaCache: "none" }).catch(() => {});
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) navigator.serviceWorker.register(BASE + "/sw.js", { scope: BASE + "/", updateViaCache: "none" }).catch(() => {});
   }, []);
 
   const role = profile?.role;

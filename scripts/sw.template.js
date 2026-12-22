@@ -10,7 +10,7 @@ async function fetchReal(url) {
   const page = url.endsWith('/');
   if (!r.ok || page !== type.includes('text/html')) throw new Error('Unexpected answer for ' + url);
   const body = await r.blob();
-  if (page && !(await body.text()).includes('/admin/_next/')) throw new Error('Not the dashboard: ' + url);
+  if (page && !(await body.text()).includes('__BASE__/_next/')) throw new Error('Not the dashboard: ' + url);
   return new Response(body, { headers: { 'Content-Type': type } });
 }
 
@@ -34,10 +34,10 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   if (e.request.mode === 'navigate') {
-    if (!url.pathname.startsWith('/admin')) return;
+    if (!url.pathname.startsWith('__BASE__/')) return;
     const key = url.pathname.replace(/index\.html$/, '').replace(/([^/])$/, '$1/');
     e.respondWith((async () => {
-      const kept = async () => (await (await caches.open(CACHE)).match(KNOWN.has(key) ? key : '/admin/'));
+      const kept = async () => (await (await caches.open(CACHE)).match(KNOWN.has(key) ? key : '__BASE__/'));
       try {
         const net = fetch(e.request);
         const r = await ((await kept()) ? Promise.race([net, later(6000)]) : net);

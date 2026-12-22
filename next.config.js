@@ -1,10 +1,10 @@
 /** @type {import('next').NextConfig} */
-// The admin dashboard is exported as static files and served from /admin
-// on the same host as the public site (InfinityFree htdocs/admin).
+// The system is exported as static files and served from the root of its own domain
+// (systemambrand.site.je, InfinityFree). NEXT_PUBLIC_BASE_PATH=/admin serves it from a folder.
 const nextConfig = {
   reactStrictMode: true,
   output: 'export',
-  basePath: '/admin',
+  basePath: process.env.NEXT_PUBLIC_BASE_PATH || '',
   trailingSlash: true,
   images: { unoptimized: true },
 };

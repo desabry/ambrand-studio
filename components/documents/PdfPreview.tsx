@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { buildPdf } from "@/lib/documents/client";
 import type { DocData } from "@/lib/documents/types";
 import { useI18n } from "@/components/admin/i18n";
+import { BASE } from "@/lib/site";
 
 /** Draws the real PDF, page by page, a moment after the last change. */
 export function PdfPreview({ data, letterhead }: { data: DocData; letterhead: ArrayBuffer | null }) {
@@ -22,7 +23,7 @@ export function PdfPreview({ data, letterhead }: { data: DocData; letterhead: Ar
         const bytes = await buildPdf(JSON.parse(key) as DocData, letterhead);
         if (mine !== run.current) return;
         const pdfjs = await import("pdfjs-dist");
-        pdfjs.GlobalWorkerOptions.workerSrc = "/admin/pdf-worker/pdf.worker.min.js";
+        pdfjs.GlobalWorkerOptions.workerSrc = BASE + "/pdf-worker/pdf.worker.min.js";
         const doc = await pdfjs.getDocument({ data: bytes }).promise;
         const out: string[] = [];
         for (let n = 1; n <= doc.numPages; n++) {

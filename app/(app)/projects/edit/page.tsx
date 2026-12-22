@@ -11,6 +11,7 @@ import { MediaPicker, Thumb } from "@/components/admin/MediaPicker";
 import { BlocksCanvas, newKey, stripKeys, withKeys, type Keyed, type Lang, type PickerReq } from "@/components/admin/BlocksEditor";
 import { Button, ConfirmDialog, Field, Segmented, StatusPill, inputCls, useToast } from "@/components/admin/ui";
 import { CATEGORIES, EMPTY_PROJECT, PAGE_BGS, STATUSES, STATUS_LABEL, categoryKey, galleryFromBlocks, videoEmbed, type Block, type Project, type Status } from "@/lib/projects";
+import { SITE_URL } from "@/lib/site";
 
 type Form = Omit<typeof EMPTY_PROJECT, "blocks"> & { blocks: Keyed[] };
 type Errors = Partial<Record<keyof Form, string>>;
@@ -316,7 +317,7 @@ function Builder() {
                   </section>
                   {id && isOwner && (
                     <div className="flex items-center justify-between gap-2 px-1">
-                      {live && <a href={`/work-details.html?id=${id}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted hover:text-ink"><ExternalLink size={14} /> {t("View on site")}</a>}
+                      {live && <a href={`${SITE_URL}/work-details.html?id=${id}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted hover:text-ink"><ExternalLink size={14} /> {t("View on site")}</a>}
                       <button type="button" onClick={() => setConfirmDel(true)} className="ms-auto inline-flex items-center gap-1.5 text-[13px] font-medium text-accent hover:underline"><Trash2 size={14} /> {t("Delete project")}</button>
                     </div>
                   )}
