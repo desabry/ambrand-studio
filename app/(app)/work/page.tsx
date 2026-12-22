@@ -117,7 +117,7 @@ export default function WorkPage() {
     const xs = teamOf(p);
     return (
       <span className="flex -space-x-2 rtl:space-x-reverse">
-        {xs.slice(0, 4).map((m) => <span key={m.id} className="block rounded-full ring-2 ring-panel"><Avatar url={m.photo_url} initials={initialsOf(m.label)} name={m.label} size={30} /></span>)}
+        {xs.slice(0, 4).map((m) => <span key={m.id} className="relative block rounded-full ring-2 ring-panel"><Avatar url={m.photo_url} initials={initialsOf(m.label)} name={m.label} size={30} /></span>)}
         {xs.length > 4 && <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-panel-2 text-[12px] font-bold ring-2 ring-panel">+{xs.length - 4}</span>}
       </span>
     );
