@@ -1,0 +1,32 @@
+diff --git a/node_modules/@react-pdf/textkit/lib/textkit.js b/node_modules/@react-pdf/textkit/lib/textkit.js
+index ff7c1e2..c2ffaf6 100644
+--- a/node_modules/@react-pdf/textkit/lib/textkit.js
++++ b/node_modules/@react-pdf/textkit/lib/textkit.js
+@@ -1275,7 +1275,12 @@ const layoutRun = (string) => {
+         if (typeof font === 'string')
+             throw new Error('Invalid font');
+         // passing LTR To force fontkit to not reverse the string
+-        const glyphRun = font[0].layout(runString, features, undefined, undefined, 'ltr');
++        // An RTL run is laid out as RTL, so Arabic marks get RTL offsets, then put back in string order.
++        const rtl = attributes.bidiLevel % 2 === 1;
++        const laidOut = font[0].layout(runString, features, undefined, undefined, rtl ? 'rtl' : 'ltr');
++        const glyphRun = rtl
++            ? { glyphs: laidOut.glyphs.slice().reverse(), positions: laidOut.positions.slice().reverse() }
++            : laidOut;
+         const positions = scalePositions(run, glyphRun.positions);
+         const stringIndices = resolve$1(glyphRun.glyphs);
+         const glyphIndices = resolve(glyphRun.glyphs);
+@@ -1314,11 +1319,11 @@ const resolveRunYOffset = (run) => {
+     if (!run.positions)
+         return run;
+     const unitsPerEm = run.attributes?.font?.[0]?.unitsPerEm || 0;
+-    const yOffset = (run.attributes?.yOffset || 0) * unitsPerEm;
++    const yOffset = (run.attributes?.yOffset || 0) * unitsPerEm * scale(run);
+     // Positions are created fresh by generateGlyphs earlier in this same
+     // pipeline (and justification mutates them later), so in-place is safe.
+     for (let i = 0; i < run.positions.length; i += 1) {
+-        run.positions[i].yOffset = yOffset;
++        run.positions[i].yOffset = (run.positions[i].yOffset || 0) + yOffset;
+     }
+     return run;
+ };
