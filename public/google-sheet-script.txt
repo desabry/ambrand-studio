@@ -1,0 +1,247 @@
+/**
+ * Ambrand System: ربط الـ Google Sheet بلوحة التحكم.
+ * Run "setup" once. After that the Sheet and the dashboard keep each other up to date:
+ * right after an edit, every 5 minutes, and from the menu Ambrand > مزامنة الآن.
+ * KEY opens this studio's data. Don't share this script or the Sheet's edit access.
+ */
+const URL_BASE = '__URL__';
+const API_KEY = '__API_KEY__';
+const KEY = '__TOKEN__';
+
+const DOC_STATUS = { draft: 'مسودة', sent: 'أُرسل للعميل' };
+const STAGES = { waiting: 'قيد الانتظار', in_progress: 'قيد التنفيذ', review: 'قيد المراجعة', client: 'بانتظار العميل', completed: 'مكتمل', delivered: 'تم التسليم' };
+const REASONS = {
+  paid_over: 'المبلغ أكبر من إجمالي الفاتورة.', paid_partial: 'الفاتورة المدفوعة يجب أن يكون مبلغها كاملًا. غيّر الحالة أولًا.',
+  duplicate: 'يوجد عميل مسجل بهذا الاسم.', invalid: 'القيمة غير صحيحة.', gone: 'هذا السجل حُذف من اللوحة.',
+  conflict: 'تغيّرت هذه القيمة في اللوحة أيضًا. اختر القيمة الصحيحة من صفحة المزامنة في اللوحة.',
+};
+
+// edit: can be changed from the Sheet. key: a new row needs it.
+const TABS = [
+  { name: 'العملاء', from: 'clients', entity: 'clients', canAdd: true, cols: [
+    { f: 'name', t: 'العميل', w: 220, edit: true, key: true }, { f: 'contact', t: 'الشخص المسؤول', w: 160, edit: true },
+    { f: 'phone', t: 'رقم الجوال', w: 150, edit: true }, { f: 'phone2', t: 'رقم آخر', w: 150, edit: true }, { f: 'email', t: 'البريد الإلكتروني', w: 210, edit: true },
+    { f: 'address', t: 'العنوان', w: 220, edit: true }, { f: 'activity', t: 'النشاط التجاري', w: 180, edit: true }, { f: 'notes', t: 'ملاحظات', w: 260, edit: true }] },
+  { name: 'عروض الأسعار', from: 'documents', kind: 'quotation', entity: 'documents', cols: [
+    { f: 'number', t: 'رقم العرض', w: 140 }, { f: 'client', t: 'العميل', w: 220 }, { f: 'issue_date', t: 'تاريخ الإصدار', w: 120, type: 'date' },
+    { f: 'total', t: 'الإجمالي', w: 120, type: 'number' }, { f: 'currency', t: 'العملة', w: 80 },
+    { f: 'status', t: 'الحالة', w: 140, edit: true, list: Object.assign({}, DOC_STATUS, { accepted: 'مقبول', rejected: 'مرفوض' }) },
+    { f: 'until_date', t: 'صالح حتى', w: 120, type: 'date', edit: true }] },
+  { name: 'الفواتير', from: 'documents', kind: 'invoice', entity: 'documents', cols: [
+    { f: 'number', t: 'رقم الفاتورة', w: 140 }, { f: 'client', t: 'العميل', w: 220 }, { f: 'issue_date', t: 'تاريخ الإصدار', w: 120, type: 'date' },
+    { f: 'total', t: 'الإجمالي', w: 120, type: 'number' }, { f: 'currency', t: 'العملة', w: 80 },
+    { f: 'status', t: 'الحالة', w: 140, edit: true, list: Object.assign({}, DOC_STATUS, { paid: 'مدفوعة', cancelled: 'ملغاة' }) },
+    { f: 'paid', t: 'المبلغ المستلم', w: 130, type: 'number', edit: true }, { f: 'until_date', t: 'تاريخ الاستحقاق', w: 130, type: 'date', edit: true },
+    { f: 'left', t: 'المتبقي', w: 120, type: 'number', formula: '=R[0]C4-R[0]C7' }] },
+  { name: 'مشاريع العملاء', from: 'client_projects', entity: 'client_projects', canAdd: true, cols: [
+    { f: 'number', t: 'رقم المشروع', w: 140 }, { f: 'title', t: 'المشروع', w: 240, edit: true, key: true }, { f: 'client', t: 'العميل', w: 200, edit: true },
+    { f: 'stage', t: 'المرحلة', w: 140, edit: true, list: STAGES, blank: 'waiting' }, { f: 'progress', t: 'نسبة الإنجاز %', w: 110, type: 'number', edit: true },
+    { f: 'due_date', t: 'موعد التسليم', w: 120, type: 'date', edit: true }, { f: 'files_url', t: 'رابط الملفات', w: 220, edit: true }, { f: 'notes', t: 'ملاحظات', w: 260, edit: true }] },
+];
+const MEMORY = '_sync'; // hidden: what each row looked like after the last sync
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Ambrand').addItem('مزامنة الآن', 'syncNow').addToUi();
+}
+
+function setup() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  TABS.forEach(function (tab) {
+    let sh = ss.getSheetByName(tab.name);
+    if (!sh) sh = ss.insertSheet(tab.name);
+    dress_(sh, tab);
+  });
+  const memory = ss.getSheetByName(MEMORY) || ss.insertSheet(MEMORY);
+  memory.hideSheet();
+  ss.getSheets().forEach(function (sh) { // the empty page a new Sheet starts with
+    if (sh.getName() !== MEMORY && !TABS.some(function (t) { return t.name === sh.getName(); }) && sh.getLastRow() === 0) ss.deleteSheet(sh);
+  });
+  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('syncQuietly').timeBased().everyMinutes(5).create();
+  ScriptApp.newTrigger('syncQuietly').forSpreadsheet(ss).onEdit().create();
+  sync();
+  ss.setActiveSheet(ss.getSheetByName(TABS[0].name));
+  ss.toast('تم الربط. كل تعديل هنا يصل إلى اللوحة.', 'Ambrand');
+}
+
+function dress_(sh, tab) {
+  const n = tab.cols.length, rows = Math.max(sh.getMaxRows() - 1, 1);
+  if (sh.getMaxColumns() < n + 1) sh.insertColumnsAfter(sh.getMaxColumns(), n + 1 - sh.getMaxColumns());
+  sh.setRightToLeft(true);
+  sh.setFrozenRows(1);
+  sh.getRange(1, 1, 1, n + 1).setValues([tab.cols.map(function (c) { return c.t; }).concat(['id'])])
+    .setBackground('#010101').setFontColor('#FFFFFF').setFontWeight('bold');
+  sh.getProtections(SpreadsheetApp.ProtectionType.RANGE).forEach(function (p) { p.remove(); });
+  tab.cols.forEach(function (c, i) {
+    const r = sh.getRange(2, i + 1, rows, 1);
+    sh.setColumnWidth(i + 1, c.w);
+    r.setNumberFormat(c.type === 'date' ? 'yyyy-mm-dd' : c.type === 'number' ? (c.f === 'progress' ? '0' : '#,##0.00') : '@').setHorizontalAlignment('right');
+    if (c.edit) sh.getRange(1, i + 1).setBackground('#DA1F26');
+    else {
+      r.setBackground('#F7F7F8').setFontColor('#545759');
+      sh.getRange(1, i + 1, rows + 1, 1).protect().setDescription('يتحدّث من اللوحة').setWarningOnly(true);
+    }
+    const rule = SpreadsheetApp.newDataValidation();
+    if (c.list) r.setDataValidation(rule.requireValueInList(Object.keys(c.list).map(function (k) { return c.list[k]; }), true).setAllowInvalid(false).build());
+    else if (c.edit && c.type === 'date') r.setDataValidation(rule.requireDate().setAllowInvalid(false).build());
+    else if (c.f === 'progress') r.setDataValidation(rule.requireNumberBetween(0, 100).setAllowInvalid(false).build());
+  });
+  sh.hideColumns(n + 1);
+}
+
+function syncNow() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  try { ss.toast(sync() ? 'تمت المزامنة.' : 'توجد مزامنة تعمل الآن.', 'Ambrand'); }
+  catch (e) { ss.toast('لم تتم المزامنة: ' + e.message, 'Ambrand', 10); }
+}
+function syncQuietly() {
+  try { sync(); } catch (e) { console.warn(e.message); } // the next round tries again
+}
+
+/** Cell -> the value the dashboard stores. */
+function read_(c, v, tz) {
+  if (c.type === 'date') {
+    if (Object.prototype.toString.call(v) === '[object Date]') return Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+    return String(v).trim() || null;
+  }
+  if (c.type === 'number') {
+    if (typeof v === 'number') return v;
+    const s = String(v).trim().replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x660); }).replace(/[,٬\s]/g, '').replace('٫', '.');
+    return s === '' ? 0 : isNaN(Number(s)) ? s : Number(s);
+  }
+  const s = String(v).trim();
+  if (c.list) {
+    if (!s && c.blank) return c.blank;
+    return Object.keys(c.list).filter(function (k) { return c.list[k] === s; })[0] || s || null;
+  }
+  return s || null;
+}
+/** The value the dashboard stores -> cell. */
+function show_(c, v) {
+  if (v === null || v === undefined) return '';
+  if (c.list) return c.list[v] || v;
+  if (c.type === 'number') return Number(v);
+  const s = String(v);
+  return /^=/.test(s) ? "'" + s : s;
+}
+function same_(a, b) { return a === b || (a === undefined ? null : a) === (b === undefined ? null : b); }
+
+function readTab_(sh, tab, tz) {
+  const last = sh.getLastRow(), n = tab.cols.length;
+  if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, n + 1).getValues().map(function (cells, i) {
+    const v = {};
+    tab.cols.forEach(function (c, k) { if (!c.formula) v[c.f] = read_(c, cells[k], tz); });
+    return { row: i + 2, id: String(cells[n]).trim(), v: v };
+  });
+}
+
+/** False when another sync is already running. */
+function sync() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return false;
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet(), tz = ss.getSpreadsheetTimeZone(), memory = ss.getSheetByName(MEMORY);
+    const base = {};
+    if (memory.getLastRow() > 0) memory.getRange(1, 1, memory.getLastRow(), 2).getValues().forEach(function (r) { if (r[0]) base[r[0]] = JSON.parse(r[1]); });
+
+    // 1. What changed here since the last sync
+    const changes = [], about = [];
+    const add = function (change, where) { change.n = changes.length; change.at = new Date().toISOString(); changes.push(change); about.push(where); };
+    const before = {}, extra = [];
+    TABS.forEach(function (tab) {
+      const sh = ss.getSheetByName(tab.name);
+      if (!sh) throw new Error('الصفحة «' + tab.name + '» غير موجودة. شغّل setup مرة أخرى.');
+      const seen = {}, key = tab.cols.filter(function (c) { return c.key; })[0];
+      readTab_(sh, tab, tz).forEach(function (r) {
+        const copied = r.id && seen[r.id];
+        if (copied && !tab.canAdd) { extra.push({ tab: tab, row: r.row }); return; }
+        if (!r.id || copied) {
+          if (!tab.canAdd || !r.v[key.f]) return;
+          r.id = Utilities.getUuid(); // written first: sending the row twice then can't add it twice
+          sh.getRange(r.row, tab.cols.length + 1).setValue(r.id);
+        }
+        seen[r.id] = true;
+        before[r.id] = r.v;
+        const was = base[r.id];
+        if (!was) {
+          if (!tab.canAdd || !r.v[key.f]) return;
+          const row = {};
+          tab.cols.forEach(function (c) { if (c.edit) row[c.f] = r.v[c.f]; });
+          add({ op: 'insert', entity: tab.entity, id: r.id, row: row }, { f: key.f, typed: r.v[key.f] });
+          return;
+        }
+        tab.cols.forEach(function (c) {
+          if (c.edit && !same_(was[c.f], r.v[c.f])) add({ op: 'update', entity: tab.entity, id: r.id, field: c.f, base: was[c.f] === undefined ? null : was[c.f], value: r.v[c.f] }, { f: c.f, typed: r.v[c.f] });
+        });
+      });
+    });
+    SpreadsheetApp.flush();
+
+    // 2. Send it, get everything back
+    const res = UrlFetchApp.fetch(URL_BASE + '/rest/v1/rpc/sheet_sync', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { apikey: API_KEY },
+      payload: JSON.stringify({ p_token: KEY, p_changes: changes, p_sheet_url: ss.getUrl() }),
+    });
+    if (res.getResponseCode() !== 200) {
+      throw new Error(/bad key/.test(res.getContentText()) ? 'مفتاح الربط لم يعد صالحًا. انسخ السكربت من صفحة المزامنة مرة أخرى.' : 'الخادم رد بالرمز ' + res.getResponseCode() + '.');
+    }
+    const data = JSON.parse(res.getContentText());
+    const notes = {}, touched = {};
+    data.results.forEach(function (r) {
+      const id = changes[r.n].id, f = about[r.n].f;
+      touched[id + f] = true;
+      if (r.status !== 'ok') notes[id + f] = 'لم يُحفظ «' + about[r.n].typed + '». ' + (REASONS[r.status === 'conflict' ? 'conflict' : r.code] || REASONS.invalid);
+    });
+
+    // 3. Write back what differs. A cell edited while this was running is left alone; the next sync sends it.
+    const keep = [];
+    TABS.forEach(function (tab) {
+      const sh = ss.getSheetByName(tab.name), n = tab.cols.length;
+      const server = {}, order = [];
+      data[tab.from].forEach(function (r) { if (!tab.kind || r.kind === tab.kind) { server[r.id] = r; order.push(r.id); } });
+      const drop = extra.filter(function (x) { return x.tab === tab; }).map(function (x) { return x.row; }), here = {};
+      readTab_(sh, tab, tz).forEach(function (r) {
+        if (!r.id || drop.indexOf(r.row) >= 0) return;
+        const s = server[r.id];
+        if (!s) {
+          if (base[r.id]) drop.push(r.row); // deleted in the dashboard
+          else tab.cols.forEach(function (c, i) { if (notes[r.id + c.f]) sh.getRange(r.row, i + 1).setNote(notes[r.id + c.f]); });
+          return;
+        }
+        here[r.id] = true;
+        tab.cols.forEach(function (c, i) {
+          if (c.formula) { if (!base[r.id]) sh.getRange(r.row, i + 1).setFormulaR1C1(c.formula); return; }
+          const cell = function () { return sh.getRange(r.row, i + 1); };
+          if (touched[r.id + c.f]) cell().setNote(notes[r.id + c.f] || '');
+          if (c.edit && before[r.id] && !same_(before[r.id][c.f], r.v[c.f])) return;
+          const want = c.type === 'number' ? Number(s[c.f]) : s[c.f];
+          if (!same_(want, r.v[c.f])) cell().setValue(show_(c, want));
+        });
+      });
+      const fresh = order.filter(function (id) { return !here[id]; });
+      if (fresh.length) {
+        const at = sh.getLastRow() + 1;
+        if (sh.getMaxRows() < at + fresh.length + 20) { sh.insertRowsAfter(sh.getMaxRows(), fresh.length + 200); dress_(sh, tab); }
+        sh.getRange(at, 1, fresh.length, n + 1).setValues(fresh.map(function (id) {
+          return tab.cols.map(function (c) { return c.formula ? '' : show_(c, server[id][c.f]); }).concat([id]);
+        }));
+        tab.cols.forEach(function (c, i) { if (c.formula) sh.getRange(at, i + 1, fresh.length, 1).setFormulaR1C1(c.formula); });
+      }
+      drop.sort(function (a, b) { return b - a; }).forEach(function (row) { sh.deleteRow(row); });
+      order.forEach(function (id) {
+        const v = {};
+        tab.cols.forEach(function (c) { if (c.edit) v[c.f] = c.type === 'number' ? Number(server[id][c.f]) : server[id][c.f]; });
+        keep.push([id, JSON.stringify(v)]);
+      });
+    });
+    memory.clearContents();
+    if (keep.length) {
+      if (memory.getMaxRows() < keep.length) memory.insertRowsAfter(memory.getMaxRows(), keep.length - memory.getMaxRows());
+      memory.getRange(1, 1, keep.length, 2).setNumberFormat('@').setValues(keep);
+    }
+    return true;
+  } finally {
+    lock.releaseLock();
+  }
+}

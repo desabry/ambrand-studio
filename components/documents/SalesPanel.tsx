@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { SYNCED } from "@/lib/offline/engine";
 import { useI18n } from "@/components/admin/i18n";
 import { Segmented } from "@/components/admin/ui";
 import { money } from "@/lib/documents/clients";
@@ -21,11 +22,13 @@ export function SalesPanel() {
 
   useEffect(() => {
     let live = true;
-    createClient().rpc("finance_overview", { p_today: today() }).then(({ data, error }) => {
+    const load = () => createClient().rpc("finance_overview", { p_today: today() }).then(({ data, error }) => {
       if (!live) return;
       if (error) setFailed(true); else setData(data as Finance);
     });
-    return () => { live = false; };
+    load();
+    window.addEventListener(SYNCED, load);
+    return () => { live = false; window.removeEventListener(SYNCED, load); };
   }, []);
 
   const c = data?.currencies.find((x) => x.currency === currency) ?? data?.currencies[0];

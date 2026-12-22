@@ -8,12 +8,14 @@ import { useAuth } from "@/components/admin/auth";
 import { useI18n } from "@/components/admin/i18n";
 import { Shell } from "@/components/admin/Shell";
 import { Button, ConfirmDialog, Empty, Field, inputCls, SearchBox, Segmented, useToast } from "@/components/admin/ui";
+import { PendingTag } from "@/components/admin/SyncBar";
+import { useSynced } from "@/lib/offline/engine";
 import { DocStatusPill } from "@/components/documents/DocStatusPill";
 import { CLIENT_COLS, money, sameName, type Client, type ClientTotals } from "@/lib/documents/clients";
 import type { DocRow } from "@/lib/documents/form";
 
 type Filter = "all" | "active" | "lead";
-type Form = Record<Exclude<keyof Client, "id">, string>;
+type Form = Record<Exclude<keyof Client, "id" | "_pending">, string>;
 type ClientDoc = Pick<DocRow, "id" | "kind" | "number" | "status" | "until_date" | "total" | "currency">;
 const EMPTY: Form = { name: "", contact: "", phone: "", phone2: "", email: "", address: "", activity: "", notes: "" };
 
@@ -49,6 +51,7 @@ export default function ClientsPage() {
     setRows((c.data as Client[]) ?? []);
   }, [supabase]);
   useEffect(() => { if (allowed) load(); }, [allowed, load]);
+  useSynced(() => { if (allowed) load(); });
 
   useEffect(() => {
     const d = dlg.current; if (!d) return;
@@ -76,7 +79,7 @@ export default function ClientsPage() {
     setErrors({});
     setDocs(null);
     if (!c) { setEditing({ id: null, form: EMPTY }); return; }
-    const { id, ...f } = c;
+    const { id, _pending, ...f } = c;
     setEditing({ id, form: Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v ?? ""])) as Form });
     supabase.from("documents").select("id,kind,number,status,until_date,total,currency").eq("client_id", id).order("created_at", { ascending: false }).limit(20)
       .then(({ data }) => setDocs((data as ClientDoc[]) ?? []));
@@ -174,7 +177,7 @@ export default function ClientsPage() {
               {shown.map((r) => (
                 <li key={r.id} className={"px-4 py-3.5 transition-colors hover:bg-panel-2/60 sm:px-5 " + cols}>
                   <button type="button" onClick={() => open(r)} className="group block w-full min-w-0 text-start">
-                    <span className="block truncate text-[16px] font-bold underline-offset-4 group-hover:underline"><bdi>{r.name}</bdi></span>
+                    <span className="block truncate text-[16px] font-bold underline-offset-4 group-hover:underline"><bdi>{r.name}</bdi><PendingTag show={r._pending} /></span>
                     {(r.activity || r.contact) && <span className="mt-0.5 block truncate text-[13px] text-muted"><bdi>{r.activity || r.contact}</bdi></span>}
                   </button>
                   <div className="mt-1.5 min-w-0 text-[14px] sm:hidden xl:mt-0 xl:block">
@@ -224,7 +227,7 @@ export default function ClientsPage() {
                       {docs.map((d) => (
                         <li key={d.id}>
                           <Link href={`/documents/edit/?id=${d.id}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 text-[14px] hover:underline">
-                            <span className="font-semibold"><bdi dir="ltr">{d.number}</bdi></span>
+                            <span className="font-semibold"><bdi>{d.number || t("Temporary number")}</bdi></span>
                             <span className="flex items-center gap-5"><bdi>{money(d.total, d.currency, lang)}</bdi><DocStatusPill kind={d.kind} status={d.status} until={d.until_date} /></span>
                           </Link>
                         </li>

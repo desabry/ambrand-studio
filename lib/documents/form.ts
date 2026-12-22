@@ -32,6 +32,7 @@ export type DocForm = {
 export type DocRow = {
   id: string; kind: DocKind; number: string; lang: DocLang; status: DocStatus; issue_date: string; until_date: string;
   client_name: string; currency: string; total: number; quotation_id: string | null; client_id: string | null; data: StoredData;
+  _pending?: boolean; // saved on this device, not sent yet
 };
 type StoredData = Pick<DocForm, "client" | "project" | "items" | "discount" | "tax" | "taxRate" | "paid" | "schedule" | "terms" | "acceptance" | "reference">;
 

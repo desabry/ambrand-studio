@@ -3,6 +3,7 @@ import { CURRENCIES } from "./form";
 export type Client = {
   id: string; name: string; contact: string | null; phone: string | null; phone2: string | null; email: string | null;
   address: string | null; activity: string | null; notes: string | null;
+  _pending?: boolean; // saved on this device, not sent yet
 };
 export const CLIENT_COLS = "id,name,contact,phone,phone2,email,address,activity,notes";
 

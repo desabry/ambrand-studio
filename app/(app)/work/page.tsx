@@ -7,10 +7,12 @@ import { useAuth } from "@/components/admin/auth";
 import { useI18n } from "@/components/admin/i18n";
 import { Avatar } from "@/components/admin/Avatar";
 import { ClientProjectDialog, initialsOf } from "@/components/admin/ClientProjectDialog";
+import { PendingTag } from "@/components/admin/SyncBar";
+import { useSynced } from "@/lib/offline/engine";
 import { Shell } from "@/components/admin/Shell";
 import { Button, ConfirmDialog, Empty, SearchBox, Segmented, useToast } from "@/components/admin/ui";
 import { today } from "@/lib/documents/form";
-import { byDue, isDone, isLate, progressOf, PROJECT_COLS, STAGE_LABEL, STAGES, type ClientProject, type Member, type Stage } from "@/lib/clientProjects";
+import { byDue, isDone, isLate, listMembers, progressOf, PROJECT_COLS, STAGE_LABEL, STAGES, type ClientProject, type Member, type Stage } from "@/lib/clientProjects";
 
 type View = "board" | "table";
 const VIEW_KEY = "ambrand-admin-work-view";
@@ -44,9 +46,9 @@ export default function WorkPage() {
     const [p, c, m] = await Promise.all([
       supabase.from("client_projects").select(PROJECT_COLS),
       supabase.from("clients").select("id,name").order("name"),
-      supabase.from("team_members").select("id,name,name_ar,photo_url").order("sort_order"),
+      listMembers(),
     ]);
-    const err = p.error ?? c.error ?? m.error;
+    const err = p.error ?? c.error; // without the team list the board still works
     if (err) { setError(err.message); setRows([]); return; }
     setError("");
     setClients(c.data ?? []);
@@ -54,6 +56,7 @@ export default function WorkPage() {
     setRows((p.data as ClientProject[]) ?? []);
   }, [supabase]);
   useEffect(() => { if (allowed) load(); }, [allowed, load]);
+  useSynced(() => { if (allowed) load(); });
 
   const now = today();
   const clientName = useMemo(() => new Map(clients.map((c) => [c.id, c.name])), [clients]);
@@ -138,7 +141,7 @@ export default function WorkPage() {
   const heading = (p: ClientProject) => (
     <button type="button" onClick={() => setEditing(p)} className="group block w-full min-w-0 text-start">
       <span className="block text-[16px] font-bold leading-snug underline-offset-4 [overflow-wrap:anywhere] group-hover:underline"><bdi>{p.title}</bdi></span>
-      <span className="mt-1 block truncate text-[13px] text-muted">{clientName.has(p.client_id ?? "") ? <bdi>{clientName.get(p.client_id!)}</bdi> : t("No client")} · <bdi dir="ltr">{p.number}</bdi></span>
+      <span className="mt-1 block truncate text-[13px] text-muted">{clientName.has(p.client_id ?? "") ? <bdi>{clientName.get(p.client_id!)}</bdi> : t("No client")} · <bdi>{p.number || t("Temporary number")}</bdi><PendingTag show={p._pending} /></span>
     </button>
   );
 

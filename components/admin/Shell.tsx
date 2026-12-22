@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  LayoutDashboard, FolderKanban, FileText, Images, Inbox, LineChart, Settings, ReceiptText, UsersRound, KanbanSquare, PanelLeftClose, PanelLeftOpen,
+  LayoutDashboard, FolderKanban, FileText, Images, Inbox, LineChart, Settings, ReceiptText, UsersRound, KanbanSquare, RefreshCw, PanelLeftClose, PanelLeftOpen,
   MessageSquareQuote, CircleHelp, Package, Shapes, BookOpen, Palette, Users, Menu, X, ExternalLink, LogOut,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -12,6 +12,9 @@ import { useAuth } from "./auth";
 import { LangToggle, useI18n } from "./i18n";
 import { ThemeToggle } from "./ThemeToggle";
 import { Avatar } from "./Avatar";
+import { SyncBar } from "./SyncBar";
+import { ConfirmDialog } from "./ui";
+import { useNet } from "@/lib/offline/engine";
 
 type NavItem = { href: string; label: string; icon: typeof LayoutDashboard };
 
@@ -25,6 +28,7 @@ const NAV: { label?: string; items: NavItem[] }[] = [
     { href: "/documents/", label: "Quotations and invoices", icon: ReceiptText },
     { href: "/clients/", label: "Clients", icon: UsersRound },
     { href: "/work/", label: "Client projects", icon: KanbanSquare },
+    { href: "/sync/", label: "Sync", icon: RefreshCw },
   ] },
   { label: "Portfolio", items: [
     { href: "/projects/", label: "Projects", icon: FolderKanban },
@@ -123,6 +127,9 @@ function LogoBlock({ collapsed = false }: { collapsed?: boolean }) {
 export function Shell({ title, actions, children }: { title: string; actions?: React.ReactNode; children: React.ReactNode }) {
   const { profile, signOut } = useAuth();
   const { t } = useI18n();
+  const { waiting } = useNet();
+  const [leaving, setLeaving] = useState(false);
+  const leave = () => (waiting.length ? setLeaving(true) : signOut());
   const pathname = usePathname();
   const unread = useUnread(profile?.role === "owner");
   const [collapsed, setCollapsed] = useState(false);
@@ -158,7 +165,7 @@ export function Shell({ title, actions, children }: { title: string; actions?: R
           <p className="text-[13px] text-rail-muted">{profile ? t(ROLE_LABEL[profile.role]) : ""}</p>
         </div>
       )}
-      <button type="button" onClick={signOut} aria-label={t("Sign out")} title={t("Sign out")} className={railBtn}><LogOut size={18} strokeWidth={1.9} className="rtl:-scale-x-100" /></button>
+      <button type="button" onClick={leave} aria-label={t("Sign out")} title={t("Sign out")} className={railBtn}><LogOut size={18} strokeWidth={1.9} className="rtl:-scale-x-100" /></button>
     </div>
   );
 
@@ -202,8 +209,12 @@ export function Shell({ title, actions, children }: { title: string; actions?: R
           <LangToggle />
           <ThemeToggle />
         </header>
+        <SyncBar />
         <main className="flex-1 px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:py-8">{children}</main>
       </div>
+
+      <ConfirmDialog open={leaving} title={t("Sign out and lose unsent changes?")} body={t("Changes waiting on this device: {n}. Signing out deletes them. Connect to the internet first to keep them.", { n: waiting.length })}
+        confirmLabel={t("Sign out")} onConfirm={() => { setLeaving(false); signOut(); }} onCancel={() => setLeaving(false)} />
 
       {/* Phone tab bar */}
       <nav aria-label={t("Dashboard")} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] lg:hidden">

@@ -9,6 +9,7 @@ import { useAuth } from "@/components/admin/auth";
 import { useI18n } from "@/components/admin/i18n";
 import { Shell } from "@/components/admin/Shell";
 import { Button, Card, Field, inputCls, Segmented, useToast } from "@/components/admin/ui";
+import { useSynced } from "@/lib/offline/engine";
 import { PdfPreview } from "@/components/documents/PdfPreview";
 import { buildPdf, DOC_COLS, downloadPdf, getDocSettings, getLetterhead } from "@/lib/documents/client";
 import {
@@ -73,6 +74,12 @@ function Editor() {
     return () => { live = false; };
   }, [allowed, id, kind, forClient, supabase, toast]);
 
+  // Saved offline: pick up the real number once it has one.
+  useSynced(() => {
+    if (id && !number) supabase.from("documents").select("number").eq("id", id).maybeSingle().then(({ data }) => data?.number && setNumber(data.number));
+  });
+  const shownNumber = number || (id ? t("Temporary number") : "");
+
   const dirty = !!form && JSON.stringify(form) !== saved;
   useEffect(() => {
     if (!dirty) return;
@@ -83,8 +90,8 @@ function Editor() {
 
   const savedName = useMemo(() => (saved ? (JSON.parse(saved) as DocForm).client.name : ""), [saved]);
   const invoice = (form?.kind ?? kind) === "invoice";
-  const title = number || t(invoice ? "New invoice" : "New quotation");
-  const data = useMemo(() => (form ? toDocData(form, number || "—", settings) : null), [form, number, settings]);
+  const title = shownNumber || t(invoice ? "New invoice" : "New quotation");
+  const data = useMemo(() => (form ? toDocData(form, shownNumber || "—", settings) : null), [form, shownNumber, settings]);
 
   if (profile && !allowed) return <Shell title={title}><p className="mx-auto max-w-md rounded-3xl border border-line bg-panel p-8 text-center text-[15px] text-muted">{t("Quotations and invoices are open to the studio owner and finance.")}</p></Shell>;
   if (problem) return <Shell title={title}><div className="mx-auto grid max-w-md gap-4 rounded-3xl border border-line bg-panel p-8 text-center text-[15px] text-muted"><p role="alert">{t(problem)}</p><Link href="/documents/" className="font-semibold text-ink underline">{t("Back to the list")}</Link></div></Shell>;
@@ -133,7 +140,7 @@ function Editor() {
     if (res.error) { toast("error", res.error.message); return false; }
     setSaved(JSON.stringify(form));
     setNumber(res.data.number);
-    toast("ok", t("{x} saved.", { x: res.data.number }));
+    toast("ok", t("{x} saved.", { x: res.data.number || t("Temporary number") }));
     if (!id) router.replace(`/documents/edit/?id=${res.data.id}`);
     return true;
   }
@@ -141,7 +148,7 @@ function Editor() {
   async function download() {
     if (!form || !sheet) return;
     setSaving(true);
-    try { downloadPdf(await buildPdf(toDocData(form, number, settings), sheet), `${number}.pdf`); }
+    try { downloadPdf(await buildPdf(toDocData(form, shownNumber, settings), sheet), `${shownNumber}.pdf`); }
     catch (e) { toast("error", e instanceof Error ? e.message : t("The PDF couldn't be made.")); }
     setSaving(false);
   }
@@ -154,14 +161,14 @@ function Editor() {
   const cls = (k: string) => inp + (errors[k] ? " !border-accent" : "");
   const err = (k: string) => errors[k] && t(errors[k]);
   const iconBtn = "grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-panel-2 hover:text-ink disabled:opacity-30";
-  const canDownload = !!number && !dirty && !!sheet;
+  const canDownload = !!id && !dirty && !!sheet;
   const noPayment = invoice && settings && !data.paymentDetails?.length;
 
   return (
     <Shell title={title} actions={
       <>
         <Link href="/documents/" aria-label={t("Back to the list")} title={t("Back to the list")} className="grid h-10 w-10 place-items-center rounded-xl text-muted hover:bg-panel-2 hover:text-ink max-sm:hidden"><ArrowLeft size={19} className="rtl:-scale-x-100" /></Link>
-        <Button size="sm" className="!h-10" disabled={!canDownload || saving} onClick={download} title={dirty || !number ? t("Save first, then download.") : undefined}><Download size={17} /><span className="max-sm:sr-only">{t("Download PDF")}</span></Button>
+        <Button size="sm" className="!h-10" disabled={!canDownload || saving} onClick={download} title={dirty || !id ? t("Save first, then download.") : undefined}><Download size={17} /><span className="max-sm:sr-only">{t("Download PDF")}</span></Button>
         <Button size="sm" variant="primary" className="!h-10" disabled={saving || (!dirty && !!id)} onClick={save}>{saving ? t("Working…") : t("Save")}</Button>
       </>
     }>
