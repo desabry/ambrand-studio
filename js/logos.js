@@ -41,9 +41,57 @@
         const areas = window.AmbrandBento.areas(list.length);
         bento.innerHTML = list.map((it, i) =>
             '<li style="' + areas[i] + '"><button type="button" class="lg-item' + (isDark(it.bg) ? ' is-dark' : '') + '" data-i="' + i + '" style="--lg-bg:' + (okBg(it.bg) || '#FFFFFF') + '" aria-label="' + esc(pick(it.title, it.title_ar)) + '">' +
-            '<img src="' + esc(okUrl(it.image_url)) + '" alt="" loading="lazy" decoding="async">' +
+            '<img crossorigin="anonymous" src="' + esc(okUrl(it.image_url)) + '" alt="" loading="lazy" decoding="async">' +
             '<span class="lg-cap"><b>' + esc(pick(it.title, it.title_ar)) + '</b>' + (pick(it.category, it.category_ar) ? '<i>' + esc(pick(it.category, it.category_ar)) + '</i>' : '') + '</span></button></li>'
         ).join('');
+        [].forEach.call(bento.querySelectorAll('.lg-item img'), watch);
+    }
+
+    /* Uploaded files are often square artboards with wide margins and their own background.
+       Read each image once: where the logo itself sits, and which colour surrounds it, so the
+       tile takes the artwork's colour and the logo fills it instead of floating in a small box. */
+    const looks = {}; // url -> {bg, w, h, x, y, ar} | {photo: true} | {}
+    function read(img) {
+        const iw = img.naturalWidth, ih = img.naturalHeight;
+        if (!iw || !ih) return {};
+        const k = 240 / Math.max(iw, ih), w = Math.max(1, Math.round(iw * k)), h = Math.max(1, Math.round(ih * k));
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const cx = cv.getContext('2d', { willReadFrequently: true });
+        let px;
+        try { cx.drawImage(img, 0, 0, w, h); px = cx.getImageData(0, 0, w, h).data; } catch (e) { return {}; }
+        const at = (x, y) => { const i = (y * w + x) * 4; return [px[i], px[i + 1], px[i + 2], px[i + 3]]; };
+        const far = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+        const m = Math.min(2, w - 1, h - 1);
+        const corners = [at(m, m), at(w - 1 - m, m), at(m, h - 1 - m), at(w - 1 - m, h - 1 - m)];
+        const solid = corners.every((c) => c[3] > 250);
+        if (solid && corners.some((c) => far(c, corners[0]) > 24)) return { photo: true };
+        let x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            const c = at(x, y);
+            if (solid ? far(c, corners[0]) > 60 : c[3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        }
+        if (x1 < 0) return {};
+        const hex = (c) => '#' + c.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join('');
+        return { bg: solid ? hex(corners[0]) : '', w: (x1 - x0 + 1) / w, h: (y1 - y0 + 1) / h, x: (x0 + x1 + 1) / 2 / w, y: (y0 + y1 + 1) / 2 / h, ar: ih / iw };
+    }
+    function fit(img) {
+        const it = news[+img.closest('.lg-item').dataset.i], tile = img.closest('.lg-item');
+        const look = looks[it.image_url] || (looks[it.image_url] = read(img));
+        if (look.bg) { tile.style.setProperty('--lg-bg', look.bg); tile.classList.toggle('is-dark', isDark(look.bg)); }
+        if (look.photo) tile.classList.add('is-photo');
+        else if (look.w) {
+            tile.classList.add('is-fit');
+            img.style.setProperty('--fw', look.w); img.style.setProperty('--fh', look.h * look.ar);
+            img.style.setProperty('--fx', look.x * 100 + '%'); img.style.setProperty('--fy', look.y * 100 + '%');
+        }
+        tile.classList.add('is-ready');
+    }
+    function watch(img) {
+        const done = () => { if (img.isConnected) fit(img); };
+        img.addEventListener('load', done);
+        // a host that refuses cross-origin reads still shows its image, just without the fitting
+        img.addEventListener('error', () => { if (img.hasAttribute('crossorigin')) img.removeAttribute('crossorigin'); else img.closest('.lg-item').classList.add('is-ready'); });
+        if (img.complete && img.naturalWidth) done();
     }
 
     let pop = null, popIdx = 0, lastBtn = null;
@@ -70,7 +118,7 @@
     function fillPop() {
         const it = news[popIdx]; if (!it) return;
         const fig = pop.querySelector('.lg-pop-fig'), img = fig.querySelector('img');
-        fig.style.setProperty('--lg-bg', okBg(it.bg) || '#FFFFFF');
+        fig.style.setProperty('--lg-bg', (looks[it.image_url] || {}).bg || okBg(it.bg) || '#FFFFFF');
         img.src = okUrl(it.image_url);
         fig.querySelector('figcaption').innerHTML = '<b>' + esc(pick(it.title, it.title_ar)) + '</b>' + (pick(it.category, it.category_ar) ? ' <i>' + esc(pick(it.category, it.category_ar)) + '</i>' : '');
         pop.setAttribute('aria-label', pick(it.title, it.title_ar));
