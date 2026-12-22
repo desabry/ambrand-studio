@@ -1,7 +1,7 @@
 /**
  * Client reviews on the home page: a spread of cards.
  * Published reviews come from the dashboard (Supabase `testimonials`).
- * Until the first one is published, the three sample quotes in i18n.js are shown.
+ * Until the first one is published, a short "coming soon" line is shown.
  */
 (function () {
     'use strict';
@@ -10,13 +10,8 @@
 
     const CACHE = 'ambrand-reviews-v1';
     const TILT = [-5, 3, -2, 4, -3, 2];
-    const SAMPLE = [
-        { name: 'Sarah Johnson', role: 'rev.1r', quote: 'rev.1' },
-        { name: 'Michael Brown', role: 'rev.2r', quote: 'rev.2' },
-        { name: 'Emma Wilson', role: 'rev.3r', quote: 'rev.3' }
-    ];
+    const EMPTY = { en: 'Client reviews are coming soon.', ar: 'آراء عملائنا قريباً.' };
     const lang = () => (document.documentElement.lang === 'ar' ? 'ar' : 'en');
-    const t = (k) => (window.AmbrandI18n ? window.AmbrandI18n.t(k) : k);
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const pick = (en, ar) => (lang() === 'ar' && ar ? ar : en || ar || '');
     const initials = (s) => String(s).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -24,20 +19,19 @@
     let rows = null; // null = still loading, [] = none published
 
     function items() {
-        if (rows && rows.length) {
-            return rows.map((r) => ({
-                name: pick(r.client_name, r.client_name_ar),
-                role: [pick(r.role, r.role_ar), pick(r.company, r.company_ar)].filter(Boolean).join(', '),
-                quote: pick(r.review, r.review_ar),
-                photo: /^https:\/\//.test(r.photo_url || '') ? r.photo_url : ''
-            })).filter((i) => i.name && i.quote);
-        }
-        return SAMPLE.map((s) => ({ name: s.name, role: t(s.role), quote: t(s.quote), photo: '' }));
+        return rows.map((r) => ({
+            name: pick(r.client_name, r.client_name_ar),
+            role: [pick(r.role, r.role_ar), pick(r.company, r.company_ar)].filter(Boolean).join(', '),
+            quote: pick(r.review, r.review_ar),
+            photo: /^https:\/\//.test(r.photo_url || '') ? r.photo_url : ''
+        })).filter((i) => i.name && i.quote);
     }
 
     function render() {
         if (rows === null) return;
-        host.innerHTML = items().map((it, i) =>
+        const list = items();
+        if (!list.length) { host.innerHTML = '<p class="grid-empty">' + esc(EMPTY[lang()]) + '</p>'; return; }
+        host.innerHTML = list.map((it, i) =>
             '<article class="ag-rev" tabindex="0" style="--tilt:' + TILT[i % TILT.length] + 'deg">' +
             '<div class="ag-rev-top">' +
             (it.photo

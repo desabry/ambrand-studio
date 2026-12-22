@@ -8,103 +8,17 @@
 
     const IMG = (id, w, h) => `https://images.unsplash.com/${id}?auto=format&fit=crop&q=80&w=${w}&h=${h}`;
 
-    // Dummy portfolio (Dec 2026): local placeholder visuals in images/work/<id>/. Replace with real case studies.
+    // Shown only when the database can't be reached. Real work only, no placeholders.
     const DEFAULT_PROJECTS = [
         {
-            id: 'qahwa', category: 'branding', year: '2026',
-            title: { en: 'Qahwa Coffee Roasters', ar: 'قهوة للتحميص' },
-            client: { en: 'Qahwa Artisanal Coffee', ar: 'قهوة الحرفية' },
-            services: { en: 'Brand Strategy, Visual Identity, Packaging Design, UI/UX Design', ar: 'استراتيجية العلامة، الهوية البصرية، تصميم التغليف، تصميم واجهات المستخدم' },
-            challenge: {
-                en: 'Qahwa needed a brand identity that bridged the gap between traditional Arabic coffee heritage and modern, third-wave coffee culture. They required a complete overhaul of their visual presence to appeal to a younger audience while keeping their core heritage values.',
-                ar: 'احتاجت قهوة إلى هوية تجمع بين تراث القهوة العربية التقليدية وثقافة القهوة الحديثة. كانوا بحاجة إلى إعادة بناء كاملة لحضورهم البصري لجذب جمهور أصغر سناً مع الحفاظ على قيمهم الأصيلة.'
-            },
-            solution: {
-                en: 'We developed a brand strategy built on a minimalist approach with deep, rich earth tones. By blending classic calligraphy with clean sans-serif typography, we created packaging and digital touchpoints that feel both timeless and contemporary.',
-                ar: 'طورنا استراتيجية تعتمد على البساطة مع ألوان ترابية غنية. ومن خلال المزج بين الخط العربي الكلاسيكي والخطوط الحديثة، صممنا تغليفاً ونقاط تواصل رقمية تبدو خالدة ومعاصرة في آن واحد.'
-            },
-            cover: 'images/work/qahwa/cover.svg',
-            gallery: ['images/work/qahwa/g1.svg', 'images/work/qahwa/g2.svg', 'images/work/qahwa/g3.svg']
-        },
-        {
-            id: 'tech-solutions', category: 'logo', year: '2026',
-            title: { en: 'Tech Solutions Digital Identity', ar: 'هوية تك سوليوشنز الرقمية' },
-            client: { en: 'Tech Solutions Inc.', ar: 'تك سوليوشنز' },
-            services: { en: 'Logo Design, Brand Guidelines', ar: 'تصميم الشعار، دليل الهوية' },
-            challenge: { en: 'A growing technology company needed a mark that signals innovation and trust as it moves into digital transformation work.', ar: 'احتاجت شركة تقنية نامية إلى شعار يعبّر عن الابتكار والثقة مع توسعها في مجال التحول الرقمي.' },
-            solution: { en: 'A modern logo and complete brand guidelines built on a precise geometric system that scales from app icons to large signage.', ar: 'شعار عصري ودليل هوية متكامل مبني على نظام هندسي دقيق يتدرج من أيقونات التطبيقات إلى اللافتات الكبيرة.' },
-            cover: 'images/work/tech-solutions/cover.svg',
-            gallery: ['images/work/tech-solutions/g1.svg', 'images/work/tech-solutions/g2.svg', 'images/work/tech-solutions/g3.svg']
-        },
-        {
-            id: 'organic-beauty', category: 'packaging', year: '2026',
-            title: { en: 'Organic Beauty Packaging', ar: 'تغليف أورجانك بيوتي' },
-            client: { en: 'Natural Beauty Co.', ar: 'ناتشورال بيوتي' },
-            services: { en: 'Packaging Design, Print Production', ar: 'تصميم التغليف، الإنتاج الطباعي' },
-            challenge: { en: 'An organic skincare line wanted packaging that looks premium on the shelf while staying true to its sustainability promise.', ar: 'أرادت علامة عناية طبيعية تغليفاً فاخراً على الرفوف مع الالتزام بوعدها في الاستدامة.' },
-            solution: { en: 'Eco-friendly packaging made from sustainable materials, with a calm palette and tactile finishes that tell the product story.', ar: 'تغليف صديق للبيئة من مواد مستدامة، بألوان هادئة وتشطيبات ملموسة تروي قصة المنتج.' },
-            cover: 'images/work/organic-beauty/cover.svg',
-            gallery: ['images/work/organic-beauty/g1.svg', 'images/work/organic-beauty/g2.svg', 'images/work/organic-beauty/g3.svg']
-        },
-        {
-            id: 'fitness-pro', category: 'motion', year: '2026',
-            title: { en: 'Fitness Pro Promo Video', ar: 'فيديو فيتنس برو الترويجي' },
-            client: { en: 'Fitness Pro Gym', ar: 'فيتنس برو' },
-            services: { en: 'Motion Graphics, Video Production', ar: 'موشن جرافيك، إنتاج الفيديو' },
-            challenge: { en: 'A fitness chain launching new branches needed a high-energy campaign video for social and in-gym screens.', ar: 'احتاجت سلسلة صالات رياضية تفتتح فروعاً جديدة إلى فيديو حملة مليء بالطاقة للسوشيال ميديا والشاشات.' },
-            solution: { en: 'A dynamic promotional video with bold kinetic typography and motion graphics cut for every platform.', ar: 'فيديو ترويجي ديناميكي بخطوط متحركة جريئة وموشن جرافيك مُعدّ لكل منصة.' },
-            cover: 'images/work/fitness-pro/cover.svg',
-            gallery: ['images/work/fitness-pro/g1.svg', 'images/work/fitness-pro/g2.svg', 'images/work/fitness-pro/g3.svg']
-        },
-        {
-            id: 'luxury-hotels', category: 'website', year: '2026',
-            title: { en: 'Luxury Hotels Booking Website', ar: 'موقع حجز لاكشري هوتيلز' },
-            client: { en: 'Luxury Hotels Group', ar: 'مجموعة لاكشري هوتيلز' },
-            services: { en: 'UX/UI Design, Web Development', ar: 'تصميم تجربة المستخدم، تطوير المواقع' },
-            challenge: { en: 'A hotel group needed a booking experience as refined as their properties.', ar: 'احتاجت مجموعة فندقية إلى تجربة حجز راقية بمستوى فنادقها.' },
-            solution: { en: 'A premium booking platform with a sophisticated, effortless user experience on every device.', ar: 'منصة حجز فاخرة بتجربة مستخدم أنيقة وسلسة على جميع الأجهزة.' },
-            cover: 'images/work/luxury-hotels/cover.svg',
-            gallery: ['images/work/luxury-hotels/g1.svg', 'images/work/luxury-hotels/g2.svg', 'images/work/luxury-hotels/g3.svg']
-        },
-        {
-            id: '3d-product', category: '3d', year: '2026',
-            title: { en: '3D Product Modeling', ar: 'نمذجة منتجات ثلاثية الأبعاد' },
-            client: { en: 'Tech Gadgets Ltd.', ar: 'تك جادجتس' },
-            services: { en: '3D Modeling, Rendering', ar: 'النمذجة ثلاثية الأبعاد، الإخراج' },
-            challenge: { en: 'A product launch campaign needed visuals before the physical product was ready.', ar: 'احتاجت حملة إطلاق منتج إلى صور قبل جاهزية المنتج الفعلي.' },
-            solution: { en: 'Photorealistic 3D models and renders used across the launch campaign.', ar: 'نماذج وصور ثلاثية الأبعاد واقعية استُخدمت في حملة الإطلاق بالكامل.' },
-            cover: 'images/work/3d-product/cover.svg',
-            gallery: ['images/work/3d-product/g1.svg', 'images/work/3d-product/g2.svg', 'images/work/3d-product/g3.svg']
-        },
-        {
-            id: 'essentials', category: 'branding', year: '2026',
-            title: { en: 'Essentials Brand Strategy', ar: 'استراتيجية علامة إسنشالز' },
-            client: { en: 'Essentials Retail', ar: 'إسنشالز للتجزئة' },
-            services: { en: 'Brand Strategy, Visual Identity', ar: 'استراتيجية العلامة، الهوية البصرية' },
-            challenge: { en: 'A retail chain preparing to expand needed a clear, consistent brand across every store.', ar: 'احتاجت سلسلة متاجر تستعد للتوسع إلى علامة واضحة ومتسقة في جميع فروعها.' },
-            solution: { en: 'A comprehensive brand strategy and visual identity system built for roll-out.', ar: 'استراتيجية علامة شاملة ونظام هوية بصرية جاهز للتطبيق في كل الفروع.' },
-            cover: 'images/work/essentials/cover.svg',
-            gallery: ['images/work/essentials/g1.svg', 'images/work/essentials/g2.svg', 'images/work/essentials/g3.svg']
-        },
-        {
-            id: 'startup-hub', category: 'logo', year: '2026',
-            title: { en: 'Start-Up Hub Logo', ar: 'شعار ستارت أب هب' },
-            client: { en: 'Start-Up Hub', ar: 'ستارت أب هب' },
-            services: { en: 'Logo Design, Identity', ar: 'تصميم الشعار، الهوية' },
-            challenge: { en: 'A co-working space and incubator wanted a mark as energetic as its founders.', ar: 'أرادت مساحة عمل مشتركة وحاضنة أعمال شعاراً مليئاً بالحيوية مثل روادها.' },
-            solution: { en: 'A dynamic, modular logo that adapts across programs and events.', ar: 'شعار ديناميكي مرن يتكيف مع البرامج والفعاليات المختلفة.' },
-            cover: 'images/work/startup-hub/cover.svg',
-            gallery: ['images/work/startup-hub/g1.svg', 'images/work/startup-hub/g2.svg', 'images/work/startup-hub/g3.svg']
-        },
-        {
-            id: 'premium-fragrance', category: 'packaging', year: '2026',
-            title: { en: 'Premium Fragrance Packaging', ar: 'تغليف عطور فاخرة' },
-            client: { en: 'Luxury Scents', ar: 'لاكشري سنتس' },
-            services: { en: 'Packaging Design', ar: 'تصميم التغليف' },
-            challenge: { en: 'A new fragrance line needed packaging worthy of a luxury gift.', ar: 'احتاج خط عطور جديد إلى تغليف يليق بهدية فاخرة.' },
-            solution: { en: 'Elegant packaging with gold foil details and a refined unboxing experience.', ar: 'تغليف أنيق بتفاصيل من رقائق الذهب وتجربة فتح علبة راقية.' },
-            cover: 'images/work/premium-fragrance/cover.svg',
-            gallery: ['images/work/premium-fragrance/g1.svg', 'images/work/premium-fragrance/g2.svg', 'images/work/premium-fragrance/g3.svg']
+            id: 'apex-construction', category: 'branding', year: '2026',
+            title: 'Apex Construction',
+            client: 'Apex Construction',
+            services: 'Logo design, Visual identity, Stationery, Brand guidelines',
+            challenge: 'Logo, visual identity and stationery system for Apex Construction, with a full brand guidelines document.',
+            solution: '',
+            cover: 'images/work/apex-construction/cover.jpg',
+            gallery: ['g1', 'g2', 'g3', 'g4', 'g5', 'g6'].map((g) => 'images/work/apex-construction/' + g + '.jpg')
         }
     ];
 
@@ -168,12 +82,22 @@
 
     function renderGrid() {
         const grid = document.getElementById('projectGrid');
-        if (!grid) return;
+        if (!grid || !dbLoaded) return; // wait for the published list, so projects don't swap after they appear
         const limit = parseInt(grid.getAttribute('data-limit'), 10) || Infinity;
         const list = projects.filter((p) => currentFilter === 'all' || p.category === currentFilter).slice(0, limit);
         grid.innerHTML = list.length
             ? list.map(grid.getAttribute('data-style') === 'stack' ? stackHTML : cardHTML).join('')
             : '<p class="grid-empty">' + esc(window.AmbrandI18n ? window.AmbrandI18n.t('work.empty') : 'No projects yet.') + '</p>';
+    }
+
+    // Hide filters that have no published project, and the whole row when only one category is left.
+    function syncFilters() {
+        const used = new Set(projects.map((p) => p.category));
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+            const f = b.getAttribute('data-filter');
+            b.hidden = f !== 'all' && !used.has(f);
+        });
+        document.querySelectorAll('.filters').forEach((el) => { el.hidden = used.size < 2; });
     }
 
     function bindFilters() {
@@ -288,10 +212,10 @@
         if (nextLink) nextLink.href = 'work-details.html?id=' + encodeURIComponent(next.id);
     }
 
-    function render() { renderGrid(); renderDetails(); }
+    function render() { if (dbLoaded) syncFilters(); renderGrid(); renderDetails(); }
 
     async function loadFromSupabase() {
-        if (typeof supabaseClient === 'undefined' || !supabaseClient) { dbLoaded = true; renderDetails(); return; }
+        if (typeof supabaseClient === 'undefined' || !supabaseClient) { dbLoaded = true; render(); return; }
         try {
             // RLS returns only published projects to visitors.
             const { data, error } = await supabaseClient
@@ -301,7 +225,7 @@
                 .order('sort_order', { ascending: true })
                 .order('created_at', { ascending: false });
             dbLoaded = true;
-            if (error || !data || !data.length) { renderDetails(); return; }
+            if (error || !data || !data.length) { render(); return; }
             const both = (en, ar) => (ar ? { en: en || ar, ar: ar } : (en || ''));
             const list = data.map((p) => ({
                 id: p.id,
@@ -325,7 +249,7 @@
         } catch (err) {
             console.warn('Could not load projects from Supabase; showing built-in portfolio.', err);
         } finally {
-            if (!dbLoaded) { dbLoaded = true; renderDetails(); }
+            if (!dbLoaded) { dbLoaded = true; render(); }
         }
     }
 

@@ -104,6 +104,44 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
+    /* ---------------- Logo colour ----------------
+       The logo has no tile behind it, so it follows the brand pairs:
+       red on light surfaces, light grey on red or black ones. */
+    const logoImg = document.querySelector('.ag-tile--brand img');
+    if (logoImg) {
+        const redSrc = logoImg.getAttribute('src');
+        const lightSrc = redSrc.replace('-red.svg', '-light.svg');
+        new Image().src = lightSrc; // ready before the first swap
+        const onDark = () => {
+            const r = logoImg.getBoundingClientRect();
+            const stack = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            for (const el of stack) {
+                if (header.contains(el)) continue;
+                if (el.closest('.hero-dark, .hero-red')) return true;
+                const c = (getComputedStyle(el).backgroundColor.match(/[\d.]+/g) || []).map(Number);
+                if (c.length < 3 || (c.length > 3 && c[3] < 0.5)) continue;
+                return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255 < 0.5;
+            }
+            return false;
+        };
+        let queued = false;
+        const update = () => {
+            queued = false;
+            const want = onDark() ? lightSrc : redSrc;
+            if (logoImg.getAttribute('src') !== want) logoImg.setAttribute('src', want);
+        };
+        const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+        window.AmbrandLogo = queue;
+        window.addEventListener('scroll', queue, { passive: true });
+        window.addEventListener('resize', queue);
+        window.addEventListener('load', queue);
+        document.addEventListener('ambrand:langchange', queue);
+        document.addEventListener('transitionend', (e) => {
+            if (e.target === header || (e.target.closest && e.target.closest('.ag-menu, .ag-tile--brand, #main'))) queue();
+        });
+        queue();
+    }
+
     /* ---------------- Mobile menu ---------------- */
     const toggle = document.getElementById('menuToggle');
     const mobileMenu = document.getElementById('mobileMenu');

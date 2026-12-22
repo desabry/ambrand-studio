@@ -478,8 +478,8 @@ a.contact-item:hover { border-color: var(--red); background: var(--surface-2); }
 .form-note { font-size: 13px; color: var(--faint); }
 .form-status { display: none; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-size: 15px; }
 .form-status.is-visible { display: flex; }
-.form-status.is-success { background: rgba(34,197,94,0.12); color: #7BE3A1; border: 1px solid rgba(34,197,94,0.3); }
-.form-status.is-error { background: var(--red-soft); color: #ED8A85; border: 1px solid rgba(218, 31, 38,.4); }
+.form-status.is-success { background: rgba(34,197,94,0.12); color: #166534; border: 1px solid rgba(22,101,52,0.4); }
+.form-status.is-error { background: var(--red-soft); color: #A31D21; border: 1px solid rgba(218, 31, 38,.4); }
 .hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; opacity: 0; }
 
 /* ---------- Page header (inner pages) ---------- */
@@ -719,6 +719,11 @@ a.contact-item:hover { border-color: var(--red); background: var(--surface-2); }
 .ag-tile--brand:hover { background: #FFFFFF; }
 /* Logo always sits bare: no tile behind it on any page */
 .ag-tile--brand, .ag-tile--brand:hover { background: transparent; box-shadow: none; padding-inline-start: 0; }
+/* On phones the open menu covers most of the header: slide the logo fully onto the panel */
+@media (max-width: 590px) {
+    .ag-tile--brand { transition: translate .62s var(--pm-ease); }
+    .menu-open .ag-tile--brand { translate: calc(var(--pm-dir) * -1 * max(0px, 100vw - var(--pm-w))) 0; }
+}
 .ag-tile [data-lang-label="ar"] { font-family: 'Tajawal', sans-serif; font-size: 16px; font-weight: 700; text-transform: none; }
 .ag-menu-close { display: none; }
 .menu-open .ag-menu-open { display: none; }
@@ -982,6 +987,8 @@ main#main, .site-footer { transition: translate .62s var(--pm-ease); }
 .reveal { transition: none !important; }
 
 /* ---------- Client reviews: spread of cards (dashboard > Reviews) ---------- */
+.filters[hidden], .filter-btn[hidden] { display: none; }
+.ag-stack:empty { min-height: 100vh; } /* room for projects while the list loads */
 [data-social][hidden], nav[aria-label="Social"][hidden] { display: none !important; }
 .ag-spread {
   display: flex; align-items: flex-start; gap: 0;
@@ -1324,7 +1331,7 @@ html.pt-in::after{content:"";position:fixed;inset:0;z-index:2147483000;backgroun
 /* Hero without the link list; optional background (colour, image or video) from the dashboard */
 .ag-hero-grid{grid-template-columns:minmax(0,1fr) minmax(240px,340px)}
 .ag-hero-grid .ag-hero-intro{grid-column:2}
-@media(max-width:900px){.ag-hero-grid .ag-hero-intro{grid-column:1}}
+@media(max-width:900px){.ag-hero-grid{grid-template-columns:minmax(0,1fr)}.ag-hero-grid .ag-hero-intro{grid-column:1;max-width:34em}}
 .ag-hero > div.ag-hero-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .ag-hero-bg video,.ag-hero-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ag-hero-bg::after{content:"";position:absolute;inset:0;background:rgba(1,1,1,.32);opacity:0}

@@ -54,14 +54,7 @@
 
     /* ---------------- Hero background (colour / image / video) ---------------- */
     function heroBgOn() { const m = get('ui.hero.mode'); return m === 'color' || (m === '3d' && url(get('ui.hero.f3d.src'))) || ((m === 'image' || m === 'video') && url(get('ui.hero.' + m))); }
-    function heroLogo() {
-        const img = document.querySelector('.ag-brand img, header img[src*="ambrand-horizontal"]'), sec = document.getElementById('home');
-        if (!img || !sec) return;
-        const red = 'images/brand/cases/ambrand-horizontal-red.svg', light = 'images/brand/cases/ambrand-horizontal-light.svg';
-        const want = sec.classList.contains('hero-red') && sec.getBoundingClientRect().bottom > 70 ? light : red;
-        if (!img.src.endsWith(want)) img.src = want;
-    }
-    window.addEventListener('scroll', () => heroLogo(), { passive: true });
+    const heroLogo = () => { if (window.AmbrandLogo) window.AmbrandLogo(); }; // logo colour: js/site.js
     let f3d = null;
     function applyHeroBg() {
         if (f3d) { f3d.destroy(); f3d = null; }
