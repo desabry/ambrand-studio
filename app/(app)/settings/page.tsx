@@ -210,7 +210,7 @@ export default function SettingsPage() {
   return (
     <Shell title={t("Settings")}>
       <div className="mx-auto grid min-w-0 max-w-[1120px] grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[208px_minmax(0,1fr)] lg:gap-10">
-        <nav aria-label={t("Settings sections")} className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+        <nav aria-label={t("Settings sections")} className="min-w-0 lg:sticky lg:top-40 lg:self-start">
           <ul className="flex gap-1 overflow-x-auto lg:grid">
             {SECTIONS.filter((x) => isOwner || !x.owner).map(({ id, label, icon: Icon }) => (
               <li key={id} className="shrink-0">

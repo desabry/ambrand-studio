@@ -264,7 +264,7 @@ function Editor() {
             </Card>
             <button type="submit" className="sr-only" tabIndex={-1}>{t("Save")}</button>
           </form>
-          <section aria-label={t("Preview")} className={"min-w-0 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto xl:p-1 " + (view === "edit" ? "max-xl:hidden" : "")}>
+          <section aria-label={t("Preview")} className={"min-w-0 xl:sticky xl:top-36 xl:max-h-[calc(100vh-10rem)] xl:overflow-y-auto xl:p-1 " + (view === "edit" ? "max-xl:hidden" : "")}>
             {sheet === undefined ? <div className="aspect-[210/297] w-full animate-pulse rounded-2xl bg-panel" /> : <PdfPreview data={data} letterhead={sheet} />}
           </section>
         </div>

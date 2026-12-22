@@ -131,7 +131,7 @@ export default function MessagesPage() {
         ) : rows.length === 0 ? (
           <Empty icon={<Inbox size={22} />} title={t("No messages yet")} body={t("When someone sends the contact form on your site, it shows up here.")} />
         ) : (
-          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] overflow-hidden rounded-3xl border border-line bg-panel lg:h-[calc(100vh-13rem)] lg:min-h-[460px] lg:grid-cols-[minmax(0,372px)_minmax(0,1fr)]">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] overflow-hidden rounded-3xl border border-line bg-panel lg:h-[calc(100vh-17rem)] lg:min-h-[460px] lg:grid-cols-[minmax(0,372px)_minmax(0,1fr)]">
             <ul className={"min-w-0 divide-y divide-line overflow-y-auto lg:block lg:border-e lg:border-line " + (open ? "hidden" : "block")}>
               {shown.length === 0 && <li className="px-6 py-12 text-center text-[15px] text-muted">{t("Nothing here.")}</li>}
               {shown.map((m) => {

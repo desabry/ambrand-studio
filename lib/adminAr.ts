@@ -809,6 +809,13 @@ export const AR: Record<string, string> = {
   "The end is before the start.": "تاريخ الانتهاء قبل تاريخ البداية.",
   "Every service needs a name.": "كل خدمة تحتاج اسمًا.",
   "Check the quantities and prices.": "راجع الكميات والأسعار.",
+  // Mega menu
+  "Clients and work": "العملاء والشغل", "Money and data": "الفلوس والبيانات", "Work on the site": "الشغل على الموقع", Content: "المحتوى", "The studio": "الاستوديو", "Look and visits": "الشكل والزيارات",
+  "People asking about work": "ناس بتسأل عن شغل", "On the company letterhead": "على ورق الشركة الرسمي", "For clients and staff": "للعملاء والموظفين", "Details and history": "البيانات وسجل التعامل",
+  "Stages, tasks and delivery dates": "المراحل والمهام ومواعيد التسليم", "What came in and went out": "الداخل والخارج", "Offline work and Google Sheet": "الشغل من غير نت وجوجل شيت",
+  "Project pages on the site": "صفحات المشاريع على الموقع", "New logos and redesigns": "شعارات جديدة وإعادة تصميم", "Uploaded images and videos": "الصور والفيديوهات المرفوعة",
+  "Start something new": "ابدأ حاجة جديدة", "Latest project": "آخر مشروع", "Add a project to the site": "أضف مشروع للموقع", "Edit the project page": "تعديل صفحة المشروع", "Start with a cover image": "ابدأ بصورة الغلاف",
+  "See the site as visitors do": "شوف الموقع زي الزوار",
 };
 
 type Vars = Record<string, string | number>;

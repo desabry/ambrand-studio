@@ -40,14 +40,14 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
-export function LangToggle({ className = "" }: { className?: string }) {
+export function LangToggle({ className = "", onRail = false }: { className?: string; onRail?: boolean }) {
   const { lang, setLang } = useI18n();
   const next = lang === "ar" ? "en" : "ar";
   return (
     <button
       type="button" lang={next} onClick={() => setLang(next)}
       aria-label={next === "ar" ? "التبديل إلى العربية" : "Switch to English"}
-      className={"grid h-10 min-w-10 place-items-center rounded-xl px-2 text-[14px] font-semibold text-muted transition-colors hover:bg-panel-2 hover:text-ink " + className}
+      className={"grid h-10 min-w-10 place-items-center rounded-xl px-2 text-[14px] font-semibold transition-colors " + (onRail ? "text-rail-muted hover:bg-rail-hover hover:text-rail-ink " : "text-muted hover:bg-panel-2 hover:text-ink ") + className}
     >
       {next === "ar" ? "ع" : "EN"}
     </button>

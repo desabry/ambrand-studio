@@ -36,7 +36,7 @@ export function Field({ label, hint, error, children, className = "", dir }: { l
 
 export function Card({ id, title, description, actions, children, className = "" }: { id?: string; title?: string; description?: string; actions?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section id={id} className={"min-w-0 scroll-mt-24 rounded-3xl border border-line bg-panel p-5 sm:p-6 " + className}>
+    <section id={id} className={"min-w-0 scroll-mt-24 lg:scroll-mt-40 rounded-3xl border border-line bg-panel p-5 sm:p-6 " + className}>
       {(title || actions) && (
         <div className="mb-5 flex items-start justify-between gap-3">
           <div>
