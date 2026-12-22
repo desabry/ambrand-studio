@@ -52,8 +52,15 @@ function longDate(iso: string, lang: DocLang) {
   }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
+/** Type sizes in points. Arabic runs half a point larger: Tajawal looks smaller than Stara at the same size. */
+const SIZES = {
+  en: { title: 28, total: 14, strong: 8.5, body: 8, meta: 7.5, small: 7, page: 6.5 },
+  ar: { title: 30, total: 14, strong: 9, body: 8.5, meta: 8, small: 7.5, page: 7 },
+} as const;
+
 function makeStyles(lang: DocLang) {
   const rtl = lang === "ar";
+  const size = SIZES[lang];
   const row = rtl ? ("row-reverse" as const) : ("row" as const);
   const start = rtl ? ("right" as const) : ("left" as const);
   const end = rtl ? ("left" as const) : ("right" as const);
@@ -65,17 +72,21 @@ function makeStyles(lang: DocLang) {
       paddingTop: LETTERHEAD.top, paddingBottom: LETTERHEAD.bottom,
       paddingLeft: LETTERHEAD.left, paddingRight: LETTERHEAD.right,
       fontFamily: rtl ? ["Tajawal", "Stara"] : ["Stara", "Tajawal"],
-      fontWeight: 500, fontSize: rtl ? 10 : 9, lineHeight: rtl ? 1.5 : 1.45, color: INK,
+      fontWeight: 500, fontSize: size.body, lineHeight: rtl ? 1.5 : 1.45, color: INK,
     },
     start: { textAlign: start, direction: rtl ? "rtl" : "ltr" },
     end: { textAlign: end, direction: rtl ? "rtl" : "ltr" },
     // Phone numbers and emails read left to right even in an Arabic document.
     ltrAtStart: { textAlign: start, direction: "ltr" },
-    title: { fontSize: rtl ? 30 : 28, fontWeight: 700, lineHeight: 1.2, color: RED },
+    title: { fontSize: size.title, fontWeight: 700, lineHeight: 1.2, color: RED },
     bold: { fontWeight: 700 },
     muted: { color: GRAY },
-    lead: { fontSize: rtl ? 12 : 11, fontWeight: 700 },
-    heading: { fontSize: rtl ? 12 : 11, fontWeight: 700, marginBottom: 6 },
+    label: { color: GRAY, fontSize: size.meta },
+    metaValue: { fontWeight: 700, fontSize: size.meta },
+    note: { color: GRAY, fontSize: size.small },
+    columnHead: { fontWeight: 700, fontSize: size.small },
+    lead: { fontSize: size.strong, fontWeight: 700 },
+    heading: { fontSize: size.strong, fontWeight: 700, marginBottom: 6 },
     head: { flexDirection: row, justifyContent: "space-between", marginBottom: 16 },
     meta: { width: 210 },
     metaRow: { flexDirection: row, justifyContent: "space-between", paddingVertical: 1.5 },
@@ -93,7 +104,7 @@ function makeStyles(lang: DocLang) {
     totalRow: { flexDirection: row, justifyContent: "space-between", paddingVertical: 3 },
     sumLabel: { flexDirection: row, gap: 4 },
     grand: { flexDirection: row, justifyContent: "space-between", alignItems: "center", borderTopWidth: 1, borderTopColor: INK, marginTop: 5, paddingTop: 8 },
-    grandValue: { fontSize: 16, fontWeight: 700, color: RED, lineHeight: 1.2 },
+    grandValue: { fontSize: size.total, fontWeight: 700, color: RED, lineHeight: 1.2 },
     section: { marginTop: 20 },
     detail: { flexDirection: row, borderBottomWidth: 0.5, borderBottomColor: LINE, ...pad(5) },
     detailLabel: { width: 96, color: GRAY },
@@ -105,7 +116,7 @@ function makeStyles(lang: DocLang) {
     signBox: { flex: 1, borderTopWidth: 0.75, borderTopColor: INK, paddingTop: 5 },
     pageLine: {
       position: "absolute", top: LETTERHEAD.pageLineTop, left: LETTERHEAD.left, right: LETTERHEAD.right,
-      flexDirection: row, justifyContent: "space-between", fontSize: rtl ? 8.5 : 7.5, color: GRAY,
+      flexDirection: row, justifyContent: "space-between", fontSize: size.page, color: GRAY,
     },
   });
 }
@@ -162,8 +173,8 @@ export function CommercialDocument({ data }: { data: DocData }) {
           <View style={s.meta}>
             {meta.map(([label, value]) => (
               <View key={label} style={s.metaRow}>
-                <Text style={[s.start, s.muted]}>{label}</Text>
-                <Text style={[s.end, s.bold]}>{value}</Text>
+                <Text style={[s.start, s.label]}>{label}</Text>
+                <Text style={[s.end, s.metaValue]}>{value}</Text>
               </View>
             ))}
           </View>
@@ -171,14 +182,14 @@ export function CommercialDocument({ data }: { data: DocData }) {
 
         <View style={s.parties}>
           <View style={s.party}>
-            <Text style={[s.start, s.muted]}>{invoice ? t.billTo : t.preparedFor}</Text>
+            <Text style={[s.start, s.label]}>{invoice ? t.billTo : t.preparedFor}</Text>
             <Text style={[s.start, s.lead]}>{data.client.name}</Text>
             {[data.client.contact, data.client.address].filter(Boolean).map((line) => <Text key={line} style={s.start}>{line}</Text>)}
             {[data.client.phone, data.client.email].filter(Boolean).map((line) => <Text key={line} style={s.ltrAtStart}>{line}</Text>)}
           </View>
           {data.project ? (
             <View style={s.party}>
-              <Text style={[s.start, s.muted]}>{t.project}</Text>
+              <Text style={[s.start, s.label]}>{t.project}</Text>
               <Text style={[s.start, s.lead]}>{data.project}</Text>
             </View>
           ) : null}
@@ -187,16 +198,16 @@ export function CommercialDocument({ data }: { data: DocData }) {
         <View>
           {/* fixed: the column titles repeat on every page the table reaches */}
           <View style={s.tableHead} fixed>
-            <Text style={[s.start, s.cItem, s.flat, s.bold]}>{t.item}</Text>
-            <Text style={[s.end, s.cQty, s.flat, s.bold]}>{t.qty}</Text>
-            <Text style={[s.end, s.cPrice, s.flat, s.bold]}>{t.price}</Text>
-            <Text style={[s.end, s.cAmount, s.flat, s.bold]}>{t.amount}</Text>
+            <Text style={[s.start, s.cItem, s.flat, s.columnHead]}>{t.item}</Text>
+            <Text style={[s.end, s.cQty, s.flat, s.columnHead]}>{t.qty}</Text>
+            <Text style={[s.end, s.cPrice, s.flat, s.columnHead]}>{t.price}</Text>
+            <Text style={[s.end, s.cAmount, s.flat, s.columnHead]}>{t.amount}</Text>
           </View>
           {data.items.map((item, i) => (
             <View key={i} style={s.tableRow} wrap={false}>
               <View style={s.cItem}>
-                <Text style={[s.start, s.bold]}>{item.title}</Text>
-                {item.description ? <Text style={[s.start, s.muted]}>{item.description}</Text> : null}
+                <Text style={[s.start, s.lead]}>{item.title}</Text>
+                {item.description ? <Text style={[s.start, s.note]}>{item.description}</Text> : null}
               </View>
               <Text style={[s.end, s.cQty]}>{String(item.quantity)}</Text>
               <Text style={[s.end, s.cPrice]}>{money(item.unitPrice)}</Text>
