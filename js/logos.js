@@ -119,6 +119,9 @@
         const it = news[popIdx]; if (!it) return;
         const fig = pop.querySelector('.lg-pop-fig'), img = fig.querySelector('img');
         fig.style.setProperty('--lg-bg', (looks[it.image_url] || {}).bg || okBg(it.bg) || '#FFFFFF');
+        // artwork with its own background or a photo fills the frame edge to edge
+        const look = looks[it.image_url] || {};
+        fig.classList.toggle('is-full', !!(look.bg || look.photo));
         img.src = okUrl(it.image_url);
         fig.querySelector('figcaption').innerHTML = '<b>' + esc(pick(it.title, it.title_ar)) + '</b>' + (pick(it.category, it.category_ar) ? ' <i>' + esc(pick(it.category, it.category_ar)) + '</i>' : '');
         pop.setAttribute('aria-label', pick(it.title, it.title_ar));
