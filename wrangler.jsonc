@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // Static files only: no Worker script and no OpenNext.
+  "name": "ambrand-studio",
+  "compatibility_date": "2026-12-17",
+  "build": { "command": "node scripts/build-cloudflare.js" },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
