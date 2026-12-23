@@ -38,7 +38,7 @@
             if (done) return; done = true;
             try { sessionStorage.setItem('ambrand-loaded', '1'); } catch (e) { /* ignore */ }
             ld.classList.add('ld-out');
-            setTimeout(() => { root.classList.remove('ld-on'); ld.remove(); }, 800);
+            setTimeout(() => { root.classList.remove('ld-on'); ld.remove(); if (window.AmbrandLogo) window.AmbrandLogo(); }, 800);
         }
         const t0 = performance.now(), ms = secs * 1000;
         (function tick(now) {

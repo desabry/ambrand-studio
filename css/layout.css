@@ -1,0 +1,108 @@
+/* Page layout and type sizes (Stara). Applies to pages whose body has class "ly".
+   Colours, images and texts come from the site itself (site.css, js/i18n.js, dashboard). */
+.ly { --margin: clamp(24px, 4.45vw, 64px); font-size: 18px; font-weight: 500; line-height: 1.55; }
+/* Stara has no Arabic letters: Latin text uses Stara, Arabic falls through to Tajawal */
+[dir="rtl"] .ly { --font-display: 'Stara', 'Tajawal', system-ui, sans-serif; --font-body: 'Stara', 'Tajawal', system-ui, sans-serif; font-family: var(--font-body); line-height: 1.75; }
+.ly-wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: var(--margin); position: relative; }
+.ly-section { padding-block: clamp(72px, 9vw, 128px); }
+
+/* ---------- Type ---------- */
+.ly .ly-xl, .ly .ly-l { font-family: var(--font-display); font-weight: 700; line-height: .92; letter-spacing: -.04em; text-wrap: balance; margin-inline-start: -.04em; }
+.ly .ly-xl { font-size: clamp(56px, 9.17vw, 132px); }
+.ly .ly-l { font-size: clamp(46px, 6.67vw, 96px); }
+.ly main h3 { font-family: var(--font-display); font-size: clamp(24px, 2.23vw, 32px); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+.ly-lead { font-size: clamp(22px, 1.95vw, 28px); font-weight: 500; line-height: 1.32; letter-spacing: -.015em; }
+[dir="rtl"] .ly .ly-xl, [dir="rtl"] .ly .ly-l, [dir="rtl"] .ly main h3, [dir="rtl"] .ly-lead { letter-spacing: 0; }
+[dir="rtl"] .ly .ly-xl { font-size: clamp(44px, 7.23vw, 104px); line-height: 1.2; }
+[dir="rtl"] .ly .ly-l { font-size: clamp(38px, 5.56vw, 80px); line-height: 1.2; }
+[dir="rtl"] .ly main h3 { font-size: clamp(22px, 1.95vw, 28px); line-height: 1.4; }
+[dir="rtl"] .ly-lead { font-size: clamp(20px, 1.67vw, 24px); line-height: 1.5; }
+
+.ly-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 58px; padding: 14px 34px; border-radius: var(--radius-pill); background: var(--red); color: #fff; font-size: 16px; font-weight: 700; line-height: 1.3; }
+.ly-btn:hover { background: var(--ink); }
+.ly-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* ---------- Header ---------- */
+.ly .ag-header { align-items: center; padding: 20px max(var(--margin), calc((100vw - 1440px) / 2 + 64px)); }
+/* Once scrolled the header is the original one: logo and buttons, no bar */
+.ly .ag-header.is-scrolled .ly-nav { visibility: hidden; }
+.ly .ag-tile--brand { padding: 0; }
+.ly .ag-tile--brand img { height: 32px; }
+.ly .ag-tile--text { font-size: 16px; font-weight: 500; text-transform: none; }
+.ly-nav { display: flex; gap: 34px; margin-inline: clamp(32px, 5vw, 72px) auto; font-size: 16px; font-weight: 500; }
+.ly-nav a:hover, .ly-contact-info a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.ly.menu-open .ly-nav { visibility: hidden; }
+
+/* ---------- Hero: text on one side, dashboard media on the other ---------- */
+.ly-hero { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: max(100svh, clamp(700px, 59.7vw, 860px)); }
+.ly-hero > .ag-wordmark { margin-top: auto; }
+.ly-hero-text { padding-top: clamp(116px, 9.4vw, 136px); padding-bottom: 32px; }
+.ly-hero-text > * { max-width: calc(50% - 40px); }
+.ly-hero-text h1 { max-width: 50%; }
+.ly-hero-text .ly-lead { margin-top: 32px; }
+.ly-hero-text .ly-btn { margin-top: 32px; }
+.ly-hero .ly-hero-art { position: absolute; inset-block: 0; inset-inline: 50% 0; padding: 0; min-height: 0; }
+.ly-hero .ly-hero-art.hero-media .ag-hero-bg::after { opacity: 0; }
+.ly-hero-art .ag-hero-bg img, .ly-hero-art .ag-hero-bg video { object-position: 40% 50%; }
+
+/* ---------- Work: the stacked panels and their motion stay in site.css, only sizes here ---------- */
+.ly-works-head { padding-top: clamp(72px, 9vw, 128px); padding-bottom: clamp(8px, 2vw, 40px); }
+.ly .ag-work { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.ly main .ag-work-title { font-size: clamp(36px, 3.9vw, 56px); line-height: .95; }
+[dir="rtl"] .ly main .ag-work-title { font-size: clamp(32px, 3.4vw, 48px); line-height: 1.35; }
+.ly .ag-work-link, .ly .ag-work-meta { font-size: 16px; }
+
+/* ---------- Services and about: title on one side, content on the other ---------- */
+.ly-panel { margin-inline: 24px; margin-top: 24px; border-radius: var(--radius-lg); background: var(--band); color: #fff; }
+.ly-panel .ly-wrap { padding-inline: calc(var(--margin) - 24px); max-width: 1392px; }
+.ly-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 24px; align-items: start; }
+.ly-rows li { border-top: 1.5px solid #fff; }
+.ly-rows a { display: block; padding: 24px 0 26px; }
+.ly-rows a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.ly-rows a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.ly-rows p { margin-top: 8px; max-width: 34em; }
+.ly-sticky { position: sticky; top: 120px; }
+.ly-about-text p + p { margin-top: 28px; color: var(--muted); max-width: 34em; }
+
+/* ---------- Process ---------- */
+.ly-process { padding-top: 0; }
+.ly-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 48px 24px; margin-top: 64px; }
+.ly-steps li { border-top: 1.5px solid var(--text); padding-top: 22px; }
+.ly-steps p { margin-top: 14px; }
+
+/* ---------- Contact ---------- */
+.ly-contact { background: var(--bg-2); margin-bottom: 24px; }
+.ly-contact-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px 24px; margin-top: 72px; align-items: start; }
+.ly-contact-info a { overflow-wrap: anywhere; }
+.ly-contact-info .ly-lead + .ly-lead { margin-top: 10px; }
+.ly-contact-info a[dir="ltr"] { display: inline-block; }
+.ly-note { margin-top: 32px; max-width: 19em; color: var(--muted); }
+.ly .form.ag-form { padding: clamp(24px, 3.4vw, 48px); }
+.ly .ag-form label, .ly .ag-form .form-note, .ly .ag-form .ag-btn { font-size: 16px; }
+.ly .ag-form input, .ly .ag-form textarea { font-size: 18px; }
+.ly .ag-form .ag-btn { height: 58px; padding-inline: 34px; }
+
+/* ---------- Tablet and phone ---------- */
+@media (max-width: 1100px) { .ly-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+    .ly-nav { display: none; }
+    .ly .ag-header { padding-block: 16px; justify-content: space-between; }
+    .ly .ag-tile--brand img { height: 26px; }
+    .ly-hero { display: block; min-height: 0; }
+    .ly-hero > .ag-wordmark { margin-top: -.55em; z-index: 1; }
+    .ly-hero-text { padding-top: 116px; padding-bottom: 0; }
+    .ly-hero-text > *, .ly-hero-text h1 { max-width: 34em; }
+    .ly-hero-text .ly-lead { margin-top: 24px; }
+    .ly-hero-text .ly-btn { margin-top: 28px; }
+    .ly-hero .ly-hero-art { position: relative; inset: auto; height: clamp(360px, 80vw, 560px); margin-top: 40px; }
+    .ly .ag-work { grid-template-columns: minmax(0, 1fr); }
+    .ly-sticky { position: static; }
+    .ly-panel { margin-inline: 12px; border-radius: var(--radius); }
+    .ly-panel .ly-wrap { padding-inline: calc(var(--margin) - 12px); }
+    .ly-split, .ly-contact-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+    .ly-steps, .ly-contact-grid { margin-top: 40px; }
+}
+@media (max-width: 600px) {
+    .ly-hero-text .ly-btn { width: 100%; }
+    .ly-steps { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
