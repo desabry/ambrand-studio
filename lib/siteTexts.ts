@@ -79,297 +79,24 @@ export const SITE_TEXTS: SiteText[] = [
   "html": false
  },
  {
-  "key": "fx.nav.studio",
-  "group": "Home",
-  "en": "Studio",
-  "ar": "الاستوديو",
-  "html": false
- },
- {
-  "key": "ag.explore",
-  "group": "Header and footer (every page)",
-  "en": "Explore",
-  "ar": "استكشف",
-  "html": false
- },
- {
-  "key": "nav.reviews",
-  "group": "Header and footer (every page)",
-  "en": "Reviews",
-  "ar": "آراء العملاء",
-  "html": false
- },
- {
-  "key": "nav.faq",
-  "group": "Header and footer (every page)",
-  "en": "FAQ",
-  "ar": "الأسئلة الشائعة",
-  "html": false
- },
- {
-  "key": "fx.hero.title",
-  "group": "Home",
-  "en": "Brands worth exploring.",
-  "ar": "علامات تستحق الاستكشاف",
-  "html": false
- },
- {
-  "key": "fx.hero.lead",
-  "group": "Home",
-  "en": "We turn ideas into brands people remember.",
-  "ar": "نحوّل الأفكار إلى علامات لا تُنسى.",
-  "html": false
- },
- {
-  "key": "fx.work.title",
-  "group": "Home",
-  "en": "Selected work",
-  "ar": "أعمال مختارة",
-  "html": false
- },
- {
-  "key": "fx.work.all",
-  "group": "Home",
-  "en": "See all projects",
-  "ar": "شاهد كل المشاريع",
-  "html": false
- },
- {
-  "key": "fx.svc.title",
-  "group": "Home",
-  "en": "What we make",
-  "ar": "ماذا نصنع",
-  "html": false
- },
- {
-  "key": "fx.s1",
-  "group": "Home",
-  "en": "Brand strategy",
-  "ar": "استراتيجية العلامة",
-  "html": false
- },
- {
-  "key": "fx.s1.alt",
-  "group": "Home",
-  "en": "استراتيجية العلامة",
-  "ar": "Brand strategy",
-  "html": false
- },
- {
-  "key": "fx.s2",
-  "group": "Home",
-  "en": "Visual identity",
-  "ar": "الهوية البصرية",
-  "html": false
- },
- {
-  "key": "fx.s2.alt",
-  "group": "Home",
-  "en": "الهوية البصرية",
-  "ar": "Visual identity",
-  "html": false
- },
- {
-  "key": "fx.s3",
-  "group": "Home",
-  "en": "Creative direction",
-  "ar": "التوجيه الإبداعي",
-  "html": false
- },
- {
-  "key": "fx.s3.alt",
-  "group": "Home",
-  "en": "التوجيه الإبداعي",
-  "ar": "Creative direction",
-  "html": false
- },
- {
-  "key": "fx.s4",
-  "group": "Home",
-  "en": "Packaging",
-  "ar": "التغليف",
-  "html": false
- },
- {
-  "key": "fx.s4.alt",
-  "group": "Home",
-  "en": "التغليف",
-  "ar": "Packaging",
-  "html": false
- },
- {
-  "key": "fx.s5",
-  "group": "Home",
-  "en": "Digital experiences",
-  "ar": "التجارب الرقمية",
-  "html": false
- },
- {
-  "key": "fx.s5.alt",
-  "group": "Home",
-  "en": "التجارب الرقمية",
-  "ar": "Digital experiences",
-  "html": false
- },
- {
-  "key": "fx.s6",
-  "group": "Home",
-  "en": "Motion and 3D",
-  "ar": "الموشن والتصميم ثلاثي الأبعاد",
-  "html": false
- },
- {
-  "key": "fx.s6.alt",
-  "group": "Home",
-  "en": "الموشن والتصميم ثلاثي الأبعاد",
-  "ar": "Motion and 3D",
-  "html": false
- },
- {
-  "key": "fx.s7",
-  "group": "Home",
-  "en": "Marketing",
-  "ar": "التسويق",
-  "html": false
- },
- {
-  "key": "fx.s7.alt",
-  "group": "Home",
-  "en": "التسويق",
-  "ar": "Marketing",
-  "html": false
- },
- {
-  "key": "fx.proc.title",
-  "group": "Home",
-  "en": "Four stops, one route",
-  "ar": "أربع محطات وطريق واحد",
-  "html": false
- },
- {
-  "key": "fx.p1",
-  "group": "Home",
-  "en": "Discovery",
-  "ar": "الاكتشاف",
-  "html": false
- },
- {
-  "key": "fx.p1.d",
-  "group": "Home",
-  "en": "We listen, study the market and audit what exists.",
-  "ar": "نستمع، وندرس السوق، ونراجع ما هو موجود.",
-  "html": false
- },
- {
-  "key": "fx.p2",
-  "group": "Home",
-  "en": "Strategy",
-  "ar": "الاستراتيجية",
-  "html": false
- },
- {
-  "key": "fx.p2.d",
-  "group": "Home",
-  "en": "We choose what to say and what to leave out.",
-  "ar": "نختار ما نقوله وما نتركه.",
-  "html": false
- },
- {
-  "key": "fx.p3",
-  "group": "Home",
-  "en": "Creation",
-  "ar": "الإبداع",
-  "html": false
- },
- {
-  "key": "fx.p3.d",
-  "group": "Home",
-  "en": "We design and test on real things.",
-  "ar": "نصمم ونجرّب على تطبيقات حقيقية.",
-  "html": false
- },
- {
-  "key": "fx.p4",
-  "group": "Home",
-  "en": "Development",
-  "ar": "التطوير",
-  "html": false
- },
- {
-  "key": "fx.p4.d",
-  "group": "Home",
-  "en": "We produce, write the guide and help you launch.",
-  "ar": "نجهّز الملفات، ونكتب الدليل، ونساعدك في الإطلاق.",
-  "html": false
- },
- {
-  "key": "fx.ct.title",
-  "group": "Home",
-  "en": "Tell us where you want to go.",
-  "ar": "إلى أين تريد أن تصل؟",
-  "html": false
- },
- {
-  "key": "ab.profile",
-  "group": "About",
-  "en": "Read our company profile",
-  "ar": "اقرأ بروفايل الشركة",
-  "html": false
- },
- {
-  "key": "team.eyebrow",
-  "group": "About",
-  "en": "Mission crew",
-  "ar": "طاقم المهمة",
-  "html": false
- },
- {
-  "key": "team.title",
-  "group": "About",
-  "en": "The crew behind the mission",
-  "ar": "الطاقم وراء المهمة",
-  "html": false
- },
- {
-  "key": "team.lead",
-  "group": "About",
-  "en": "Drag, swipe or use the arrows to meet the people who build Ambrand.",
-  "ar": "اسحب أو مرّر أو استخدم الأسهم لتتعرّف على من يصنعون أمبراند.",
-  "html": false
- },
- {
-  "key": "team.empty",
-  "group": "About",
-  "en": "Our team is being introduced soon.",
-  "ar": "سنعرّفكم بالفريق قريباً.",
-  "html": false
- },
- {
-  "key": "team.prev",
-  "group": "About",
-  "en": "Prev",
-  "ar": "السابق",
-  "html": false
- },
- {
-  "key": "team.next",
-  "group": "About",
-  "en": "Next",
-  "ar": "التالي",
-  "html": false
- },
- {
-  "key": "team.replay",
-  "group": "About",
-  "en": "Replay",
-  "ar": "إعادة",
-  "html": false
- },
- {
   "key": "hero.title",
   "group": "Home",
   "en": "Let's Make WOW",
   "ar": "Let's Make WOW",
+  "html": false
+ },
+ {
+  "key": "about.lead",
+  "group": "Home",
+  "en": "We specialize in branding and development, delivering complete creative solutions that help businesses build strong, distinctive identities.",
+  "ar": "نحن متخصصون في بناء العلامات التجارية وتطويرها، ونقدم حلولاً إبداعية متكاملة تساعد الشركات على بناء هويات قوية ومميزة.",
+  "html": false
+ },
+ {
+  "key": "ag.more",
+  "group": "Home",
+  "en": "More projects",
+  "ar": "مشاريع أكتر",
   "html": false
  },
  {
@@ -527,6 +254,83 @@ export const SITE_TEXTS: SiteText[] = [
   "html": false
  },
  {
+  "key": "kp.title",
+  "group": "Home",
+  "en": "How we work",
+  "ar": "كيف نعمل",
+  "html": false
+ },
+ {
+  "key": "kp.1",
+  "group": "Home",
+  "en": "Discover",
+  "ar": "الاكتشاف",
+  "html": false
+ },
+ {
+  "key": "kp.1.d",
+  "group": "Home",
+  "en": "We listen first: your business, audience, competitors and goals.",
+  "ar": "نبدأ بالاستماع: نشاطك وجمهورك ومنافسوك وأهدافك.",
+  "html": false
+ },
+ {
+  "key": "kp.2",
+  "group": "Home",
+  "en": "Strategy",
+  "ar": "الاستراتيجية",
+  "html": false
+ },
+ {
+  "key": "kp.2.d",
+  "group": "Home",
+  "en": "We define positioning, personality and the message your brand should own.",
+  "ar": "نحدد التموضع والشخصية والرسالة التي يجب أن تمتلكها علامتك.",
+  "html": false
+ },
+ {
+  "key": "kp.3",
+  "group": "Home",
+  "en": "Design",
+  "ar": "التصميم",
+  "html": false
+ },
+ {
+  "key": "kp.3.d",
+  "group": "Home",
+  "en": "Logo, identity system and key applications, refined together with you.",
+  "ar": "الشعار ونظام الهوية والتطبيقات الأساسية، نطوّرها معك خطوة بخطوة.",
+  "html": false
+ },
+ {
+  "key": "kp.4",
+  "group": "Home",
+  "en": "Build",
+  "ar": "التنفيذ",
+  "html": false
+ },
+ {
+  "key": "kp.4.d",
+  "group": "Home",
+  "en": "Guidelines, packaging, website and motion — everything ready to use.",
+  "ar": "دليل الهوية والتغليف والموقع والموشن، كل شيء جاهز للاستخدام.",
+  "html": false
+ },
+ {
+  "key": "kp.5",
+  "group": "Home",
+  "en": "Launch",
+  "ar": "الإطلاق",
+  "html": false
+ },
+ {
+  "key": "kp.5.d",
+  "group": "Home",
+  "en": "We hand over every file and stay with you as the brand goes live.",
+  "ar": "نسلّمك كل الملفات ونبقى معك وعلامتك تنطلق.",
+  "html": false
+ },
+ {
   "key": "sn.rev.label",
   "group": "Home",
   "en": "Client reviews",
@@ -534,10 +338,38 @@ export const SITE_TEXTS: SiteText[] = [
   "html": false
  },
  {
+  "key": "draw.label",
+  "group": "Home",
+  "en": "Sketch board",
+  "ar": "لوحة الرسم",
+  "html": false
+ },
+ {
+  "key": "draw.title",
+  "group": "Home",
+  "en": "Sketch your idea",
+  "ar": "ارسم فكرتك",
+  "html": false
+ },
+ {
+  "key": "draw.lead",
+  "group": "Home",
+  "en": "Draw a logo idea, a layout or a rough thought. Download it and send it to us, and we will take it from there.",
+  "ar": "ارسم فكرة لوجو أو تصميم أو أي خاطرة. حمّلها وابعتها لنا ونكمل منها.",
+  "html": false
+ },
+ {
   "key": "kf.label",
   "group": "Home",
   "en": "FAQ",
   "ar": "الأسئلة الشائعة",
+  "html": false
+ },
+ {
+  "key": "sn.contact.title",
+  "group": "Home",
+  "en": "Start a project",
+  "ar": "ابدأ مشروعك",
   "html": false
  },
  {

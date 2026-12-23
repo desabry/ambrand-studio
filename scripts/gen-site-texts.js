@@ -19,7 +19,6 @@ const SKIP = /^(kf\.\d|nav\.skip|lang\.|cat\.|pd\.|f\.|nf\.|ind\.|ag\.(close)|ft
 const used = new Map(); // key -> {pages:Set, order}
 let order = 0;
 for (const [file, label] of PAGES) {
-  if (!fs.existsSync(file)) continue;
   const html = fs.readFileSync(file, 'utf8');
   for (const m of html.matchAll(/data-i18n(?:-html|-ph)?="([^"]+)"/g)) {
     const k = m[1];
