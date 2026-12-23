@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&display=swap">
     <link rel="stylesheet" href="css/site.css?v=433b581a">
-    <link rel="stylesheet" href="css/layout.css?v=db15c3d0">
+    <link rel="stylesheet" href="css/layout.css?v=ed3a5b56">
     <script>document.documentElement.classList.remove('no-js');try{if(localStorage.getItem('ambrand-lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
     <script>try{var u=JSON.parse(localStorage.getItem('ambrand-ui-v1')||'{}');if(u['ui.loader.on']!=='0'&&!sessionStorage.getItem('ambrand-loaded')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('ld-on')}catch(e){}</script>
     <script>try{if(sessionStorage.getItem('ambrand-pt')){var u=JSON.parse(localStorage.getItem('ambrand-ui-v1')||'{}'),c=u['ui.trans.color'];document.documentElement.style.setProperty('--pt-bg',/^#[0-9a-f]{6}$/i.test(c||'')?c:'#010101');document.documentElement.classList.add('pt-in')}}catch(e){}</script>
@@ -78,14 +78,13 @@
                 <div class="ag-hero-bg" id="heroBg"></div>
                 <canvas class="rv-canvas" id="heroReveal" hidden></canvas>
             </div>
+            <div class="ag-wordmark ag-wordmark--hero ag-tt" id="heroWordmark" aria-hidden="true"><span class="ag-tt-fallback">AMBRAND<sup>®</sup></span><div id="techText"></div></div>
         </section>
 
-        <section class="ly-section" id="works" aria-labelledby="work-title">
-            <div class="ly-wrap ly-work-grid">
-                <h2 class="ly-l" id="work-title" data-i18n="nav.work">Work</h2>
-                <div class="ly-cards" id="projectGrid" data-limit="3" data-style="layout"></div>
-                <a class="ly-btn ly-btn--line" href="works.html"><span data-i18n="ag.more">More projects</span></a>
-            </div>
+        <div class="ly-wrap ly-works-head"><h2 class="ly-l" id="work-title" data-i18n="nav.work">Work</h2></div>
+        <section class="ag-works" id="works" aria-labelledby="work-title">
+            <div class="ag-stack" id="projectGrid" data-limit="3" data-style="stack"></div>
+            <a class="ag-more" href="works.html"><span><span data-i18n="ag.more">More projects</span>(…)</span></a>
         </section>
 
         <section class="ly-section ly-panel" id="services" aria-labelledby="services-title">
@@ -103,7 +102,7 @@
 
         <section class="ly-section" id="about" aria-labelledby="about-title">
             <div class="ly-wrap ly-split">
-                <h2 class="ly-l" id="about-title" data-i18n="sn.about.label">About us</h2>
+                <h2 class="ly-l ly-sticky" id="about-title" data-i18n="sn.about.label">About us</h2>
                 <div class="ly-about-text">
                     <p class="ly-lead" data-i18n="about.p1">From strategy to execution, we turn ideas into clear visual systems that reflect your values and support your growth. We work closely with every client to understand their goals, then build solutions that are practical, scalable and consistent across every touchpoint.</p>
                     <p data-i18n="ap.who.p2">With more than 15 years in the field, we've helped hundreds of companies and projects build strong visual identities that leave a lasting impression on their customers.</p>
@@ -213,9 +212,11 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-config.js?v=26734c78"></script>
-    <script src="js/projects.js?v=d8bad075"></script>
+    <script src="js/projects.js?v=c80b2c73"></script>
     <script src="js/i18n.js?v=5f9f4fe2"></script>
     <script src="js/site.js?v=c7f8bf7f"></script>
+    <script src="js/techtext.js?v=123c2938"></script>
+    <script src="js/fake3d.js?v=ba09a587"></script>
     <script src="js/effects.js?v=d477c1df"></script>
     <script src="js/transition.js?v=938ad402"></script>
 </body>
