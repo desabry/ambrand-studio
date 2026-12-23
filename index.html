@@ -5,32 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ambrand Studio — Branding & Design Studio | Let's Make WOW</title>
     <meta name="description" content="Ambrand Studio is a branding and design studio. Brand strategy, visual identity, packaging, motion graphics and web design.">
-    <meta name="theme-color" content="#F1F1F2">
+    <meta name="theme-color" content="#FFFFFF">
     <meta property="og:title" content="Ambrand Studio — Branding & Design Studio | Let's Make WOW">
     <meta property="og:description" content="Ambrand Studio is a branding and design studio. Brand strategy, visual identity, packaging, motion graphics and web design.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="images/brand/mark-512.png">
     <link rel="icon" type="image/png" href="images/brand/favicon-64.png">
     <link rel="apple-touch-icon" href="images/brand/apple-touch-icon.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&display=swap">
     <link rel="stylesheet" href="css/site.css?v=433b581a">
+    <link rel="stylesheet" href="css/explorers.css?v=0e56997c">
     <script>document.documentElement.classList.remove('no-js');try{if(localStorage.getItem('ambrand-lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
     <script>try{var u=JSON.parse(localStorage.getItem('ambrand-ui-v1')||'{}');if(u['ui.loader.on']!=='0'&&!sessionStorage.getItem('ambrand-loaded')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('ld-on')}catch(e){}</script>
     <script>try{if(sessionStorage.getItem('ambrand-pt')){var u=JSON.parse(localStorage.getItem('ambrand-ui-v1')||'{}'),c=u['ui.trans.color'];document.documentElement.style.setProperty('--pt-bg',/^#[0-9a-f]{6}$/i.test(c||'')?c:'#010101');document.documentElement.classList.add('pt-in')}}catch(e){}</script>
 </head>
-<body class="is-home">
+<body class="is-home fx">
     <div class="ld" id="ldr" aria-hidden="true"><div class="ld-in"><p class="ld-name" id="ldName">ambrand®</p><div class="ld-bar"><i id="ldBar"></i></div><p class="ld-count"><b id="ldNum">0</b><sup>%</sup></p></div></div>
     <a class="skip-link" href="#main"><span data-i18n="nav.skip">Skip to content</span></a>
 
     <header class="site-header ag-header" id="siteHeader">
         <a href="index.html" class="ag-tile ag-tile--brand" aria-label="Ambrand Studio home">
-            <img src="images/brand/cases/ambrand-horizontal-red.svg" alt="Ambrand Studio" width="445" height="96">
+            <img src="images/brand/cases/ambrand-symbol-red.svg" alt="Ambrand Studio" width="60" height="60">
         </a>
+        <nav class="fx-nav" aria-label="Main links">
+            <a href="works.html"><span data-i18n="nav.work">Work</span></a>
+            <a href="services.html"><span data-i18n="nav.services">Services</span></a>
+            <a href="about.html"><span data-i18n="fx.nav.studio">Studio</span></a>
+            <a href="#contact"><span data-i18n="nav.contact">Contact</span></a>
+        </nav>
         <div class="ag-header-actions">
             <button class="ag-tile ag-tile--text" type="button" data-lang-toggle aria-label="Switch language">
-                <span data-lang-label="ar">عربي</span><span data-lang-label="en" hidden>EN</span>
+                <span data-lang-label="ar">العربية</span><span data-lang-label="en" hidden>English</span>
             </button>
             <button class="ag-tile ag-tile--text ag-menu-btn" type="button" id="menuToggle" aria-controls="mobileMenu" aria-expanded="false"><span class="ag-menu-open" data-i18n="nav.menu">Menu</span><span class="ag-menu-close" data-i18n="ag.close">Close</span></button>
         </div>
@@ -60,60 +64,68 @@
     </div>
 
     <main id="main">
-        <section class="ag-hero" id="home">
-            <div class="ag-hero-bg" id="heroBg" aria-hidden="true"></div>
-            <canvas class="rv-canvas" id="heroReveal" aria-hidden="true" hidden></canvas>
-            <div class="ag-wrap ag-hero-grid">
-                <div class="ag-hero-intro">
-                    <p class="ag-hero-title"><span data-i18n="hero.title">Let's Make WOW</span></p>
-                    <p><span data-i18n="about.lead">We specialize in branding and development, delivering complete creative solutions that help businesses build strong, distinctive identities.</span></p>
-                    <i class="ag-square" aria-hidden="true"></i>
-                </div>
+        <section class="fx-hero" id="home">
+            <div class="fx-wrap fx-hero-text">
+                <h1 class="fx-xl" data-i18n="fx.hero.title">Brands worth exploring.</h1>
+                <p class="fx-lead" data-i18n="fx.hero.lead">We turn ideas into brands people remember.</p>
+                <a class="fx-btn" href="#contact"><span data-i18n="nav.cta">Start a project</span></a>
             </div>
-            <h1 class="ag-wordmark ag-wordmark--hero ag-tt" id="heroWordmark" aria-label="Ambrand Studio"><span class="ag-tt-fallback">AMBRAND<sup>®</sup></span><div id="techText"></div></h1>
-        </section>
-
-        <section class="ag-works" id="works" aria-label="Selected work">
-            <div class="ag-stack" id="projectGrid" data-limit="3" data-style="stack"></div>
-            <a class="ag-more" href="works.html"><span><span data-i18n="ag.more">More projects</span>(…)</span></a>
-        </section>
-
-        <section class="ag-section" id="about" aria-labelledby="about-label">
-            <div class="ag-wrap ag-split">
-                <div class="ag-side">
-                    <h2 class="ag-label" id="about-label"><span data-i18n="sn.about.label">About us</span></h2>
-                    <i class="ag-diamond" aria-hidden="true"></i>
-                </div>
-                <div class="ag-about-text">
-                    <p><span data-i18n="about.p1">From strategy to execution, we turn ideas into clear visual systems that reflect your values and support your growth.</span></p>
-                    <p><span data-i18n="ap.who.p2">With more than 15 years in the field, we've helped hundreds of companies and projects build strong visual identities.</span></p>
-                </div>
+            <div class="fx-hero-art" aria-hidden="true">
+                <i class="fx-sphere"></i>
+                <img src="images/explorers/explorer.webp" srcset="images/explorers/explorer-sm.webp 309w, images/explorers/explorer.webp 618w" sizes="(max-width: 900px) 270px, 35vw" alt="" width="618" height="1631" fetchpriority="high">
             </div>
         </section>
 
-        <section class="ag-section" id="process" aria-labelledby="process-label">
-            <div class="ag-wrap">
-                <h2 class="ag-label" id="process-label"><span data-i18n="kp.title">How we work</span></h2>
-                <ol class="ag-rows">
-                    <li><span class="ag-row-key">.01</span><h3 data-i18n="kp.1">Discover</h3><p data-i18n="kp.1.d">We listen first: your business, audience, competitors and goals.</p></li>
-                    <li><span class="ag-row-key">.02</span><h3 data-i18n="kp.2">Strategy</h3><p data-i18n="kp.2.d">We define positioning, personality and the message your brand should own.</p></li>
-                    <li><span class="ag-row-key">.03</span><h3 data-i18n="kp.3">Design</h3><p data-i18n="kp.3.d">Logo, identity system and key applications, refined together with you.</p></li>
-                    <li><span class="ag-row-key">.04</span><h3 data-i18n="kp.4">Build</h3><p data-i18n="kp.4.d">Guidelines, packaging, website and motion — everything ready to use.</p></li>
-                    <li><span class="ag-row-key">.05</span><h3 data-i18n="kp.5">Launch</h3><p data-i18n="kp.5.d">We hand over every file and stay with you as the brand goes live.</p></li>
+        <section class="fx-work" id="works" aria-labelledby="work-title">
+            <div class="fx-wrap fx-work-grid">
+                <h2 class="fx-l" id="work-title" data-i18n="fx.work.title">Selected work</h2>
+                <div class="fx-cards" id="projectGrid" data-limit="3" data-style="explorers"></div>
+                <a class="fx-btn fx-btn--line" href="works.html"><span data-i18n="fx.work.all">See all projects</span></a>
+            </div>
+        </section>
+
+        <section class="fx-services" id="services" aria-labelledby="services-title">
+            <div class="fx-wrap">
+                <h2 class="fx-l" id="services-title" data-i18n="fx.svc.title">What we make</h2>
+                <ul class="fx-svc">
+                    <li><a href="services.html"><span class="fx-svc-name" data-i18n="fx.s1">Brand strategy</span><span class="fx-svc-alt" data-i18n="fx.s1.alt">استراتيجية العلامة</span></a></li>
+                    <li><a href="services.html"><span class="fx-svc-name" data-i18n="fx.s2">Visual identity</span><span class="fx-svc-alt" data-i18n="fx.s2.alt">الهوية البصرية</span></a></li>
+                    <li><a href="services.html"><span class="fx-svc-name" data-i18n="fx.s3">Creative direction</span><span class="fx-svc-alt" data-i18n="fx.s3.alt">التوجيه الإبداعي</span></a></li>
+                    <li><a href="services.html"><span class="fx-svc-name" data-i18n="fx.s4">Packaging</span><span class="fx-svc-alt" data-i18n="fx.s4.alt">التغليف</span></a></li>
+                    <li><a href="services.html"><span class="fx-svc-name" data-i18n="fx.s5">Digital experiences</span><span class="fx-svc-alt" data-i18n="fx.s5.alt">التجارب الرقمية</span></a></li>
+                    <li><a href="services.html"><span class="fx-svc-name" data-i18n="fx.s6">Motion and 3D</span><span class="fx-svc-alt" data-i18n="fx.s6.alt">الموشن والتصميم ثلاثي الأبعاد</span></a></li>
+                    <li><a href="services.html"><span class="fx-svc-name" data-i18n="fx.s7">Marketing</span><span class="fx-svc-alt" data-i18n="fx.s7.alt">التسويق</span></a></li>
+                </ul>
+            </div>
+            <img class="fx-services-art" src="images/explorers/rebel.webp" srcset="images/explorers/rebel-sm.webp 397w, images/explorers/rebel.webp 795w" sizes="(max-width: 900px) 1px, 36vw" alt="" width="795" height="1560" loading="lazy">
+        </section>
+
+        <section class="fx-process" id="process" aria-labelledby="process-title">
+            <div class="fx-process-art">
+                <img src="images/explorers/planet.webp" alt="" width="1280" height="832" loading="lazy">
+                <div class="fx-wrap"><h2 class="fx-l" id="process-title" data-i18n="fx.proc.title">Four stops, one route</h2></div>
+            </div>
+            <div class="fx-wrap">
+                <ol class="fx-steps">
+                    <li><h3 data-i18n="fx.p1">Discovery</h3><p data-i18n="fx.p1.d">We listen, study the market and audit what exists.</p></li>
+                    <li><h3 data-i18n="fx.p2">Strategy</h3><p data-i18n="fx.p2.d">We choose what to say and what to leave out.</p></li>
+                    <li><h3 data-i18n="fx.p3">Creation</h3><p data-i18n="fx.p3.d">We design and test on real things.</p></li>
+                    <li><h3 data-i18n="fx.p4">Development</h3><p data-i18n="fx.p4.d">We produce, write the guide and help you launch.</p></li>
                 </ol>
             </div>
         </section>
 
-        <section class="ag-section ag-section--contact" id="contact" aria-labelledby="contact-title">
-            <div class="ag-contact">
-                <div class="ag-contact-info">
-                    <span class="ag-label"><span data-i18n="nav.contact">Contact</span></span>
-                    <h2 class="ag-contact-title" id="contact-title"><span data-i18n="sn.contact.title">Start a project</span></h2>
-                    <p><span data-i18n="ct.lead">Share a few details and we'll get back to you within one business day.</span></p>
-                    <a data-contact="email" href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a>
-                    <a data-contact="phone1" href="tel:+201202123666" dir="ltr">+20 120 2123 666</a>
-                    <a data-contact="phone2" href="tel:+201550347809" dir="ltr">+20 155 034 7809</a>
-                </div>
+        <section class="fx-contact" id="contact" aria-labelledby="contact-title">
+            <i class="fx-sphere" aria-hidden="true"></i>
+            <div class="fx-wrap">
+                <h2 class="fx-xl" id="contact-title" data-i18n="fx.ct.title">Tell us where you want to go.</h2>
+                <div class="fx-contact-grid">
+                    <div class="fx-contact-info">
+                        <p class="fx-lead"><a data-contact="email" href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a></p>
+                        <p class="fx-lead"><a data-contact="phone1" href="tel:+201202123666" dir="ltr">+20 120 2123 666</a></p>
+                        <p class="fx-lead"><a data-contact="phone2" href="tel:+201550347809" dir="ltr">+20 155 034 7809</a></p>
+                        <p class="fx-note" data-i18n="ct.lead">Share a few details and we'll get back to you within one business day.</p>
+                    </div>
                 <form class="form ag-form" id="contactForm" novalidate>
                     <div class="form-row">
                         <div class="field">
@@ -149,55 +161,39 @@
                         <button type="submit" class="ag-btn"><span data-i18n="f.send">Send message</span> <svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
                     </div>
                 </form>
+                </div>
             </div>
         </section>
     </main>
 
-    <footer class="site-footer ag-footer">
-        <div class="ag-footer-card">
-            <div class="ag-footer-grid">
-                <div class="ag-footer-connect">
-                    <span class="ag-label"><span data-i18n="ag.connect">Let's connect</span></span>
-                    <a class="ag-footer-big" data-contact="email" href="mailto:ambrandstudio@hotmail.com">ambrandstudio@hotmail.com</a>
-                    <a class="ag-footer-big" href="index.html#contact"><span data-i18n="nav.cta">Start a project</span></a>
-                    <p class="ag-footer-phones"><a data-contact="phone1" href="tel:+201202123666" dir="ltr">+20 120 2123 666</a><a data-contact="phone2" href="tel:+201550347809" dir="ltr">+20 155 034 7809</a></p>
-                </div>
-                <nav class="ag-footer-nav" aria-label="Social">
-                    <span class="ag-label"><span data-i18n="ag.follow">Follow us</span></span>
-                    <a href="#" data-social="instagram" hidden>Instagram</a>
-                    <a href="#" data-social="behance" hidden>Behance</a>
-                    <a href="#" data-social="linkedin" hidden>LinkedIn</a>
-                    <a href="#" data-social="facebook" hidden>Facebook</a>
-                </nav>
-                <nav class="ag-footer-nav" aria-label="Footer">
-                    <span class="ag-label"><span data-i18n="sn.ft.links">Links</span></span>
-                    <a href="about.html"><span data-i18n="nav.about">About</span></a>
-                    <a href="works.html"><span data-i18n="nav.work">Work</span></a>
-                    <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
-                    <a href="services.html"><span data-i18n="nav.services">Services</span></a>
-                    <a href="reviews.html"><span data-i18n="nav.reviews">Reviews</span></a>
-                    <a href="faq.html"><span data-i18n="nav.faq">FAQ</span></a>
-                    <a href="packages.html"><span data-i18n="nav.packages">Packages</span></a>
-                    <a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a>
-                </nav>
-            </div>
-            <div class="ag-footer-bottom">
-                <p>&copy; <span data-year>2026</span> Ambrand Studio. <span data-i18n="ft.rights">All rights reserved.</span></p>
-                <a href="#main" data-to-top><span data-i18n="ft.top">Back to top</span></a>
-            </div>
-            <p class="ag-wordmark ag-wordmark--footer" id="footerLogo" aria-label="Ambrand Studio">AMBRAND<sup>®</sup></p>
+    <footer class="site-footer fx-footer">
+        <div class="fx-wrap fx-footer-grid">
+            <img class="fx-footer-logo" id="footerLogo" src="images/brand/cases/ambrand-stacked-red.svg" alt="Ambrand, Let's Make WOW" width="170" height="118" loading="lazy">
+            <nav aria-label="Footer">
+                <a href="about.html"><span data-i18n="nav.about">About</span></a>
+                <a href="works.html"><span data-i18n="nav.work">Work</span></a>
+                <a href="logo-gallery.html"><span data-i18n="nav.logos">Logo Gallery</span></a>
+                <a href="services.html"><span data-i18n="nav.services">Services</span></a>
+                <a href="reviews.html"><span data-i18n="nav.reviews">Reviews</span></a>
+                <a href="faq.html"><span data-i18n="nav.faq">FAQ</span></a>
+                <a href="packages.html"><span data-i18n="nav.packages">Packages</span></a>
+            </nav>
+            <nav aria-label="Social">
+                <a href="#" data-social="instagram" hidden>Instagram</a>
+                <a href="#" data-social="behance" hidden>Behance</a>
+                <a href="#" data-social="linkedin" hidden>LinkedIn</a>
+                <a href="#" data-social="facebook" hidden>Facebook</a>
+            </nav>
+            <p>&copy; <span data-year>2026</span> Ambrand Studio. <span data-i18n="ft.rights">All rights reserved.</span></p>
         </div>
     </footer>
 
-
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-config.js?v=26734c78"></script>
-    <script src="js/projects.js?v=c80b2c73"></script>
-    <script src="js/i18n.js?v=5f9f4fe2"></script>
+    <script src="js/projects.js?v=82718132"></script>
+    <script src="js/i18n.js?v=4370fa69"></script>
     <script src="js/site.js?v=c7f8bf7f"></script>
-    <script src="js/techtext.js?v=123c2938"></script>
-    <script src="js/fake3d.js?v=ba09a587"></script>
-    <script src="js/effects.js?v=f255c79c"></script>
+    <script src="js/effects.js?v=d477c1df"></script>
     <script src="js/transition.js?v=938ad402"></script>
 </body>
 </html>

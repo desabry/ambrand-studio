@@ -78,6 +78,16 @@
             '</article>';
     }
 
+    // Home page card: image, client name and one line
+    function explorersHTML(p) {
+        const title = pick(p.title);
+        return '<a class="fx-card" href="' + esc(p.url || ('work-details.html?id=' + encodeURIComponent(p.id))) + '">' +
+            '<span class="fx-card-media"><img src="' + esc(coverUrl(p, 1600, 1400)) + '" alt="" loading="lazy" onerror="this.remove()"></span>' +
+            '<h3>' + esc(title) + '</h3>' +
+            '<p>' + esc([catLabel(p.category), p.year].filter(Boolean).join(lang() === 'ar' ? '، ' : ', ')) + '</p>' +
+            '</a>';
+    }
+
     let currentFilter = 'all';
 
     function renderGrid() {
@@ -86,7 +96,7 @@
         const limit = parseInt(grid.getAttribute('data-limit'), 10) || Infinity;
         const list = projects.filter((p) => currentFilter === 'all' || p.category === currentFilter).slice(0, limit);
         grid.innerHTML = list.length
-            ? list.map(grid.getAttribute('data-style') === 'stack' ? stackHTML : cardHTML).join('')
+            ? list.map({ stack: stackHTML, explorers: explorersHTML }[grid.getAttribute('data-style')] || cardHTML).join('')
             : '<p class="grid-empty">' + esc(window.AmbrandI18n ? window.AmbrandI18n.t('work.empty') : 'No projects yet.') + '</p>';
     }
 
