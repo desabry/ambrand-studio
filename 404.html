@@ -16,16 +16,23 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&display=swap">
     <link rel="stylesheet" href="/css/site.css?v=433b581a">
+    <link rel="stylesheet" href="/css/layout.css?v=b24951cb">
     <script>document.documentElement.classList.remove('no-js');try{if(localStorage.getItem('ambrand-lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
     <script>try{if(sessionStorage.getItem('ambrand-pt')){var u=JSON.parse(localStorage.getItem('ambrand-ui-v1')||'{}'),c=u['ui.trans.color'];document.documentElement.style.setProperty('--pt-bg',/^#[0-9a-f]{6}$/i.test(c||'')?c:'#010101');document.documentElement.classList.add('pt-in')}}catch(e){}</script>
 </head>
-<body>
+<body class="ly ly-page">
     <a class="skip-link" href="#main"><span data-i18n="nav.skip">Skip to content</span></a>
 
     <header class="site-header ag-header" id="siteHeader">
         <a href="index.html" class="ag-tile ag-tile--brand" aria-label="Ambrand Studio home">
             <img src="images/brand/cases/ambrand-horizontal-red.svg" alt="Ambrand Studio" width="445" height="96">
         </a>
+        <nav class="ly-nav" aria-label="Main links">
+            <a href="works.html"><span data-i18n="nav.work">Work</span></a>
+            <a href="services.html"><span data-i18n="nav.services">Services</span></a>
+            <a href="about.html"><span data-i18n="nav.about">About</span></a>
+            <a href="index.html#contact"><span data-i18n="nav.contact">Contact</span></a>
+        </nav>
         <div class="ag-header-actions">
             <button class="ag-tile ag-tile--text" type="button" data-lang-toggle aria-label="Switch language">
                 <span data-lang-label="ar">عربي</span><span data-lang-label="en" hidden>EN</span>
